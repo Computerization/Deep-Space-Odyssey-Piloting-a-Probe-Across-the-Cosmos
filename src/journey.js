@@ -145,7 +145,7 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
   const found=stops.findLastIndex(s=>!game.experience.seen.includes('trail-'+s.id)&&isDiscoveryView(s,{range:from.length()/radius,phase,elevation,visible,pairedVisible,limbVisible,terminatorVisible:s.terminator&&visible&&Math.abs(phase-s.phase)<=25&&seesTerminator(center,radius,from),landmarkVisible:seesLandmark(s)}));
   hold.update(found,game.angular.lengthSq()<.09,dt);
   if(hold.steady&&found!==step&&hold.seconds>.6){select(found,true);stop=hint();}
-  reading=stop?.study||!visible?'':stop?.paired?(pairedVisible?`Limb separation · ${(gap*180/Math.PI).toFixed(1)}°`:''):body==='saturn'&&stop?.elevation!==undefined?`Ring opening · ${Math.abs(elevation).toFixed(0)}° ${elevation<0?'south':'north'}`:stop?.phase>=100?`Sun–world–probe angle · ${Math.round(phase)}°`:'';
+  reading=stop?.study||!visible?'':stop?.paired?(pairedVisible?`Limb separation · ${(gap*180/Math.PI).toFixed(1)}°`:''):body==='saturn'&&stop?.elevation!==undefined?`Ring opening · ${Math.abs(elevation).toFixed(0)}° ${elevation<0?'south':'north'}`:(stop?.body==='titan'||stop?.phase>=100)?`Sun–world–probe angle · ${Math.round(phase)}°`:'';
   ready=found===step&&hold.steady&&hold.seconds>.6;game.journeyReady=ready;
   departure=null;
   // Once a pilot chooses a bearing, follows a world or discovers another

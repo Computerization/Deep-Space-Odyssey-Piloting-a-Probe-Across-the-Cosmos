@@ -61,7 +61,7 @@ export const BODY_DATA={
  jupiter:{radius:71492,name:'Jupiter',map:'jupiter.avif',mapPhase:.32,rotationPeriod:9.925*3600,flatten:.9351,poleRA:268.06,poleDec:64.5},
  io:{radius:1821.6,name:'Io',map:'io.avif',rotationPeriod:360/203.4889538*86400,meshSpin:true,flatten:1},
  saturn:{radius:60268,name:'Saturn',map:'saturn.avif',mapPhase:.25,rotationPeriod:10.656*3600,flatten:.902,poleRA:40.589,poleDec:83.537,rings:true},
- titan:{radius:2574.7,name:'Titan',map:'titan-iss.webp',rotationPeriod:15.945*86400,flatten:1,haze:true,atmosphere:true,poleRA:39.4827,poleDec:83.4279,hazeLayer:350}
+ titan:{radius:2574.7,name:'Titan',map:'titan-iss.webp',rotationPeriod:15.945*86400,flatten:1,haze:true,atmosphere:true,poleRA:39.4827,poleDec:83.4279,hazeLayer:350,hazeScale:45}
 };
 // Reference sidereal/System III periods in seconds; map phases are authored.
 // Increasing physical longitude moves opposite to the sampled texture offset.

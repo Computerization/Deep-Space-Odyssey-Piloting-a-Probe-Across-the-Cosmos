@@ -1,3 +1,9 @@
+# Titan haze backport / 0.124.1
+
+Only Titan was ported from `ef8a98d` onto the local 0.124.0 game. Its visible lower haze and detached blue-grey layer use separate scattering terms; the 938 nm switch and solid surface use the existing ISS map. The two optional fieldwork views use the upstream 0–100° and 140–164° phase windows with local controls and save IDs. No new runtime assets, texture allocations or draw passes.
+
+Set `COSMOS_PORTRAIT_BODIES=titan` and run `node tests/surface-experience.mjs --portraits --sweep` to check the ordinary-lens limb colour and night-side disc. `node tests/encounter-realism.mjs` also checks the 938 nm view, Earth night clouds and gradual sky adaptation.
+
 # Surface ruler / 0.122
 
 The ruler alone was ported from upstream 0.118.0 (`9089807`) with 0.119.0 ring-plane and scale refinements (`dabd0df`, merged as `7bab268`). `src/surface-span.js` intersects the two displayed sightlines with the reference ellipsoid or finite annulus; `src/ui/flight-hud.js` owns its visibility. `tests/surface-span.test.mjs` checks geometry and `tests/surface-ruler.mjs` checks the flight HUD in desktop Chrome.
