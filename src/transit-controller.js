@@ -115,8 +115,8 @@ export function createTransitController({game,world,ui,arrive,isSteady=()=>false
   if(p===1){
    // Arrival setup changes epoch/ownership, but preserves the last drawn pose.
    const position=game.player.position.clone(),orientation=game.player.quaternion.clone();
-   ui('passage').hidden=true;ui('passage-chart').hidden=true;ui('passage-veil').style.opacity='0';arrive(t.next,t.targetStudy);
-   game.player.position.copy(position);game.player.quaternion.copy(orientation);game.look.identity();world.followReady=false;
+   ui('passage').hidden=true;ui('passage-chart').hidden=true;ui('passage-veil').style.opacity='0';arrive(t.next,t.targetStudy,{position,orientation});
+   world.followReady=false;
   }
  }
  return {begin,update,checkpoint,refreshChart,skip(){if(game.transit){game.transit.progress=1;update(0,{});}}};

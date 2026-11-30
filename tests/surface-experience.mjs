@@ -2,7 +2,7 @@ import {chromium,BASE_URL} from './browser.mjs';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const name='Chrome';
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--ignore-gpu-blocklist']});
+const browser=await chromium.launch({channel:'chrome',headless:true,args:process.platform==='darwin'?['--use-angle=metal','--ignore-gpu-blocklist']:[]});
 const normal=process.argv.includes('--normal');
 const errors=[],result={engine:name};
 try{
@@ -43,7 +43,7 @@ try{
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('cosmos-voyager-save-v2')));assert.equal(saved.physicsVersion,3);
  await page.reload();await page.waitForFunction(()=>window.__cosmos,null,{timeout:90000});
  // Sample on the actual Continue click, after the game's handler but before the
- // next animation frame transports the coasting velocity around the planet.
+ // next animation frame advances the unpowered trajectory.
  await page.evaluate(()=>document.querySelector('#continue').addEventListener('click',()=>{
   const g=__cosmos.game;window.restoredPose={chapter:g.chapter,tracking:g.tracking,position:g.player.position.toArray(),velocity:g.player.velocity.toArray()};
  },{once:true}));

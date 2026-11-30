@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {studyTime} from '../flight-history.js';
+import {studyTime,rotationClocks} from '../flight-history.js';
 import {formatFieldOfView} from '../flight.js';
 export function createFlightReview({game, world, history, ui, openPanel, closePanel, save}) {
   let selection = 0, present = {fov: 58};
@@ -8,7 +8,7 @@ export function createFlightReview({game, world, history, ui, openPanel, closePa
     selection = Math.max(0, Math.min(history.samples.length - 1, index));
     const s = history.samples[selection], fov = s.fov ?? present.fov;
     game.reviewPreview = {
-      seconds: s.seconds,
+      seconds: s.seconds, ...rotationClocks(s,s.seconds),
       position: new THREE.Vector3(...s.position), velocity: new THREE.Vector3(...s.velocity),
       quaternion: new THREE.Quaternion(...s.attitude), look: new THREE.Quaternion(...s.look), view: s.view
     };

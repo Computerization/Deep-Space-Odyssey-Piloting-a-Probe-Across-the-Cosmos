@@ -2,6 +2,8 @@ import {opportunityCandidate,sightlines} from './opportunities.js';
 import {CHAPTERS, BODY_DATA} from './mission.js';
 import {encounterContext, STUDIES} from './encounter-context.js';
 import {PERSPECTIVES, perspective, observationAvailable, regionStatus} from './exploration.js';
+import {coastForecast} from './coast-forecast.js';
+import {CLOSE_PASS} from './flight-controller.js';
 import {formatDistance} from './flight.js';
 
 
@@ -74,16 +76,19 @@ export class ExplorationController {
     const player=local(g.player.position), extent=this.chartScale==='system'?Math.max(BODY_DATA[region.body].radius*10,
       ...positions.map(({p})=>Math.hypot(...p)*1.3),Math.hypot(...player)*1.2):Math.max(BODY_DATA[region.body].radius*5,Math.hypot(...player)*1.35);
     const scale=230/extent, point=p=>[320+p[0]*scale,260-p[1]*scale];
-    const here=point(player), velocity=g.player.velocity.clone().multiplyScalar(Math.min(20*g.actualRate,extent/Math.max(1,g.player.velocity.length())*.45));
-    const drift=point(local(g.player.position.clone().add(velocity)));
+    const here=point(player),probe=g.player.position.clone();
+    const centres=Object.fromEntries(Object.entries(w.bodyPositions).map(([id,c])=>[id,c.toArray()]));
+    const predicted=coastForecast({position:probe.toArray(),velocity:g.player.velocity.toArray(),centres,anchor:region.body,
+      radius:Object.fromEntries(region.worlds.map(id=>[id,BODY_DATA[id].radius*CLOSE_PASS[id]])),boundary:{center:center.toArray(),radius:region.radius}});
+    const coast=predicted.map(({position},i)=>(i?'L':'M')+point(local(probe.fromArray(position))).join(',')).join('');
     const unit=10**Math.floor(Math.log10(extent/3)), scaleWidth=unit*scale;
     return `<svg class="local-chart" viewBox="0 0 640 535" role="group" aria-label="${region.title}, spacecraft position and current drift. Projected positions use a linear scale; body symbols are enlarged.">
       <defs><clipPath id="forecast-clip"><rect x="40" y="25" width="560" height="460"/></clipPath><marker id="drift-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L8 5L0 9" fill="none" stroke="#d3dacd"/></marker></defs>
       <path d="M320 35V485M65 260H575" stroke="#ffffff12"/>
       ${positions.filter(({p})=>Math.hypot(...p)<extent*1.1).map(({id,p})=>{const [x,y]=point(p),radius=Math.max(5,BODY_DATA[id].radius*scale),labelX=x+radius+12,labelY=y-12;return `<g data-action="destination" data-value="${id}" tabindex="0" role="button" aria-label="Locate ${BODY_DATA[id].name}"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/><circle cx="${x}" cy="${y}" r="${radius}" fill="${g.destination===id?'#e9e7d5':'#8d9b89'}"/><text x="${labelX}" y="${labelY}">${BODY_DATA[id].name}</text></g>`;}).join('')}
-      <path clip-path="url(#forecast-clip)" d="M${here}L${drift}" stroke="#d3dacd55" stroke-width="1" stroke-dasharray="3 5" marker-end="url(#drift-arrow)"/>
+      <path clip-path="url(#forecast-clip)" fill="none" d="${coast}" stroke="#d3dacd55" stroke-width="1" stroke-dasharray="3 5" marker-end="url(#drift-arrow)"/>
       <circle cx="${here[0]}" cy="${here[1]}" r="8" fill="none" stroke="#fff"/><text x="${here[0]+14}" y="${here[1]+23}">Voyager 1</text>
-      <path d="M35 500h${scaleWidth}" stroke="#8f9c89"/><text class="chart-scale-label" x="35" y="524">${formatDistance(unit)} · projected distance</text>
+      <path d="M35 500h${scaleWidth}" stroke="#8f9c89"/><text class="chart-scale-label" x="35" y="524">${formatDistance(unit)} · projected distance</text><text x="605" y="524" text-anchor="end">Unpowered forecast</text>
     </svg>`;
   }
 

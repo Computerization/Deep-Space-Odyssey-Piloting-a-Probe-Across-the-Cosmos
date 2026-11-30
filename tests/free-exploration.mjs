@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 export async function checkFreeExploration(page,name){
- await page.click('#begin');await page.waitForFunction(()=>!!document.pointerLockElement);await page.keyboard.press('n');await page.waitForFunction(()=>__cosmos.game.stage==='encounter');
+ await page.click('#begin');await page.waitForFunction(()=>__cosmos.game.stage==='launch');assert.equal(await page.evaluate(()=>!!document.pointerLockElement),false);await page.keyboard.press('n');await page.waitForFunction(()=>__cosmos.game.stage==='encounter');
  // Reach the second phenomenon while the first is still suggested.
  await page.evaluate(async()=>{
   const a=__cosmos,T=await import('three'),c=a.world.bodyPositions.earth,r=a.world.bodies.earth.data.radius;
@@ -13,17 +13,22 @@ export async function checkFreeExploration(page,name){
  assert.ok(!await page.evaluate(()=>__cosmos.game.experience.seen.includes('trail-earth-horizon')));
  await page.screenshot({path:`tests/screenshots/free-${name}-unexpected-discovery.png`});
  await page.keyboard.press('x');await page.waitForFunction(()=>__cosmos.game.journeyStep===0);
- // Real keys establish a coast. Camera following must not silently lose range.
+ // Real keys establish a coast. Following must not force a fixed range or rotate a coasting velocity.
  await page.keyboard.press('l');await page.waitForTimeout(1600);
- const read=()=>page.evaluate(()=>{const a=__cosmos;return{range:a.game.player.position.distanceTo(a.world.bodyPositions.earth),position:a.game.player.position.toArray(),speed:a.game.player.velocity.length(),tracking:a.game.tracking}});
+ const read=()=>page.evaluate(()=>{const a=__cosmos;return{range:a.game.player.position.distanceTo(a.world.bodyPositions.earth),position:a.game.player.position.toArray(),speed:a.game.player.velocity.length(),velocity:a.game.player.velocity.toArray(),seconds:a.game.localSeconds,tracking:a.game.tracking}});
  const initial=await read();assert.equal(initial.tracking,'earth');
- assert.match(await page.locator('#journey-caption').textContent(),/[ADRF] · Circle/);
+ assert.match(await page.locator('#journey-caption').textContent(),/[ADRF] · Thrust/);
  await page.keyboard.down('d');await page.waitForTimeout(1800);await page.keyboard.up('d');
  const powered=await read();await page.waitForTimeout(2800);const coast=await read();
- assert.ok(Math.abs(coast.range-initial.range)<3,'orbit assist retains range through thrust and coast');
- assert.ok(Math.abs(coast.speed-powered.speed)<1,'coast retains speed');
+ const predicted=await page.evaluate(async({powered,coast})=>{
+  const {integratePhysicalFlight}=await import('/src/propulsion.js');const centres=Object.fromEntries(Object.entries(__cosmos.world.bodyPositions).map(([k,v])=>[k,v.toArray()]));
+  let {position,velocity}=powered;const dt=(coast.seconds-powered.seconds)/120;for(let i=0;i<120;i++)({position,velocity}=integratePhysicalFlight(position,velocity,[0,0,0],0,dt,centres,'earth'));
+  return {position,velocity};
+ },{powered,coast});assert.equal(coast.tracking,'earth');
+ assert.ok(Math.hypot(...coast.position.map((v,i)=>v-predicted.position[i]))<.02,'followed coast agrees with the unpowered forecast within 20 m');
+ assert.ok(Math.hypot(...coast.velocity.map((v,i)=>v-predicted.velocity[i]))<1e-5,'no camera-induced rotation of momentum');
  assert.ok(Math.hypot(...coast.position.map((v,i)=>v-powered.position[i]))>100,'coasting visibly changes the view');
- await page.mouse.move(850,470);await page.waitForTimeout(300);assert.equal((await read()).tracking,null);
+ await page.mouse.move(800,470);await page.mouse.move(850,470);await page.waitForTimeout(300);assert.equal((await read()).tracking,null);
  // Named features must really appear in the rendered view.
  await page.evaluate(()=>__cosmos.startChapter(1));await page.waitForTimeout(300);
  await page.evaluate(()=>__cosmos.journey.reset());await page.waitForFunction(()=>__cosmos.game.routeTarget?.goal);

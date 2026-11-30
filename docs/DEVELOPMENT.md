@@ -1,3 +1,35 @@
+# Surface ruler / 0.122
+
+The ruler alone was ported from upstream 0.118.0 (`9089807`) with 0.119.0 ring-plane and scale refinements (`dabd0df`, merged as `7bab268`). `src/surface-span.js` intersects the two displayed sightlines with the reference ellipsoid or finite annulus; `src/ui/flight-hud.js` owns its visibility. `tests/surface-span.test.mjs` checks geometry and `tests/surface-ruler.mjs` checks the flight HUD in desktop Chrome.
+
+# Encounter spin / 0.121
+
+`tests/rotation-clock.test.mjs` checks pace changes, coast, brake, pause, legacy phases and physics independence. `node tests/planet-spin.mjs` checks ordinary-lens rotation, motion and picture settings in desktop Chrome. No new runtime assets.
+
+# Earth night approach / 0.120
+
+For the current lights run `python docs/build-earth-night-detail.py DIRECTORY` on the eight hash-pinned `BlackMarble_2016_[A-D][1-2]_gray.jpg` files. The older single-JPEG builder only reproduces 0.118/0.119. The offline packs total 13,675,022 bytes. At most two compressed packs and four decoded 1800 × 1800 tiles are retained; one 3600 × 3600 R8 patch with mipmaps uses about 16.5 MiB of GPU memory. The staging canvas and four decoded tiles can each account for another 49.4 MiB of CPU-side pixels. The global RG8 fallback has unchanged dimensions. Do not allocate a global 57K map on the GPU. A wholly dark patch does not request high-resolution day colour; an entirely daylit one does not request emitters.
+
+`node tests/earth-night-detail.mjs` compares the enabled detail to its area-averaged fallback in desktop Chrome at a legal 1.151 equatorial radii: northeastern US at ordinary and narrower lenses, eastern China, dark Pacific and an oblique arc. It records normalised spatial contrast and paired warm-frame GPU readbacks, not a universal frame-rate guarantee. Run with `--baseline` against a separately served 0.119 package for matched previous-release PNGs. `tests/earth-night-packs.test.mjs` checks payload boundaries, geographic selection and bounded residency. The extracted-package test also decodes an actual night tile after disconnecting the network.
+
+`node tests/encounter-gravity.mjs` measures actual 60-second coasts from all six near-world entries against their inertial tangents and an independent point-mass field (including tides). It compares 1× and 120× states, then checks the ordinary-lens Jupiter flyby with actual keyboard input and no camera tracking. `assisted-flight.test.mjs` additionally exercises pilot override, pause and safety limits. The short-step 1× solver is the comparison for fast-coast numerical agreement, not a historical trajectory reference.
+
+# Unpowered flight and encounter rendering / 0.119
+
+`node --test tests/physical-flight.test.mjs tests/assisted-flight.test.mjs` checks a J₂ equatorial circular orbit in the live controller, inclined Kepler apsides and escape energy, radial fall, braking and frame-rate independence. The Kepler fixtures isolate the Moon so the analytic reference does not silently omit a simulated J₂ term. The charts intentionally take larger steps than live flight; they are previews, not autopilots. Changes to gravity or entry pose must also preserve checkpoint velocity and camera independence.
+
+Run `node tests/encounter-realism.mjs` in desktop Chrome for the two Titan bands, moving/frozen Earth clouds, field exposure and finite star distances. `tests/flight-sky.mjs` checks dark scenes after adaptation and during a turn; `tests/earth-night-join.mjs` checks actual city lights against ocean/daylight controls. `build-star-depth.py` takes a VizieR I/239/hip_main TSV with RAICRS, DEICRS, Plx, e_Plx, Vmag; `build-titan-iss.py` takes the credited original GeoTIFF. Neither input ships in the release. Parallax adds one float per star (~20 KiB GPU). Titan’s 2048×1024 WebP is 247,452 bytes on disk; decoded RGBA8 with mipmaps is at most 10.7 MiB. Earth lighting and dark adaptation reuse the existing draw passes.
+
+# Earth night side, cloud join and language controls / 0.118
+
+`build-earth-lights.py` takes the hash-checked 2016 grayscale JPEG credited in CREDITS and the original water mask. It packs two geographic fields into one lossless image and one RG8 texture. At 4096 × 2048 this costs about 10.7 MiB more with mips than the R8 water mask, with no extra sampler or draw call. The wrap correction reuses existing coverage and height textures; only the seam strip needs samples from both atlas ends.
+
+`node tests/earth-night-join.mjs` checks the normal lens in Chrome on both sides of the cloud join, urban night lights, dark ocean and daylight controls, and keyboard language changes in both menus. Set `COSMOS_PRIOR_CLOUD_SHADER` to the previous release’s `src/rendering/earth-shaders.js` to measure the discontinuity against identical camera poses. The lighting fixture moves the Sun relative to the test coast, not the mission epoch.
+
+# Flight sky and mouse ownership / 0.117
+
+`node tests/lunar-pilot.mjs` puts the probe on an unpowered tangential coast in the Moon's shadow. It checks the dark surface against real Chrome pixels, hover steering, explicit pointer capture and immediate manual cancellation of subject following. `--baseline` records the former auto-capture on resume. `node tests/flight-sky.mjs` checks the ordinary lens at three outer stops; luminance bounds reject both a black frame and a bright poster. No test uses the player's Chrome profile.
+
 # Flight sky / 0.116
 
 `node tests/flight-sky.mjs` captures the ordinary 58° lens with the HUD off at each outer stop, in both cameras, while turning and during an inner-planet orbit. It checks large-area brightness and structure on the actual Chrome screen, not the spacecraft plate or instrument panels. `--baseline` records the pre-fix failure; `--offline` also disconnects an independently served copy before testing. Screenshots and luminance samples stay in the ignored QA directory.
@@ -252,3 +284,13 @@ For real GPU timing, run `profile-renderer.mjs` with `COSMOS_PROFILE_LUNAR=1`, `
 `texture-reconstruction.mjs` compares actual GPU output with independent 16-tap CPU convolution and an analytically known continuous signal. It checks periodic seams, clamped poles, bounded step edges, constant colours, the blend interval, native sampling and anisotropic minification in three engines. Real Earth, Moon, Jupiter, Io and Saturn views compare the same shader with the reconstruction call disabled, retaining physical state and allocations. The signal error reduction measures interpolation fidelity, not extra source resolution or photographic accuracy.
 
 With `COSMOS_VISUAL_PREVIOUS`, the surface runner also requires every Earth shader export and all four generated cloud variants to remain byte-identical after extracting the shared kernel. `cloud-composite.mjs` accepts `COSMOS_COMPOSITE_PREVIOUS` for exact previous-kernel comparisons after sharing the helper; full-resolution volume comparisons remain available. `profile-renderer.mjs` accepts `COSMOS_PROFILE_SURFACES=1` with `COSMOS_PREVIOUS_SHADER`, comparing whole and magnified Moon/Jupiter frames through interleaved GPU queries. `COSMOS_PROFILE_REPORT` selects the output.
+
+## Closing film / 0.123
+
+`node tests/ending-film.mjs` exercises the one-light-day exit in desktop Chrome: moving type and real footage, pause, a local synthetic soundtrack, reduced motion, all seven plates, English/Chinese, the final hold and returning to the unchanged probe. Set `COSMOS_END_OFFLINE=1` against the independently extracted distribution to disconnect and repeat. No commercial track is needed to run the test. The master film is a small timed DOM strip and local archival files rather than a new full-duration render. Only the current and dissolving plates are mounted; no underlying flight frames are drawn during playback. The base score already ships for the last encounter. Jupiter is a 13.2-second / 66-frame H.264 encode plus a poster; Saturn and the two Golden Record plates are WebP stills.
+
+## Golden Record ending / 0.124
+
+The local Golden Record greeting excerpt replaces the Distance track **only in the closing film**. The original, mirror, source hash and edit are in [Credits](CREDITS.md). Source 02:10 begins inside a pause. For a matching audio edit: `ffmpeg -ss 130 -i source.mp3 -map 0:a:0 -map_metadata -1 -af aformat=channel_layouts=mono -ar 48000 -c:a libopus -b:a 48k -vbr on -application audio output.ogg`. The bundled excerpt is 135.17 seconds and 755,599 bytes. The poem still runs 136 seconds; the recording ends without looping. The source MP3 is not in the release.
+
+`tests/epilogue.test.mjs` checks cache membership, duration and bilingual archive credits. `tests/ending-film.mjs` also meters the default human voices on the recording bus, checks that flight music is muted, seeks and pauses, restores the archive after a personal track and tests a broken file. Use `COSMOS_END_OFFLINE=1` against an independently extracted build for the offline transport test.

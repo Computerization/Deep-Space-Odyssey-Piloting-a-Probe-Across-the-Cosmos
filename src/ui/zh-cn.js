@@ -1,6 +1,8 @@
 // UI copy only: localize presentation, never mission IDs, coordinates, save keys or photo records.
 import {scienceChinese} from './zh-science.js';
 export const chinese=new Map([...scienceChinese,...`
+Unlimited mouse turning|鼠标无限转向
+Click flight view; Escape releases|单击飞行画面锁定鼠标，按 Esc 释放
 Pilot Voyager 1 from Earth to interstellar space.|驾驶旅行者 1 号，从地球飞向星际空间。
 Voyager 1|旅行者 1 号
 Begin voyage|开始航行
@@ -10,6 +12,10 @@ Encounters|选择航站
 About|关于航程
 Preparing|正在准备
 Preparing flight…|正在准备飞行…
+Titan camera band|土卫六观测波段
+Visible light|可见光
+Near infrared · 938 nm|近红外 · 938 纳米
+Cassini surface reconstruction; not a Voyager image.|根据卡西尼号观测重建，并非旅行者号实拍。
 Switch language|切换语言
 Language|语言
 Sound on|声音已开启
@@ -112,7 +118,7 @@ Coasting towards Earth. Keep the blue rim in sight.|正在向地球滑行。让�
 Approach slowing. Look along the blue rim.|接近速度正在下降。沿蓝色边缘观察。
 Aim at the diamond.|对准菱形标记。
 Approach the marker.|接近标记。
-Circle towards the marker.|绕向标记。
+Thrust towards the marker.|向标记方向推进。
 Face the world.|面向天体。
 Approach.|接近。
 Move away.|远离。
@@ -127,7 +133,7 @@ move|移动
 Steer|转向
 Mouse|鼠标
 Range|距离
-Circle|环绕
+Side thrust|侧向推进
 Rise / descend|上升 / 下降
 Brake|制动
 Photo|拍照
@@ -216,6 +222,19 @@ Roll|滚转
 Faster flight|加速飞行
 Hold Shift|按住 Shift
 Hold Space|按住空格
+Surface distance ruler|视野测距尺
+Ring plane|环平面
+Planet rotation|天体自转
+Exploration · 24×|探索演示 · 24 倍速
+Reference periods · 1×|参考周期 · 原速
+Changes surface rotation, not flight or gravity. Fast coast uses 120× in either mode.|只改变地表自转，不影响飞行或引力。两种模式下快进滑行均为 120 倍速。
+Hold Y|按住 Y
+Coast in fast local time (120×)|快进观察无动力滑行（120 倍）
+Hold Y · Coast 120×|按住 Y · 120 倍速滑行
+Coasting · 120× local time|无动力滑行 · 本地时间 120 倍速
+Coast fast-forward off · normal time|滑行快进已解除 · 正常时间
+Hold ↓ · Coast 120×|按住 ↓ · 120 倍速滑行
+Hold D-pad ↓|按住方向键 ↓
 Scroll|滚轮
 First / third person; camera menu|第一 / 第三人称；相机菜单
 Free look|自由观察
@@ -373,6 +392,7 @@ Historical departure snapshot.|历史出发时刻快照。
 Travelled|已飞行
 Remaining|剩余
 Arrival position|到达位置
+Unpowered forecast|无推力预测轨迹
 projected distance|投影距离
 linear scale|线性比例尺
 Play passage|播放转场
@@ -381,8 +401,8 @@ historical passage|历史航段
 projected passage|推算航段
 bearing|方位
 fieldwork|实地观测
-Fixed-epoch, spherical gravity in the local reference frame. Assisted thrust and follow mode are exploration aids.|局部参考系中的引力按固定历元的球形天体计算。辅助推进和跟随模式仅用于探索。
-A local estimate assuming constant acceleration and no thrust or boundary; not a trajectory prediction.|假设加速度恒定、无推力且没有边界限制的局部估算，不是轨迹预测。
+Gravity uses fixed encounter positions and includes planetary oblateness. Following changes the camera, not the orbit.|天体位置取自交会历元，行星引力包含扁率修正。跟随仅改变镜头，不改变轨道。
+Calculated from rest in the local gravity field, without thrust or exploration boundaries.|按当地引力场从静止逐步积分，不施加推力或探索边界限制。
 From rest: estimate fall|估算从静止开始的下落距离
 Free-fall estimate in seconds|自由落体估算时间（秒）
 Back to settings|返回设置

@@ -3,7 +3,7 @@
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000">
  <meta name="description" content="Take the controls of Voyager 1. A voyage from Earth to the space between stars."><title>Cosmos — Voyager 1</title>
- <link rel="preload" href="assets/models/voyager-compact.glb" as="fetch" crossorigin><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="src/ui/flight.css">
+ <link rel="preload" href="assets/models/voyager-compact.glb" as="fetch" crossorigin><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="src/ui/flight.css"><link rel="stylesheet" href="src/ui/epilogue.css">
  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
@@ -19,7 +19,7 @@
    <nav id="craft-views" aria-label="Model views"><button>Overview</button><button>Antenna</button><button>Cameras</button><button>Power</button><button>Boom</button></nav>
    <p id="craft-gesture">Drag or use arrows to rotate · Scroll or + / − to zoom · Home to reset</p>
   </section>
-  <nav class="landing-footer"><button id="landing-language" type="button" aria-label="Switch language">简体中文 / English</button><button id="landing-sound" aria-label="Enable or mute sound">Sound on</button></nav><div id="loading-bar"><i></i></div>
+  <nav class="landing-footer"><button id="landing-language" type="button" title="Switch language"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="7.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.5"/><path d="M3 8h14M3 12h14"/></svg><span lang="zh-CN" translate="no">简体中文</span><span lang="en" translate="no">English</span></button><button id="landing-sound" aria-label="Enable or mute sound">Sound on</button></nav><div id="loading-bar"><i></i></div>
  </main>
  <section id="hud" hidden aria-label="Flight instruments">
   <header class="hud-top"><div class="chapter-heading"><h2 id="chapter-title"></h2><p id="chapter-date"></p><p id="world-scale"></p><button id="depart" aria-keyshortcuts="n" class="primary" hidden>Continue voyage</button></div>
@@ -37,6 +37,7 @@
    
    <nav class="log-shortcut" aria-label="Encounter tools"><button id="photo-button" aria-keyshortcuts="p" aria-label="Take photograph"><span id="photo-label">Photograph</span><kbd id="photo-key">P</kbd></button><button id="review-button" aria-keyshortcuts="u" title="Flight review · U">U · Review</button><button id="log-button" aria-keyshortcuts="j" title="Journal · J">J · Journal</button></nav>
   </div>
+  <div id="surface-ruler" role="group" aria-label="Surface distance ruler" hidden><i aria-hidden="true"></i><span id="surface-length"></span><small id="span-context" hidden></small></div>
   <div id="thrust-feedback" hidden><span id="thrust-state"></span><span id="thrust-impulse"></span></div><div id="flight-hint"></div><div id="safety" role="status"></div>
   <div id="capture-frame" hidden aria-hidden="true"><span></span><div id="capture-status"></div></div>
   <button id="photo-receipt" aria-keyshortcuts="o" hidden aria-label="Open the photograph you just took"><img id="photo-receipt-image" alt=""><span><span id="photo-receipt-status" role="status">Saved to journal</span><span class="photo-receipt-open">O · View <span aria-hidden="true">→</span></span></span></button>

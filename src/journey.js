@@ -207,7 +207,7 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
   let copy=stop?(completed?stop.finding:framing?'':game.journeyNear?'L · Face the world.':stop.instruction):game.chapter===3?'Earth filled less than a pixel. Open Voyager’s original photograph.':game.chapter===4?'Listen to the pitch of the plasma waves.':game.chapter===5?'Send a command from Earth. How long until its reply arrives?':'';
   if(stop&&!stop.study&&!completed&&!framing&&!game.journeyNear){
    const following=game.tracking===stop.body;
-   const move=following?(orbitAngle>.25?`${orbitKey} · Circle towards the marker.`:`${rangeKey} · ${rangeKey==='W'?'Approach':'Move away'}.`):heading>.4?'Aim at the diamond.':'W · Approach the marker.';
+   const move=following?(orbitAngle>.25?`${orbitKey} · Thrust towards the marker.`:`${rangeKey} · ${rangeKey==='W'?'Approach':'Move away'}.`):heading>.4?'Aim at the diamond.':'W · Approach the marker.';
    copy=game.destination&&!following?stop.instruction:move+' '+stop.instruction;
   }
   if(opening){title='The blue horizon';copy='Hold W to approach Earth.';}
@@ -233,10 +233,11 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
   dom.hidden('depart',false);dom.text('depart',`${pad?'D-pad ↑':'N'} · ${next?next.name:'Future outlook'}`);
   dom.text('chapter-date',game.study==='titan'?'12 November 1980 · 05:41 UTC':`${CHAPTERS[game.chapter].date}${MILESTONES[game.chapter].precision==='day'?'':` · ${milestoneTime(game.chapter)}`}${CHAPTERS[game.chapter].predicted?' · predicted':''}`);
   dom.hidden('chapter-date',game.chapterTime>15);
-  const flightKeys=game.tracking?'W / S · Range <span>A / D · Circle</span><span>R / F · Rise / descend</span><span>Space · Brake</span><span>L · Release</span><span>P · Photo</span><span>C · View</span>':`Mouse · Steer <span>WASD · Fly</span><span>Space · Brake</span><span>L · Follow</span><span>P · Photo</span><span>G · ${game.guidance?'Hide':'Show'} guide</span><span>C · View</span>`;
+  const flightKeys=game.tracking?'W / S · Range <span>A / D · Side thrust</span><span>R / F · Rise / descend</span><span>Space · Brake</span><span>L · Release</span><span>P · Photo</span><span>C · View</span>':`Mouse · Steer <span>WASD · Fly</span><span>Space · Brake</span><span>L · Follow</span><span>P · Photo</span><span>G · ${game.guidance?'Hide':'Show'} guide</span><span>C · View</span>`;
   const keys=opening?(pad?'Right stick · Steer <span>RT / LT · Fly</span><span>B · Brake</span><span>Y · View</span>':'Mouse · Steer <span>W / S · Fly</span><span>Space · Brake</span><span>C · View</span>'):pad?'Right stick · Steer <span>RT / LT · Fly</span><span>Left stick · Move</span><span>LB / RB · Roll</span><span>B · Brake</span><span>Y · View</span>':flightKeys;
+  const coastKeys=keys+(!opening&&encounterContext(game).region.worlds.length?(pad?'<span>Hold ↓ · Coast 120×</span>':'<span>Hold Y · Coast 120×</span>'):'');
   // This strip has one writer. Keep the same controls and text nodes in flight.
-  if(keys!==lastKeys){dom.node('flight-keys').innerHTML=keys;lastKeys=keys;}
+  if(coastKeys!==lastKeys){dom.node('flight-keys').innerHTML=coastKeys;lastKeys=coastKeys;}
  }
  function advance(){if(game.stage==='launch'){launch.elapsed=18;updateLaunch(0);return;}if(game.stage==='encounter')depart();}
  return {reset,beginLaunch,update,render,advance,interact,setPaused,get departureView(){return launch?.preview;}};

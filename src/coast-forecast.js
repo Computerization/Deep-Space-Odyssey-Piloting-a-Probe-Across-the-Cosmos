@@ -14,7 +14,7 @@ export function coastForecast({position, velocity, centres, anchor, radius, boun
     }
     if (step < .001) break;
     const next = integratePhysicalFlight(p, v, [0, 0, 0], 0, step, centres, anchor);
-    if (Object.entries(radius).some(([id, r]) => centres[id] && Math.hypot(...next.position.map((x, k) => x - centres[id][k])) < r * 1.035)) break;
+    if (Object.entries(radius).some(([id, r]) => centres[id] && Math.hypot(...next.position.map((x, k) => x - centres[id][k])) < r)) break;
     if (boundary && Math.hypot(...next.position.map((x, k) => x - boundary.center[k])) > boundary.radius) break;
     p = next.position; v = next.velocity; elapsed += step;
     points.push({position: p, seconds: elapsed});

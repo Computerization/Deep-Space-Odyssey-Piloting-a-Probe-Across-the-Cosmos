@@ -3,6 +3,7 @@ import {formatDistance,navigationAnchor} from '../flight.js';
 import {encounterContext} from '../encounter-context.js';
 import {createDomWriter} from './dom.js';
 import {bearingLayout} from './bearing-layout.js';
+import {surfaceMeasurement} from '../surface-span.js';
 import {discFraming} from '../view-framing.js';
 
 // Presentation reads flight state. Bearings never steer the spacecraft.
@@ -10,7 +11,7 @@ export function createFlightHud({game,world,input,exploration,ui}) {
  const dom=createDomWriter(ui),$=dom.node;
  const kilometres=new Intl.NumberFormat('en-US');let lastScaleBody=null,lastAltitude=-1;
  const label=$('waypoint');
- const overlays=[document.querySelector('.chapter-heading'),document.querySelector('.flight-nav'),document.querySelector('.telemetry'),document.querySelector('.log-shortcut'),$('scene-reading'),$('journey-direction'),$('flight-keys'),$('photo-receipt'),$('cruise-scale'),$('flight-hint'),$('thrust-feedback'),$('safety')];
+ const overlays=[document.querySelector('.chapter-heading'),document.querySelector('.flight-nav'),document.querySelector('.telemetry'),document.querySelector('.log-shortcut'),$('scene-reading'),$('journey-direction'),$('flight-keys'),$('photo-receipt'),$('cruise-scale'),$('flight-hint'),$('thrust-feedback'),$('surface-ruler'),$('safety')];
  const compact=matchMedia('(max-width:850px) and (min-height:520px)');
  let upper=false,nextDockCheck=0;
  let labelSize={width:150,height:38},avoid=[],preferred=null,lastSubject=null;
@@ -59,8 +60,8 @@ export function createFlightHud({game,world,input,exploration,ui}) {
  function updateHud(){
   const p=game.player,pad=input.device==='gamepad';
   dom.text('pause-button',pad?'Menu':'Esc');
-  if(game.stage!=='encounter'||!game.showHud)return;
-  dom.text('view-button',pad?'Camera':'K · Camera');
+  if(game.stage!=='encounter'||!game.showHud){dom.hidden('surface-ruler',true);return;}
+  dom.text('view-button',(pad?'Camera':'K · Camera')+(world.titanIR?' · 938 nm':''));
   const context=encounterContext(game);
   dom.text('map-button',pad?'Explore':'M · Explore');
   const body=world.bodies[context.body];
@@ -72,6 +73,17 @@ export function createFlightHud({game,world,input,exploration,ui}) {
    if(body!==lastScaleBody||altitude!==lastAltitude){
     dom.text('world-scale',`${kilometres.format(Math.round(body.data.radius*2))} km across · ${kilometres.format(altitude)} km altitude`);lastScaleBody=body;lastAltitude=altitude;
    }
+  }
+  // Bracket endpoints at 46% and 54% of the viewport, 60% from the top.
+  // Use the displayed camera (including lens, free look and chase), not ship attitude.
+  const giant=context.body==='jupiter'||context.body==='saturn';
+  const measuring=body&&(game.precision||game.tracking===context.body||(giant&&game.guidance&&game.chapterTime<6));
+  const span=measuring?surfaceMeasurement(p,world.bodyPositions[context.body],body,world.camera,.08,-.2):null;
+  dom.hidden('surface-ruler',!span);
+  if(span){
+   dom.text('surface-length',`${kilometres.format(Math.round(span.km))} km`);
+   dom.hidden('span-context',!giant);
+   if(giant)dom.text('span-context',span.kind==='rings'?'Ring plane':`${(span.km/(2*BODY_DATA.earth.radius)).toFixed(2)} Earth widths`);
   }
   // On compact displays use the sky on the opposite side of the globe.
   // A dead band keeps the guide still when the planet crosses mid-frame.
@@ -102,7 +114,7 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   }else{dom.hidden('waypoint',true);dom.hidden('bearing-leader',true);}
   dom.hidden('velocity-marker',true);
   dom.hidden('review-button',false);
-  dom.text('safety',game.proximityLimited?'Close limit · fly sideways':game.explorationBoundary?.limited?'Outer limit · turn back':'');
+  dom.text('safety',game.proximityLimited?'Close limit · fly sideways':game.explorationBoundary?.limited?'Outer limit · turn back':game.actualRate>1?'Coasting · 120× local time':game.coastTimeBlocked&&context.region.worlds.length?'Coast fast-forward off · normal time':'');
   dom.hidden('flight-hint',true);
  }
  return {updateHud};

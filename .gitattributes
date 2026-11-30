@@ -1,0 +1,2 @@
+# Preserve PDF byte offsets on checkouts that convert text line endings.
+*.pdf binary

@@ -24,9 +24,26 @@ test('time hold changes neither position nor velocity nor propellant',()=>{
  const state=integratePhysicalFlight([10000,0,0],[0,10,0],[1,0,0],104,0,{earth:[0,0,0]},'earth');assert.deepEqual(state.position,[10000,0,0]);assert.deepEqual(state.velocity,[0,10,0]);assert.equal(state.fuel,104);
 });
 test('a coasting circular orbit retains energy without artificial damping',()=>{
- const r=20000,v=Math.sqrt(GM.earth/r),period=2*Math.PI*r/v;let p=[r,0,0],vel=[0,v,0];
- for(let i=0;i<4000;i++){const s=integratePhysicalFlight(p,vel,[0,0,0],104,period/4000,{earth:[0,0,0]},'earth');p=s.position;vel=s.velocity;}
- assert.ok(Math.hypot(p[0]-r,p[1],p[2])<.2);close(.5*Math.hypot(...vel)**2-GM.earth/Math.hypot(...p),-GM.earth/(2*r),1e-7);
+ const r=20000,v=Math.sqrt(GM.moon/r),period=2*Math.PI*r/v;let p=[r,0,0],vel=[0,v,0];
+ for(let i=0;i<4000;i++){const s=integratePhysicalFlight(p,vel,[0,0,0],104,period/4000,{moon:[0,0,0]},'moon');p=s.position;vel=s.velocity;}
+ assert.ok(Math.hypot(p[0]-r,p[1],p[2])<.2);close(.5*Math.hypot(...vel)**2-GM.moon/Math.hypot(...p),-GM.moon/(2*r),1e-7);
+});
+// Independent Kepler references: r and v at each apsis, not just a small energy residual.
+test('inclined Kepler ellipse reaches the predicted apoapsis with the vis-viva speed',()=>{
+ const mu=GM.moon,peri=8000,apo=16000,a=(peri+apo)/2,inc=.71,dt=Math.PI*Math.sqrt(a**3/mu)/12000;
+ const speed=r=>Math.sqrt(mu*(2/r-1/a));let p=[peri,0,0],v=[0,speed(peri)*Math.cos(inc),speed(peri)*Math.sin(inc)];
+ const centres={moon:[0,0,0]};for(let i=0;i<12000;i++)({position:p,velocity:v}=integratePhysicalFlight(p,v,[0,0,0],0,dt,centres,'moon'));
+ assert.ok(Math.hypot(p[0]+apo,p[1],p[2])<.01,'within ten metres at the opposite apsis');
+ assert.ok(Math.hypot(v[0],v[1]+speed(apo)*Math.cos(inc),v[2]+speed(apo)*Math.sin(inc))<1e-6);
+});
+test('above escape speed the unpowered outbound trajectory retains positive orbital energy',()=>{
+ const mu=GM.moon,r=8000,v0=1.1*Math.sqrt(2*mu/r),energy=v0*v0/2-mu/r,centres={moon:[0,0,0]};let p=[r,0,0],v=[0,v0,0];
+ for(let i=0;i<12000;i++)({position:p,velocity:v}=integratePhysicalFlight(p,v,[0,0,0],0,10,centres,'moon'));
+ const range=Math.hypot(...p);assert.ok(range>8*r&&p.reduce((dot,x,i)=>dot+x*v[i],0)>0);
+ close(.5*Math.hypot(...v)**2-mu/range,energy,5e-7);
+});
+test('every ephemeris body other than the massless probe has its own positive GM',()=>{
+ for(const id of ['sun',...Object.keys(ephem.objects).filter(id=>id!=='voyager')])assert.ok(GM[id]>0,id);
 });
 test('every snapshot is mapped to its requested Julian date, including Saturn/Titan',()=>{
  for(const records of Object.values(ephem.objects))for(let i=0;i<records.length;i++)close(records[i].jd,Date.parse(ephem.epochs[i]+'Z')/86400000+2440587.5,1e-8);
@@ -59,17 +76,17 @@ test('mission milestones use published UTC times and end at one light-day from E
 
 test('surface motion follows simulated seconds and prograde rotation around each north pole',async()=>{
  const {BODY_DATA,surfaceRotation}=await import('../src/mission.js');
- for(const id of ['earth','jupiter','saturn']){
-  const body=BODY_DATA[id],period=body.rotationPeriod;
-  close(surfaceRotation(body,0),body.mapPhase,1e-14);
-  close(surfaceRotation(body,period/4),body.mapPhase-.25,1e-14);
-  close(surfaceRotation(body,period*5),body.mapPhase,1e-12);
+ for(const id of ['earth','moon','jupiter','io','saturn','titan']){
+  const body=BODY_DATA[id],period=body.rotationPeriod,phase=body.mapPhase||0;
+  close(surfaceRotation(body,0),phase,1e-14);
+  close(surfaceRotation(body,period/4),phase-.25,1e-14);
+  close(Math.sin(2*Math.PI*(surfaceRotation(body,period*5)-phase)),0,1e-12);
   // Sphere UV increases in the positive rotation direction. A feature's
   // physical longitude is its fixed texture coordinate minus the offset.
   const feature=.7,advance=(feature-surfaceRotation(body,period/8))-(feature-surfaceRotation(body,0));
   close(advance,1/8,1e-14);
  }
- assert.equal(surfaceRotation(BODY_DATA.moon,50000),0);
+ assert.equal(surfaceRotation(BODY_DATA.sun,50000),0);
 });
 
 test('mission durations describe physical time without a playback-rate argument',()=>{

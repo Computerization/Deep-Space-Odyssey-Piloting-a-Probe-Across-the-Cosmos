@@ -1,6 +1,6 @@
 import {gasCloudCoordinates} from './gas-clouds.js';
 import {surfaceReconstruction} from './texture-sampling.js';
-import {earthOptics,earthCloudDensity} from './earth-shaders.js';
+import {earthOptics,earthCloudDensity,earthNightDetail} from './earth-shaders.js';
 import {RING_SHADOW_RANGE} from './ringshine.js';
 import {BODY_DATA} from '../mission.js';
 export {earthAtmosphereFragment,earthTransmittanceFragment,earthCloudCompositeFragment,cloudFragment,cloudPremultipliedFragment} from './earth-shaders.js';
@@ -99,7 +99,14 @@ export const lunarVisibility=`
 `;
 export const fragment=`
  #include <logdepthbuf_pars_fragment>
- uniform sampler2D surfaceMap,surfacePatchMap;uniform vec4 surfacePatchRegion;uniform float surfacePatchWeight;uniform sampler2D waterMap;uniform sampler2D reliefNormal;uniform sampler2D reliefHeight;uniform float reliefShadows;uniform float lunar; uniform sampler2D ringMap; uniform sampler2D cloudMap;
+ uniform sampler2D surfaceMap,surfacePatchMap;uniform vec4 surfacePatchRegion;uniform float surfacePatchWeight;uniform sampler2D waterMap;uniform sampler2D reliefNormal;uniform sampler2D reliefHeight;uniform float reliefShadows;
+ #ifdef EARTH_NIGHT_DETAIL
+ const float lunar=0.; // Do not reserve lunar terrain samplers for the Earth variant.
+ ${earthNightDetail}
+ #else
+ uniform float lunar;
+ #endif
+ uniform sampler2D ringMap; uniform sampler2D cloudMap;
  uniform sampler2D lunarPolarColor,lunarPolarNormal,saturnPolarColor,reliefVisibility;uniform float reliefVisibilityReady;uniform mat4 modelMatrix;
  uniform vec3 sunlight; uniform vec3 localSun; uniform float hasMap; uniform float hasRings;
  uniform float earth; uniform float giant; uniform float rotation; uniform float saturation;uniform float surfaceGain;uniform float graphicMap;
@@ -118,9 +125,9 @@ export const fragment=`
  if(giant>.5)uv=gasWeatherUV(uv);
  // Gradients precede varying lighting branches; the field is only used
  // when terrain samples are smaller than a screen pixel.
- vec2 lunarDx=dFdx(uv),lunarDy=dFdy(uv);
+ vec2 surfaceDx=dFdx(uv),surfaceDy=dFdy(uv);
  vec2 lunarSize=vec2(textureSize(reliefVisibility,0));
- float lunarFootprint=max(length(lunarDx*lunarSize),length(lunarDy*lunarSize));
+ float lunarFootprint=max(length(surfaceDx*lunarSize),length(surfaceDy*lunarSize));
  vec3 tex=mix(vec3(.64,.43,.19),sampleSurface(surfaceMap,uv),hasMap);
  if(earth>.5&&surfacePatchWeight>0.){
   vec2 patchUV=vec2(mod(uv.x-surfacePatchRegion.x+1.,1.),uv.y-surfacePatchRegion.y)/surfacePatchRegion.zw;
@@ -162,7 +169,7 @@ export const fragment=`
  // spherical curvature and finite solar size determine the horizon and penumbra.
  if(lunar>.5 && reliefShadows>.5 && mu0>.001){
   float direct=reliefVisibilityReady>.5?1.-smoothstep(1.,2.,lunarFootprint):1.;
-  if(direct<1.)shadow=textureGrad(reliefVisibility,uv,lunarDx,lunarDy).r;
+  if(direct<1.)shadow=textureGrad(reliefVisibility,uv,surfaceDx,surfaceDy).r;
   if(direct>0.)shadow=mix(shadow,lunarVisibility(localN),direct);
  }
  if(hasRings>.5 && abs(localSun.y)>.00001){
@@ -238,7 +245,23 @@ export const fragment=`
  if(earth>.5)illumination*=solar;
  vec3 color=tex*((illumination+indirect)*surfaceGain+.0006);
  if(earth>.5){
-  float ocean=texture2D(waterMap,uv).r;
+  // Shared UVs and filtering keep night emitters registered with the coast.
+  vec2 geography=texture2D(waterMap,uv).rg;float ocean=geography.r;
+  float night=1.-smoothstep(-.20,0.,dot(n,sunlight));
+  float lamps=geography.g;
+  #ifdef EARTH_NIGHT_DETAIL
+  if(night>0.&&nightPatchWeight>0.){
+   vec2 at;float detail=nightCoordinates(uv,at);
+   if(detail>0.){
+    // Derivatives of the unwrapped surface UVs, not the wrapped patch UV:
+    // a dateline or limb-crossing frame must not select a blurry extreme mip.
+    vec2 dx=surfaceDx,dy=surfaceDy;dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
+    float resolved=textureGrad(nightPatchMap,at,dx/nightPatchRegion.zw,dy/nightPatchRegion.zw).r;
+    lamps=mix(lamps,resolved,detail);
+   }
+  }
+  #endif
+  color+=night*lamps*mix(vec3(.28,.17,.082),vec3(.55,.48,.39),lamps);
   vec3 h=normalize(sunlight+view);float nh=max(dot(n,h),0.),vh=max(dot(view,h),0.);
   // Isotropic Cox–Munk slope distribution; representative 5 m/s wind.
   float mss=.003+.00512*5.,nh2=max(nh*nh,.0001);
@@ -256,9 +279,24 @@ export const fragment=`
 // sunlight and view-path extinction are integrated separately.
 // Visible-light reconstruction of Titan's absorbing lower haze and a much
 // thinner detached upper layer. The ground remains obscured by optical depth.
+export const titanGroundFragment=`
+ #include <logdepthbuf_pars_fragment>
+ uniform sampler2D surfaceMap,opticalDepth;uniform vec3 localSun;uniform float rotation,titanBand;
+ varying vec2 vUv;varying vec3 vLocal;
+ void main(){
+  #include <logdepthbuf_fragment>
+  float mu=dot(normalize(vLocal),localSun),reflectance=texture2D(surfaceMap,vUv+vec2(rotation,0.)).r;
+  float column=texture2D(opticalDepth,vec2((clamp((mu+.7)/1.7,0.,1.)*511.+.5)/512.,.5/128.)).r;
+  // The mapped scalar is 938 nm contrast, not an RGB photograph of the ground.
+  vec3 k=mix(vec3(.060,.090,.150),vec3(.0045),titanBand);
+  vec3 light=max(mu,0.)*exp(-column*k)+.08*smoothstep(-.12,.5,mu);
+  gl_FragColor=vec4(reflectance*light*mix(vec3(.72,.49,.28),vec3(1.),titanBand),1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }`;
 export const titanAtmosphereFragment=`
  #include <logdepthbuf_pars_fragment>
- uniform vec3 localCamera;uniform vec3 localSun;uniform sampler2D opticalDepth;uniform float sunAngle;uniform vec4 occluder;
+ uniform vec3 localCamera;uniform vec3 localSun;uniform sampler2D opticalDepth;uniform float sunAngle,titanBand;uniform vec4 occluder;
  varying vec3 vLocal;
  vec2 sphereHit(vec3 o,vec3 d,float r){float b=dot(o,d),q=b*b-dot(o,o)+r*r;if(q<0.)return vec2(1e8,-1e8);float h=sqrt(q);return vec2(-b-h,-b+h);}
  float hg(float g,float mu){return(1.-g*g)/pow(max(.02,1.+g*g-2.*g*mu),1.5);}
@@ -274,12 +312,12 @@ export const titanAtmosphereFragment=`
  float entryDepth=max(0.,(vFragDepth-1.)*begin/exitDistance);
  gl_FragDepth=log2(1.+entryDepth)*logDepthBufFC*.5;
  #endif
- vec3 extinction=vec3(.060,.090,.150),upper=vec3(.000010,.000020,.000045);
+ vec3 extinction=mix(vec3(.060,.090,.150),vec3(.0045),titanBand),upper=mix(vec3(.000010,.000020,.000045),vec3(.000002),titanBand);
  float stepSize=(end-begin)/32.;vec3 through=vec3(1.),radiance=vec3(0.);
  float phase=.62+.12*hg(.50,dot(d,sun));
  for(int i=0;i<32;i++){
   vec3 q=o+d*(begin+(float(i)+.5)*stepSize);float r=length(q),h=max(0.,(r-1.)*2574.7),mu0=dot(q/r,sun);
-  vec2 density=vec2(exp(-h/65.),exp(-.5*pow((h-${BODY_DATA.titan.hazeLayer.toFixed(1)})/18.,2.)));
+  float layer=(h-${BODY_DATA.titan.hazeLayer.toFixed(1)})/18.;vec2 density=vec2(exp(-h/65.),exp(-.5*layer*layer));
   vec2 lut=vec2(clamp((mu0+.7)/1.7,0.,1.),sqrt(clamp(h/(2574.7*.24),0.,1.)));
   vec2 column=texture2D(opticalDepth,(lut*vec2(511.,127.)+.5)/vec2(512.,128.)).rg;
   float horizon=-sqrt(max(0.,1.-1./(r*r))),visible=smoothstep(horizon-sunAngle,horizon+sunAngle,mu0);
@@ -288,7 +326,7 @@ export const titanAtmosphereFragment=`
   vec3 multiple=exp(-extinction*column.x*.20)*(.14*sqrt(max(mu0,0.)));
   vec3 coefficients=extinction*density.x+upper*density.y;
   vec3 segment=exp(-coefficients*stepSize*2574.7);
-  vec3 albedo=(extinction*density.x*vec3(.95,.68,.38)+upper*density.y)/max(coefficients,vec3(.000001));
+  vec3 albedo=(extinction*density.x*mix(vec3(.95,.68,.38),vec3(.65),titanBand)+upper*density.y)/max(coefficients,vec3(.000001));
   // Voyager's visible-light views show a brighter southern hemisphere and
   // a darker northern hood. This smooth contrast follows Titan's actual pole,
   // rather than the scene's vertical axis; it is not a measured opacity map.

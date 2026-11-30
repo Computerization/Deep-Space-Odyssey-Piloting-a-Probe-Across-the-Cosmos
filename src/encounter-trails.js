@@ -7,7 +7,7 @@ export const ENCOUNTER_TRAILS={
    finding:'The blue rim lies above the clouds. Along the horizon, sunlight crosses a longer path through the air.'},
   {id:'earth-night',body:'earth',title:'Earth at dusk',limb:true,radius:1.85,phase:130,
    instruction:'Circle into night to reveal a crescent.',
-   finding:'Half of Earth is in daylight. From this side, only a crescent of that sunlit half is visible.'},
+   finding:'The crescent reflects sunlight. On the dark side, city lights trace settled coasts; their pattern comes from 2016 satellite observations, not a photograph of 1977.'},
   {id:'earth-moon',body:'earth',title:'The Moon',study:'moon',
    instruction:'Visit the Moon to see Earth rise over its horizon.',
    finding:'Two worlds at very different distances move by different amounts when you change your viewpoint.'}
@@ -39,7 +39,7 @@ export const ENCOUNTER_TRAILS={
  titan:[
   {id:'titan-haze',body:'titan',title:'Titan’s hidden surface',radius:2.3,phase:55,
    instruction:'Look from the orange disc to its hazy edge.',
-   finding:'Even at closest approach, Voyager’s cameras saw haze. At visible wavelengths it hid the ground.'},
+   finding:'Titan has a solid icy surface beneath its haze. Voyager could not see through it. In Camera, compare visible light with Cassini’s 938 nm surface mosaic.'},
   {id:'titan-crescent',body:'titan',title:'Light through haze',limb:true,radius:2.5,phase:150,
    instruction:'Circle into night and watch the rim catch sunlight.',
    finding:'Seen from the night side, Titan’s haze scatters sunlight into a bright rim beyond the solid moon.'}

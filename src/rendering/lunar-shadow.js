@@ -28,8 +28,13 @@ export class LunarShadow {
   this.scene=new THREE.Scene();this.scene.add(new THREE.Mesh(world.resolveScene.children[0].geometry,material));this.material=material;
   world.canvas.addEventListener('webglcontextrestored',()=>{this.sun.set(Infinity,Infinity,Infinity);});
  }
+ matches(sun,sunAngle){
+  // Minified visibility can reuse sunlight within 0.1 degree (less than
+  // the solar angular radius at Earth). Magnified terrain uses live rays.
+  return this.sunAngle===sunAngle&&this.sun.distanceToSquared(sun)<3.04617e-6;
+ }
  prepare(sun,sunAngle){
-  if(this.sun.equals(sun)&&this.sunAngle===sunAngle)return;
+  if(this.matches(sun,sunAngle))return;
   const renderer=this.world.renderer,previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel();
   this.material.uniforms.localSun.value.copy(sun);this.material.uniforms.sunAngle.value=sunAngle;
   try{renderer.setRenderTarget(this.target);renderer.render(this.scene,this.world.resolveCamera);}
@@ -39,9 +44,9 @@ export class LunarShadow {
  update(){
   const w=this.world,b=this.body,u=b.uniforms;
   // Unresolved distant moons retain the direct path. The near-Moon field is
-  // prepared while loading, so ordinary Earth/Moon exploration never bakes.
+  // prepared while loading, then reused until the solar direction changes appreciably.
   const pixels=w.frameTarget.height/(u.localCamera.value.length()*Math.tan(w.camera.fov*Math.PI/360));
   if(pixels>8)this.prepare(u.localSun.value,u.sunAngle.value);
-  u.reliefVisibilityReady.value=this.sun.equals(u.localSun.value)&&this.sunAngle===u.sunAngle.value?1:0;
+  u.reliefVisibilityReady.value=this.matches(u.localSun.value,u.sunAngle.value)?1:0;
  }
 }
