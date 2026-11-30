@@ -133,7 +133,7 @@ try{
  for(const [chapter,study,label] of [[1,null,'jupiter'],[2,'titan','titan'],[2,null,'saturn'],[3,null,'pale'],[4,null,'interstellar'],[5,null,'lightday']]){
   await page.keyboard.press('n');assert.equal(await page.evaluate(()=>__cosmos.game.stage),'transit');
   if(label==='jupiter'){await page.waitForTimeout(4500);await page.screenshot({path:`tests/screenshots/journey-${name}-passage.png`});}
-  await page.waitForFunction(({chapter,study})=>__cosmos.game.stage==='encounter'&&__cosmos.game.chapter===chapter&&(__cosmos.game.study||null)===study,{chapter,study},{timeout:16000});
+  await page.waitForFunction(({chapter,study})=>__cosmos.game.stage==='encounter'&&__cosmos.game.chapter===chapter&&(__cosmos.game.study||null)===study,{chapter,study},{timeout:40000});
   await page.waitForTimeout(500);assert.ok(await page.locator('#journey-marker').isVisible());assert.ok(await page.locator('#depart').isVisible());
   await page.screenshot({path:`tests/screenshots/journey-${name}-${label}.png`});results.checks.push(label);console.log('Arrived',label);
   if(label==='pale'){

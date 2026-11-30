@@ -1,3 +1,11 @@
+## Controller flight and projection
+
+`node tests/controller-voyage.mjs --offline` flies from Earth through Saturn with a simulated standard Xbox pad in desktop Chrome. It follows the live Titan directions using only sticks and buttons, checks menu navigation, and continues on the same route. Set `COSMOS_CONTROLLER_SHOT` to an image path for a projected-layout check. Hardware input latency and back-row legibility need a rehearsal with the actual controller and projector.
+
+## Route and encounter entry
+
+Run `node --test tests/voyage-route.test.mjs` when changing stop order, study exits or milestone captions. `tests/encounter-arrival.test.mjs` checks coordinate frames, radii and the historical probe position without starting a renderer. With the local server running, `node tests/continuous-flight.mjs --offline` checks the same six forward legs and the Saturn–Titan revisit in desktop Chrome, including the handoff back to flight. Use `node tests/voyage-continuity.mjs` for chapter selection and old passage saves.
+
 # Flight sky / 0.116
 
 `node tests/flight-sky.mjs` captures the ordinary 58° lens with the HUD off at each outer stop, in both cameras, while turning and during an inner-planet orbit. It checks large-area brightness and structure on the actual Chrome screen, not the spacecraft plate or instrument panels. `--baseline` records the pre-fix failure; `--offline` also disconnects an independently served copy before testing. Screenshots and luminance samples stay in the ignored QA directory.
@@ -32,7 +40,7 @@ Free exploration: `node tests/journey-experience.mjs --free` checks unordered di
 
 Planet material review: `node tests/surface-experience.mjs --portraits` captures Earth, Moon, Io, Jupiter, Saturn and Titan at the ordinary 58° lens, in globe, crescent and near views, plus the Sun from Earth. `COSMOS_COMPARISON_LABEL` labels matched sets. GPU completion precedes screenshots of held scenes. Add `--sweep` for terminator, backlit and near-limb views. `COSMOS_PORTRAIT_BODIES=earth,titan` limits a comparison to changed worlds. Near views respect the current close-pass limits.
 
-`node tests/voyage-continuity.mjs` uses a private Chrome profile to check title-menu reloads, replacing or keeping a flight, local and dated passage resumes, and the return from the future outlook. `python3 tests/launcher-reuse.py` checks repeated launches and port conflicts over loopback.
+`node tests/voyage-continuity.mjs` uses a private Chrome profile to check title-menu reloads, replacing or keeping a flight, local and dated passage resumes (including incomplete and earlier-version checkpoints and a second reload during recovery), and the return from the future outlook. `python3 tests/launcher-reuse.py` checks repeated launches and port conflicts over loopback.
 
 For an individual change, choose the checks that exercise its effects. For release acceptance, run `npm test`, the Chrome voyage and surface checks (`tests/journey-experience.mjs`, `tests/surface-experience.mjs`, including `--normal` for ordinary-lens clarity), and `tests/package-smoke.mjs` against an independently extracted package. The voyage runner checks the full route; the ordinary-lens check compares cloud and frame resolution on a 2× display grid during stationary viewing and turns. Set `COSMOS_COMPARISON_LABEL=before` when recording a baseline. Earlier revision notes document experiments; checks for retired fuel, time-rate or tutorial interfaces are historical.
 
@@ -260,3 +268,5 @@ With `COSMOS_VISUAL_PREVIOUS`, the surface runner also requires every Earth shad
 `node tests/pilot-school.mjs` flies all three practice maneuvers with ordinary flight keys, checks on-demand rehearsal, and reaches a personal ending without taking a photograph. `node tests/v119-upgrade.mjs` migrates a temporary 0.116 checkout, disconnects its server from the browser and verifies checkpoint, mute, control settings and photograph. Supply `COSMOS_UPGRADE_ROOT` and `COSMOS_UPGRADE_URL` as above.
 
 `node tests/quiet-flight.mjs` checks the actual settled flight view: the novice roll cue stays legible, instrument previews withdraw, help recalls the current note, the outer instrument still opens with X, and H removes the remainder.
+
+`node tests/continuous-flight.mjs` samples all six main transfers and the Saturn–Titan replay at 1,001 points per leg. It checks camera continuity, globe clearance, chronological interpolation, hold/skip, the gravity coast, and real-time arrival from Explore. Add `--offline` to run after disconnecting Chrome. Set `COSMOS_REVIEW_DIR` for selected rendered frames. `tests/capture-passage.mjs` captures an uncut real-time Chrome passage to `COSMOS_CAPTURE_DIR` for motion review; capture timings include screen recording overhead.

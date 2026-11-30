@@ -1,8 +1,7 @@
 import {CHAPTERS, MILESTONES} from './mission.js';
 import {REGIONS} from './exploration.js';
 
-// Optional starting states, explicitly separate from the recorded mission path.
-// Titan has its own measured encounter epoch, earlier than Saturn closest approach.
+// Playable study entries. Titan is also a main-route stop with its own measured epoch.
 export const STUDIES = [
   {id:'moon', chapter:0, body:'moon', epoch:0, radius:200000,
     title:'Earth beyond the Moon',
@@ -13,7 +12,7 @@ export const STUDIES = [
   {id:'io', chapter:1, body:'io', epoch:1, radius:300000,
     title:'Io against the giant',
     opportunity:'io-pair', invitation:'Explore Io’s volcanic landscape with Jupiter beyond.'},
-  {id:'titan', chapter:2, body:'titan', epoch:3, radius:500000,
+  {id:'titan', chapter:2, body:'titan', epoch:3, radius:500000, start:[.55,.17,2.3],
     title:'Light through Titan’s haze',
     opportunity:'titan-light', invitation:'Follow sunlight through the edge of Titan’s atmosphere.'},
   {id:'ring-plane', chapter:2, body:'saturn', epoch:2, radius:6000000,

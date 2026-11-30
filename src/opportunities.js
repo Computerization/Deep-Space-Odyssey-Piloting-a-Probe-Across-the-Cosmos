@@ -1,10 +1,9 @@
-import * as THREE from 'three';
+import {Vector3 as V} from '../vendor/three/three.core.js';
 import {BODY_DATA} from './mission.js';
 import {angularDiameter} from './flight.js';
 import {solarVisibility} from './rendering/lighting.js';
 import {phaseAngle,unobstructed} from './exploration.js';
 
-const V=THREE.Vector3;
 export const OPPORTUNITIES=[
   {id:'earthrise',chapter:0,body:'moon',title:'Earth beyond the Moon',
     text:'Earth emerges from behind the lunar limb as your own viewpoint moves. The change reveals depth and the distance between two worlds.'},

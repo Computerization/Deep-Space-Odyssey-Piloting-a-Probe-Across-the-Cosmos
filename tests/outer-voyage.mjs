@@ -37,7 +37,7 @@ try{
  await at('#plate-reading','找到了');assert.ok((await seen()).includes('3:0'));await shot('archive');
  await page.locator('#locate-earth').focus();await page.keyboard.press('Enter');assert.ok(await page.locator('#earth-locator').isHidden());
  await page.keyboard.press('Enter');await at('#locate-earth','隐藏标记');assert.ok(await page.locator('#earth-locator').isVisible());await back();
- await page.keyboard.press('n');await wait(()=>__cosmos.game.stage==='transit');await wait(()=>document.querySelector('#passage-chart.outer-inset:not([hidden])'));
+ await page.keyboard.press('n');await wait(()=>__cosmos.game.stage==='transit');await wait(()=>__cosmos.game.transit.progress>.30);assert.ok(await page.locator('#passage-chart').isHidden());
  await shot('passage');await page.keyboard.press('n');await at('#outer-station h3','星际空间的音高');
  await page.keyboard.press('x');await page.click('[data-band=early]');await at('.spectrum-caption','2.1');assert.ok(!(await seen()).includes('4:0'));
  await page.click('[data-band=late]');await at('.spectrum-caption','2.6');await at('#comparison-result','观测笔记');

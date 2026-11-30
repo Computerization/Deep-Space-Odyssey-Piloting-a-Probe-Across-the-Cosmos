@@ -16,6 +16,19 @@ export function flightDuration(seconds){
  if(minutes)return `${minutes} min ${n%60} s`;
  return `${n} s`;
 }
+// A close encounter (notably Titan) can fall between cruise samples. The
+// reconstructed flight and its chart share this historical reference track.
+const tracks=new WeakMap();
+export function voyagerTrack(world){
+ if(!tracks.has(world.cruise)){
+  const records=world.cruise.objects.voyager.slice(),dates=new Set(records.map(row=>row[0]));
+  for(const {jd,position,velocity} of world.ephemeris.objects.voyager){
+   if(!dates.has(jd)){records.push([jd,...position,...velocity]);dates.add(jd);}
+  }
+  tracks.set(world.cruise,records.sort((a,b)=>a[0]-b[0]));
+ }
+ return tracks.get(world.cruise);
+}
 // Position and displayed velocity use the same Hermite curve through JPL data.
 export function trajectoryState(records,jd){
  const first=records[0],last=records.at(-1);
@@ -31,6 +44,7 @@ export function trajectoryState(records,jd){
  return {position,velocity};
 }
 export function trajectoryDistance(records,a,b){
+ if(b<a)[a,b]=[b,a];
  const points=[trajectoryState(records,a).position,...records.filter(r=>r[0]>a&&r[0]<b).map(r=>r.slice(1,4)),trajectoryState(records,b).position];
  return points.slice(1).reduce((sum,p,i)=>sum+Math.hypot(...p.map((v,k)=>v-points[i][k])),0);
 }

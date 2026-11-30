@@ -20,7 +20,7 @@ function atmosphereOpticalDepth(titan=false){
    for(let i=0;i<samples;i++){
     const a=(i/samples)**2*end,b=((i+1)/samples)**2*end,t=(a+b)*.5;
     const h=Math.max(0,Math.sqrt(r*r+t*t+2*r*mu*t)-radius);
-    molecular+=Math.exp(-h/(titan?65:8))*(b-a);aerosol+=(titan?Math.exp(-.5*((h-BODY_DATA.titan.hazeLayer)/18)**2):Math.exp(-h/1.2))*(b-a);
+    molecular+=Math.exp(-h/(titan?BODY_DATA.titan.hazeScale:8))*(b-a);aerosol+=(titan?Math.exp(-.5*((h-BODY_DATA.titan.hazeLayer)/18)**2):Math.exp(-h/1.2))*(b-a);
    }
    const offset=(y*width+x)*2;data[offset]=THREE.DataUtils.toHalfFloat(molecular);data[offset+1]=THREE.DataUtils.toHalfFloat(aerosol);
   }

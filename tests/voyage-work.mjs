@@ -20,7 +20,7 @@ try{
     if(passage)observer.observe(document.querySelector('#passage'),{childList:true,attributes:true,subtree:true});
     const start=performance.now();for(let i=0;i<480;i++)a.updateFlight(1/60,input);
     const elapsed=performance.now()-start;if(rep>=2)samples.push(elapsed);
-    states[scene]={position:g.player.position.toArray(),velocity:g.player.velocity.toArray(),attitude:g.player.quaternion.toArray(),...(passage?{date:document.querySelector('#passage-detail').textContent,chart:chart.querySelector('[data-probe]').getAttribute('transform'),writes:observer.takeRecords().length}:{})};observer.disconnect();
+    states[scene]={position:g.player.position.toArray(),velocity:g.player.velocity.toArray(),attitude:g.player.quaternion.toArray(),...(passage?{date:document.querySelector('#passage-detail').textContent,chart:chart.querySelector('[data-probe]')?.getAttribute('transform')??null,writes:observer.takeRecords().length}:{})};observer.disconnect();
    }
    times[scene]=samples.sort((x,y)=>x-y)[3];
   }

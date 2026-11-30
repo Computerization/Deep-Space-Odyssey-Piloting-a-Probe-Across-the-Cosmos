@@ -3,20 +3,20 @@
     "archival film, steady Earth view and same-position handover",
     "nested back, focus, coasting pause, explicit and shortcut resume",
     "preference persistence and live system changes without changing a paused transfer",
-    "dated and local charts, compact layout, zero hidden world draws and arrival",
+    "dated and local onboard views, stable gaze and lens, and arrival",
     "identical dated and local transfer positions, velocities, attitudes and dates in both presentations",
     "actual Earth framing: meter holds during two corrections, photograph disables, note completes only back on subject"
   ],
   "samples": [
     {
       "name": "dated",
-      "worldDraws": 0,
-      "progressDelta": 0.04167000000000011
+      "worldDraws": 13,
+      "progressDelta": 0.020835000000000006
     },
     {
       "name": "local",
-      "worldDraws": 0,
-      "progressDelta": 0.05951428571428578
+      "worldDraws": 25,
+      "progressDelta": 0.052087500000000134
     }
   ],
   "errors": []

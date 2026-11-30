@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {decodeChartEphemeris} from '../src/chart-ephemeris.js';
 import {solarChartState,extentForSelection,voyagePath,eclipticPoint} from '../src/solar-chart-state.js';
-import {trajectoryState} from '../src/trajectory.js';
+import {trajectoryState,trajectoryDistance} from '../src/trajectory.js';
 const file=fs.readFileSync(new URL('../assets/chart-ephemeris.bin',import.meta.url));
 const ephemeris=JSON.parse(fs.readFileSync(new URL('../assets/ephemeris.json',import.meta.url))),cruise=JSON.parse(fs.readFileSync(new URL('../assets/cruise.json',import.meta.url))),checks=JSON.parse(fs.readFileSync(new URL('./fixtures/chart-ephemeris-v28-checks.json',import.meta.url)));
 const chartEphemeris=decodeChartEphemeris(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength)),world={ephemeris,cruise,chartEphemeris};
@@ -52,7 +52,17 @@ test('selecting an offscreen body increases extent without modifying its positio
 test('the Jupiter–Titan track ends at Titan, not the later Saturn closest approach',()=>{
  const end=ephemeris.objects.voyager[3].jd,jd=end-.5;
  const state=solarChartState(world,{chapter:1,stage:'transit',transit:{jd,end,next:2,targetStudy:'titan'}});
- assert.equal(state.route.name,'Titan');assert.deepEqual(state.route.remaining.at(-1),trajectoryState(cruise.objects.voyager,end).position);
+ assert.equal(state.route.name,'Titan');assert.deepEqual(state.route.remaining.at(-1),ephemeris.objects.voyager[3].position);
+});
+test('a Saturn revisit plots the reverse track in travel order to the measured Titan flyby',()=>{
+ const saturn=ephemeris.objects.voyager[2],titan=ephemeris.objects.voyager[3],jd=(saturn.jd+titan.jd)/2;
+ const state=solarChartState(world,{chapter:2,stage:'transit',transit:{start:saturn.jd,end:titan.jd,jd,next:2,targetStudy:'titan'}});
+ const {travelled,remaining,distance}=state.route;assert.match(state.date,/replay/);
+ assert.deepEqual(travelled[0],saturn.position);assert.deepEqual(travelled.at(-1),state.positions.voyager);
+ assert.deepEqual(remaining[0],state.positions.voyager);assert.deepEqual(remaining.at(-1),titan.position);assert.ok(remaining.length>2);
+ assert.ok(distance>error(remaining[0],titan.position));
+ const records=cruise.objects.voyager;assert.deepEqual(voyagePath(records,saturn.jd,titan.jd),voyagePath(records,titan.jd,saturn.jd).reverse());
+ assert.equal(trajectoryDistance(records,saturn.jd,titan.jd),trajectoryDistance(records,titan.jd,saturn.jd));
 });
 test('a same-epoch transfer plots the flown probe, not an invented historical route',()=>{
  const player={position:{x:123,y:456,z:789}},state=solarChartState(world,{chapter:0,stage:'transit',player,transit:{local:true,jd:cruise.ends[0],next:0}});

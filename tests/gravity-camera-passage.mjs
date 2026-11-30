@@ -27,7 +27,7 @@ try{
  await page.setViewportSize({width:800,height:600});await page.waitForTimeout(250);const bounds=await page.locator('#flight-keys').boundingBox();assert.ok(bounds.x+bounds.width<=800&&bounds.y+bounds.height<=600);await page.screenshot({path:'tests/screenshots/v114-compact.png'});await page.setViewportSize({width:1440,height:900});
  await page.evaluate(()=>{__cosmos.startChapter(0);__cosmos.game.view='probe';__cosmos.beginTransit(0,{chapter:1,study:null,name:'Jupiter'});__cosmos.game.timePaused=true;__cosmos.game.transit.progress=.5;__cosmos.updateFlight(0,__cosmos.zeroInput)});
  await page.waitForTimeout(400);assert.ok(await page.locator('#passage-chart').isHidden());assert.match(await page.locator('#passage-caption').textContent(),/gravity/);
- assert.equal(await page.evaluate(()=>__cosmos.world.lastRender.options.view),'chase');
+ assert.equal(await page.evaluate(()=>__cosmos.world.lastRender.options.view),'probe');
  await page.screenshot({path:'tests/screenshots/v114-transit-middle.png'});
  await page.keyboard.press('n');await page.waitForFunction(()=>__cosmos.game.stage==='encounter'&&__cosmos.game.chapter===1);assert.equal(await page.evaluate(()=>__cosmos.game.view),'probe');
  assert.deepEqual(errors,[]);console.log('Chrome: views, pose preservation, gravity experiment, 3D passage and skip passed');

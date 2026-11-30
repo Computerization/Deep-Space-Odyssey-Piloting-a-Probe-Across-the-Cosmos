@@ -1,7 +1,7 @@
 import {AU} from './flight.js';
-import {CHAPTERS,nextEncounterName,BODY_DATA} from './mission.js';
+import {CHAPTERS,voyageStop,BODY_DATA} from './mission.js';
 import {encounterContext,encounterDate} from './encounter-context.js';
-import {epochLabel,trajectoryState,trajectoryDistance} from './trajectory.js';
+import {epochLabel,trajectoryState,trajectoryDistance,voyagerTrack} from './trajectory.js';
 export const CHART_NAMES={sun:'Sun',mercury:'Mercury',venus:'Venus',earth:'Earth',mars:'Mars',jupiter:'Jupiter',saturn:'Saturn',uranus:'Uranus',neptune:'Neptune',voyager:'Voyager 1'};
 export const CHART_EXTENTS=[2,12,35,100,200];
 const TILT=23.43928*Math.PI/180;
@@ -12,11 +12,13 @@ export function solarChartState(world,game,active=true){
  if(transit&&!transit.local){
   const jd=transit.jd,positions={sun:[0,0,0]};
   for(const id of Object.keys(world.chartEphemeris.metadata.objects))positions[id]=world.chartEphemeris.state(id,jd).position;
-  positions.voyager=trajectoryState(world.cruise.objects.voyager,jd).position;
-  const records=world.cruise.objects.voyager,end=transit.end??world.cruise.ends[transit.next],next=CHAPTERS[transit.next];
-  const route={name:transit.targetStudy?BODY_DATA[encounterContext({chapter:transit.next,study:transit.targetStudy}).body].name:nextEncounterName(transit.next-1),date:next.date,predicted:!!next.predicted,
-   travelled:voyagePath(records,records[0][0],jd),remaining:voyagePath(records,jd,end),distance:trajectoryDistance(records,jd,end)};
-  return {positions,jd,date:epochLabel(jd)+(next.predicted?' · projected passage':' · historical passage'),transit:true,route};
+  const records=voyagerTrack(world);positions.voyager=trajectoryState(records,jd).position;
+  const end=transit.end??world.cruise.ends[transit.next],next=CHAPTERS[transit.next];
+  const visit={chapter:transit.next,study:transit.targetStudy},stop=voyageStop(visit);
+  const name=visit.study&&!stop.study?BODY_DATA[encounterContext(visit).body].name:stop.name;
+  const route={name,date:stop.date,predicted:!!next.predicted,
+   travelled:voyagePath(records,transit.start>end?transit.start:records[0][0],jd),remaining:voyagePath(records,jd,end),distance:trajectoryDistance(records,jd,end)};
+  return {positions,jd,date:epochLabel(jd)+(next.predicted?' · projected passage':transit.start>end?' · encounter replay':' · historical passage'),transit:true,route};
  }
  const local=active?game:{chapter:0},context=encounterContext(local),records=world.ephemeris.objects;
  const positions={sun:[0,0,0],...Object.fromEntries(Object.keys(CHART_NAMES).filter(id=>records[id]).map(id=>[id,records[id][context.epoch].position]))};
@@ -35,6 +37,7 @@ export function extentForSelection(state,selected,current){
 }
 
 export function voyagePath(records,start,end){
+ if(end<start)return voyagePath(records,end,start).reverse();
  const trail=[trajectoryState(records,start).position];
  for(let i=0;i<records.length-1&&records[i][0]<end;i++){
   const a=Math.max(start,records[i][0]),b=Math.min(end,records[i+1][0]);

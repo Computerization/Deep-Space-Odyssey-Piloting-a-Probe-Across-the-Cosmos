@@ -252,48 +252,50 @@ export const fragment=`
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`;
-// Single-scattering approximation in kilometres. Density falls with altitude;
-// sunlight and view-path extinction are integrated separately.
-// Visible-light reconstruction of Titan's absorbing lower haze and a much
-// thinner detached upper layer. The ground remains obscured by optical depth.
+// Voyager-era visible haze. Integrate in body radii, with optical columns in km.
 export const titanAtmosphereFragment=`
  #include <logdepthbuf_pars_fragment>
  uniform vec3 localCamera;uniform vec3 localSun;uniform sampler2D opticalDepth;uniform float sunAngle;uniform vec4 occluder;
  varying vec3 vLocal;
- vec2 sphereHit(vec3 o,vec3 d,float r){float b=dot(o,d),q=b*b-dot(o,o)+r*r;if(q<0.)return vec2(1e8,-1e8);float h=sqrt(q);return vec2(-b-h,-b+h);}
- float hg(float g,float mu){return(1.-g*g)/pow(max(.02,1.+g*g-2.*g*mu),1.5);}
+ float hg(float g,float mu){return(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5);}
  void main(){
  #include <logdepthbuf_fragment>
- vec3 o=localCamera,d=normalize(vLocal*1.24-o),sun=normalize(localSun);
- vec2 hit=sphereHit(o,d,1.24),ground=sphereHit(o,d,1.);
- float begin=max(0.,hit.x),end=hit.y;if(ground.x>0.)end=min(end,ground.x);if(end<=begin)discard;
- // Draw the far shell so crossing the front shell or near plane cannot erase
- // the medium. Depth belongs to the ray's entrance, not the rasterized exit.
+ // Anchor the chord at closest approach using a point on the small shell.
+ // Subtracting squared camera distances loses the limb on distant approaches.
+ vec3 shell=vLocal*1.24,d=normalize(shell-localCamera),sun=normalize(localSun);
+ vec3 foot=shell-d*dot(shell,d);float p2=dot(foot,foot),halfChord=sqrt(max(0.,1.24*1.24-p2));
+ float cameraT=dot(localCamera,d),begin=max(cameraT,-halfChord),end=halfChord;
+ if(p2<1.){float ground=-sqrt(1.-p2);if(ground>begin)end=ground;}
+ if(end<=begin)discard;
  #ifdef USE_LOGARITHMIC_DEPTH_BUFFER
- float exitDistance=max(length(vLocal*1.24-o),.000001);
- float entryDepth=max(0.,(vFragDepth-1.)*begin/exitDistance);
+ float exitDistance=max(length(shell-localCamera),.000001);
+ float entryDepth=max(0.,(vFragDepth-1.)*(begin-cameraT)/exitDistance);
  gl_FragDepth=log2(1.+entryDepth)*logDepthBufFC*.5;
  #endif
- vec3 extinction=vec3(.060,.090,.150),upper=vec3(.000010,.000020,.000045);
+ const float radius=${BODY_DATA.titan.radius.toFixed(1)};
+ const vec3 lower=vec3(.075,.10,.15),upper=vec3(.000045,.000085,.000155);
  float stepSize=(end-begin)/32.;vec3 through=vec3(1.),radiance=vec3(0.);
- float phase=.62+.12*hg(.50,dot(d,sun));
+ float angle=dot(d,sun),phase=.44+.22*hg(.62,angle),upperPhase=.75*(1.+angle*angle);
  for(int i=0;i<32;i++){
-  vec3 q=o+d*(begin+(float(i)+.5)*stepSize);float r=length(q),h=max(0.,(r-1.)*2574.7),mu0=dot(q/r,sun);
-  vec2 density=vec2(exp(-h/65.),exp(-.5*pow((h-${BODY_DATA.titan.hazeLayer.toFixed(1)})/18.,2.)));
-  vec2 lut=vec2(clamp((mu0+.7)/1.7,0.,1.),sqrt(clamp(h/(2574.7*.24),0.,1.)));
+  vec3 q=foot+d*(begin+(float(i)+.5)*stepSize);float r=length(q),h=max(0.,(r-1.)*radius),mu0=dot(q/r,sun);
+  float layer=(h-${BODY_DATA.titan.hazeLayer.toFixed(1)})/18.;
+  vec2 density=vec2(exp(-h/${BODY_DATA.titan.hazeScale.toFixed(1)}),exp(-.5*layer*layer));
+  vec2 lut=vec2(clamp((mu0+.7)/1.7,0.,1.),sqrt(clamp(h/(radius*.24),0.,1.)));
   vec2 column=texture2D(opticalDepth,(lut*vec2(511.,127.)+.5)/vec2(512.,128.)).rg;
   float horizon=-sqrt(max(0.,1.-1./(r*r))),visible=smoothstep(horizon-sunAngle,horizon+sunAngle,mu0);
-  if(occluder.w>0.){vec3 delta=occluder.xyz-q;float along=dot(delta,sun);if(along>0.)visible*=smoothstep(occluder.w-along*sunAngle,occluder.w+along*sunAngle,length(delta-sun*along));}
-  vec3 direct=exp(-extinction*column.x-upper*column.y);
-  vec3 multiple=exp(-extinction*column.x*.20)*(.14*sqrt(max(mu0,0.)));
-  vec3 coefficients=extinction*density.x+upper*density.y;
-  vec3 segment=exp(-coefficients*stepSize*2574.7);
-  vec3 albedo=(extinction*density.x*vec3(.95,.68,.38)+upper*density.y)/max(coefficients,vec3(.000001));
-  // Voyager's visible-light views show a brighter southern hemisphere and
-  // a darker northern hood. This smooth contrast follows Titan's actual pole,
-  // rather than the scene's vertical axis; it is not a measured opacity map.
-  float hood=1.-.08*smoothstep(-.12,.12,q.y/r)-.10*smoothstep(.80,.95,q.y/r);
-  radiance+=through*(1.-segment)*albedo*(direct*phase+multiple)*visible*hood*1.4;
+  float eclipse=1.;
+  if(occluder.w>0.){vec3 delta=occluder.xyz-q;float along=dot(delta,sun);if(along>0.)eclipse=smoothstep(occluder.w-along*sunAngle,occluder.w+along*sunAngle,length(delta-sun*along));}
+  vec3 direct=visible*exp(-lower*column.x-upper*column.y);
+  // Broad illumination from neighbouring sunlit haze fades across twilight.
+  float sky=.32*smoothstep(-.22,.58,mu0)*(.55+.45*max(mu0,0.));
+  vec3 base=lower*density.x,detached=upper*density.y,coeff=base+detached;
+  vec3 segment=exp(-coeff*stepSize*radius);
+  // Voyager's northern hood absorbs more sunlight. Use planet-fixed latitude;
+  // the detached, optically thin layer keeps its own colour and phase curve.
+  float lat=q.y/r,hood=.62*smoothstep(-.2,.48,lat)+.38*smoothstep(.70,.94,lat);
+  vec3 amber=mix(vec3(.98,.58,.245),vec3(.74,.40,.175),hood);
+  vec3 source=base*amber*(direct*phase+sky)+detached*direct*upperPhase;
+  radiance+=through*(1.-segment)*source/max(coeff,vec3(.0000001))*eclipse*1.45;
   through*=segment;if(max(max(through.r,through.g),through.b)<.001)break;
  }
  float alpha=clamp(1.-dot(through,vec3(.2126,.7152,.0722)),0.,1.);if(alpha<.00001)discard;

@@ -36,38 +36,30 @@ try{
  }
  await page.waitForTimeout(240);assert.deepEqual(await physical(),parked);assert.equal(await page.evaluate(()=>!!document.pointerLockElement),false);
  await action('resume');await wait(()=>__cosmos.game.mode==='play');await page.keyboard.press('k');await panel('camera');await page.keyboard.press('Escape');await wait(()=>__cosmos.game.mode==='play');
- assert.notDeepEqual((await physical())[0],parked[0]);checks.push('nested back, focus, coasting pause, explicit and shortcut resume');
+ await page.waitForFunction(pos=>__cosmos.game.player.position.toArray().some((x,i)=>x!==pos[i]),parked[0]);assert.notDeepEqual((await physical())[0],parked[0]);checks.push('nested back, focus, coasting pause, explicit and shortcut resume');
  await page.reload();await wait(()=>window.__cosmos);assert.ok(await steady());await page.click('#continue');await wait(()=>__cosmos.game.stage==='encounter');
  await page.keyboard.press('n');await wait(()=>__cosmos.game.transit?.progress>.03);
  for(const [name,size] of [['dated',{width:1440,height:900}],['local',{width:800,height:600}]]){
   await page.setViewportSize(size);
   if(name==='local')await page.evaluate(()=>{__cosmos.startChapter(0);__cosmos.beginTransit(0,{chapter:0,study:'moon',name:'Moon'});});
   await wait(()=>__cosmos.game.transit.progress>.07);
-  const before=await page.evaluate(()=>[__cosmos.world.renderCount,__cosmos.game.transit.progress]);
-  await page.waitForTimeout(420);
-  const after=await page.evaluate(()=>[__cosmos.world.renderCount,__cosmos.game.transit.progress]);
-  assert.equal(after[0],before[0]);assert.ok(after[1]>before[1]);samples.push({name,worldDraws:after[0]-before[0],progressDelta:after[1]-before[1]});
-  const chart=page.locator('#passage-chart');assert.ok(await chart.isVisible());assert.equal(await chart.evaluate(n=>getComputedStyle(n).opacity),'1');
-  assert.equal(await page.locator('#passage').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(5, 9, 12)');
-  const a=await chart.boundingBox(),b=await page.locator('.passage-copy').boundingBox();assert.ok(a.y+a.height<b.y,JSON.stringify({a,b}));
-  const labels=await chart.locator('text:visible').evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return {name:n.textContent,x:b.x,y:b.y,r:b.right,b:b.bottom,h:b.height};}));
-  for(const [i,l] of labels.entries()){
-   assert.ok(l.h>=12,`Small ${l.name} label: ${l.h}px`);
-   for(const o of labels.slice(i+1))assert.ok(l.r<=o.x||o.r<=l.x||l.b<=o.y||o.b<=l.y,`${l.name} overlaps ${o.name}`);
-  }
+  const camera=()=>page.evaluate(()=>({n:__cosmos.world.renderCount,p:__cosmos.game.transit.progress,q:__cosmos.world.camera.quaternion.toArray(),fov:__cosmos.world.camera.fov}));
+  const before=await camera();await page.waitForTimeout(420);const after=await camera();
+  assert.ok(after.n>before.n&&after.p>before.p);assert.equal(before.fov,after.fov);assert.ok(Math.abs(before.q.reduce((v,x,i)=>v+x*after.q[i],0))>1-1e-9);
+  assert.ok(await page.locator('#passage-chart').isHidden());samples.push({name,worldDraws:after.n-before.n,progressDelta:after.p-before.p});
   await page.screenshot({path:`tests/screenshots/comfort-${name}.png`});
  }
  await page.keyboard.press('Escape');await panel('pause');const held=await physical();await action('settings');await page.click('#settings-tab-picture');
  await page.selectOption('#passageMotion','cinematic');assert.equal(await steady(),false);assert.ok(await page.locator('#passage-chart').isHidden());
  await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await steady(),false);
- await page.selectOption('#passageMotion','system');assert.ok(await steady());assert.ok(await page.locator('#passage-chart').isVisible());
+ await page.selectOption('#passageMotion','system');assert.ok(await steady());assert.ok(await page.locator('#passage-chart').isHidden());
  await page.emulateMedia({reducedMotion:'no-preference'});await wait(()=>!document.documentElement.classList.contains('steady-passages'));
  await page.emulateMedia({reducedMotion:'reduce'});await wait(()=>document.documentElement.classList.contains('steady-passages'));
  assert.deepEqual(await physical(),held);await action('back');await action('resume');await wait(()=>__cosmos.game.study==='moon'&&__cosmos.game.stage==='encounter');
- checks.push('preference persistence and live system changes without changing a paused transfer','dated and local charts, compact layout, zero hidden world draws and arrival');
+ checks.push('preference persistence and live system changes without changing a paused transfer','dated and local onboard views, stable gaze and lens, and arrival');
  const states=async()=>page.evaluate(()=>['moon','jupiter'].map(name=>{
   const a=__cosmos,g=a.game;a.startChapter(0);a.beginTransit(0,{chapter:name==='moon'?0:1,study:name==='moon'?'moon':null,name});const rows=[];
-  for(let i=0;i<92&&g.stage==='transit';i++){a.updateFlight(.1,a.zeroInput);if(i%13===0||g.stage!=='transit')rows.push([g.stage,g.player.position.toArray(),g.player.velocity.toArray(),g.player.quaternion.toArray(),g.transit?.jd]);}return rows;
+  for(let i=0;i<250&&g.stage==='transit';i++){a.updateFlight(.1,a.zeroInput);if(i%13===0||g.stage!=='transit')rows.push([g.stage,g.player.position.toArray(),g.player.velocity.toArray(),g.player.quaternion.toArray(),g.transit?.jd]);}return rows;
  }));
  const calm=await states();await page.emulateMedia({reducedMotion:'no-preference'});await wait(()=>!document.documentElement.classList.contains('steady-passages'));assert.deepEqual(await states(),calm);
  checks.push('identical dated and local transfer positions, velocities, attitudes and dates in both presentations');

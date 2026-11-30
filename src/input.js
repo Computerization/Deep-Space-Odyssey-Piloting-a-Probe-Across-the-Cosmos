@@ -48,7 +48,7 @@ export class FlightInput {
   const failed=()=>{this.capturePending=false;this.action('pointerUnavailable');};
   try{this.canvas.requestPointerLock()?.catch(failed);}catch{failed();}
  }
- clear(){this.keys.clear();this.mouse.x=this.mouse.y=0;this.drag=false;this.pointerObserve=false;this.wheelDistance=0;}
+ clear(){this.downSince=null;this.keys.clear();this.mouse.x=this.mouse.y=0;this.drag=false;this.pointerObserve=false;this.wheelDistance=0;}
  rearm(){
   this.clear();this.blockedAxes.clear();this.blockedButtons.clear();
   const pad=[...(navigator.getGamepads?.()||[])].find(p=>p?.connected);
@@ -74,10 +74,20 @@ export class FlightInput {
    // reading flight controls, so the selection press never becomes thrust,
    // a photograph or a time hold in the newly entered scene.
    const previous=this.previous;this.previous=pad.buttons.map(v=>v.value>.5);
-   const commands={1:'back',2:this.inMenu?'timeUp':'interact',3:'view',8:'map',9:'pause',10:'photo',11:'look',12:this.inMenu?'timeUp':'next',13:'timeDown',14:'zoomOut',15:'zoomIn'};
+   const commands={1:'back',2:this.inMenu?'timeUp':'interact',3:'view',8:'map',9:'pause',10:'photo',11:'look',12:this.inMenu?'timeUp':'next',14:'zoomOut',15:'zoomIn'};
    for(const [i,name]of Object.entries(commands))if(b(+i)>.5&&!previous[i])this.action(name);
+   // One thumb control for finding a world or flying its optional pass. Menu
+   // navigation acts on press; neither a hold nor rearming leaks a tap on release.
+   const down=b(13)>.5,now=performance.now();
+   if(this.inMenu){this.downSince=null;if(down&&!previous[13])this.action('timeDown');}
+   else{
+    if(down&&!previous[13])this.downSince=now;
+    if(this.downSince!=null&&(now-this.downSince>=550||!down)){
+     const command=now-this.downSince>=550?'maneuver':'track';this.downSince=null;this.action(command);
+    }
+   }
    if(b(0)>.5&&!previous[0])this.action('confirm');
-  }else{this.pad=null;this.previous=[];this.blockedAxes.clear();this.blockedButtons.clear();}
+  }else{this.pad=null;this.previous=[];this.downSince=null;this.blockedAxes.clear();this.blockedButtons.clear();}
   const k=this.keys;let lateral=Number(k.has('KeyD'))-Number(k.has('KeyA')),vertical=Number(k.has('KeyR'))-Number(k.has('KeyF')),thrust=Number(k.has('KeyW'))-Number(k.has('KeyS'));
   const mouseX=this.mouse.x,mouseY=this.mouse.y;
   let yaw=-mouseX*this.sensitivity,pitch=-mouseY*this.sensitivity,roll=(Number(k.has('KeyQ'))-Number(k.has('KeyE')))*.8;

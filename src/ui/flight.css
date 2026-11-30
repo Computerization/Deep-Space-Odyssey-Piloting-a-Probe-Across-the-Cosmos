@@ -307,7 +307,7 @@ button{text-shadow:inherit;font-weight:400;min-height:44px;min-width:44px;border
 .story-flight.cinematic-flight>:not(.hud-top){visibility:hidden;pointer-events:none}
 .story-flight.cinematic-flight .chapter-heading,.story-flight.cinematic-flight .flight-nav>:not(#pause-button){visibility:hidden;pointer-events:none}
 #passage{position:fixed;inset:0;z-index:8;pointer-events:none;color:#eceee7}
-.steady-passages #passage:not(.launching){z-index:2;background:#05090c}
+.passage-link{font:13px/1.5 var(--mono);color:#c4d4da}.passage-link span+span{margin-left:1ch;color:#fff}.launching .passage-link{display:none}
 .steady-passages .cinematic-flight .hud-top::before{display:none}
 .transfer-ends circle{fill:#05090c;stroke:#c9d5d8;stroke-width:1.5}
 #passage[hidden]{display:none}#passage-veil{position:absolute;inset:0;background:#020304;opacity:0}
@@ -434,3 +434,15 @@ button{text-shadow:inherit;font-weight:400;min-height:44px;min-width:44px;border
 #hud.quiet-flight.first-approach:not(.flying-call) #journey-caption{display:block;margin:0;padding:3px 7px;background:#0a1018b3;font:16px var(--sans)}#hud.quiet-flight.first-approach #journey-direction{bottom:66px}
 #hud.quiet-flight:not(.flying-call) #depart{bottom:26px;color:#d6dcda;font:16px var(--sans)}#hud.quiet-flight:not(.flying-call) .chapter-heading h2{font-size:21px;color:#d1d8d3}.quiet-flight .flight-nav{opacity:.8}.quiet-flight .flight-nav:focus-within{opacity:1}
 @media(max-width:680px){#hud.quiet-flight:not(.flying-call) #depart{bottom:65px}#hud.quiet-flight.first-approach #journey-direction{bottom:104px}}
+.coast-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(200px,1fr);align-items:center;gap:24px}.coast-layout figure{margin:0}.coast-layout svg{display:block;width:100%;background:#060c11}.coast-layout figcaption,.coast-values dt{color:#a9babf;font:13px/1.5 var(--sans)}.coast-body{fill:#263844;stroke:#849da7;stroke-width:1}.coast-track,.coast-tangent{fill:none;stroke:#ffe1a4;stroke-width:1.6}.coast-tangent{stroke:#b7cad5;stroke-dasharray:4 4}.coast-probe{fill:#ffe1a4}.coast-ghost{fill:none;stroke:#c7d6e0}.coast-layout input{width:100%;accent-color:#f5d69d}.coast-presets{display:flex;gap:12px;flex-wrap:wrap}.coast-presets button{padding:4px 0;text-decoration:underline;text-underline-offset:4px}.coast-values{display:flex;gap:24px;flex-wrap:wrap}.coast-values dd{margin:4px 0;font-variant-numeric:tabular-nums}#coast-reading{min-height:2.7em}#coast-speed-value{font-variant-numeric:tabular-nums;margin-left:8px}@media(max-width:750px){.coast-layout{grid-template-columns:1fr;gap:8px}.coast-layout svg{max-height:185px}.coast-values{gap:10px}}
+/* One lower-third, with enough contrast against bright cloud and ring limbs. */
+#passage:not(.launching) .passage-copy{bottom:7%;max-width:min(630px,69vw);text-shadow:0 1px 4px #000,0 1px 14px #000}
+#passage:not(.launching) .passage-copy::before{content:'';position:absolute;z-index:-1;inset:-30px -60px -40px calc(-1 * var(--gutter));background:linear-gradient(90deg,#03070bcc,transparent);mask-image:linear-gradient(0deg,transparent,#000 24%,#000 76%,transparent)}
+#passage:not(.launching) .passage-copy h2{font-size:clamp(25px,3.2vw,46px);margin:5px 0 8px}#passage:not(.launching) #passage-caption{margin:0 0 8px;font-size:clamp(15px,1.45vw,19px)}#passage:not(.launching) :is(#passage-detail,.passage-link){margin:4px 0}#passage:not(.launching) .passage-track{margin-top:12px}
+@media(max-width:800px){#passage:not(.launching) .passage-copy{bottom:64px;max-width:85vw}}
+
+/* Keep the current maneuver legible on a classroom projector. The panel only
+   occupies the flight canvas while the pilot has explicitly chosen a pass. */
+#pilot-window{width:min(355px,58vw)}
+#pilot-window .call-data,#pilot-command{font-size:clamp(15px,1.3vw,19px)}
+#pilot-window p:not(.call-tag){font-size:clamp(18px,1.55vw,23px)}

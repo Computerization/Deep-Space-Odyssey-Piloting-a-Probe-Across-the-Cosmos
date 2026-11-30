@@ -24,6 +24,20 @@ export async function checkPlanetPortraits(page,name){
    const file=`tests/screenshots/portrait-${name}-${label}-${body}-${kind}.png`;
    await page.screenshot({path:file});views.push({body,kind,file});
    assert.equal(await page.evaluate(()=>__cosmos.world.camera.fov),58);
+   if(body==='titan'&&(kind==='globe'||kind==='backlit')){
+    const {center,blueLimb}=await page.evaluate(()=>{
+     const w=__cosmos.world,{player,options}=w.lastRender;w.update(player,0,options);
+     const row=document.createElement('canvas'),width=row.width=w.canvas.width,height=w.canvas.height;row.height=1;
+     const ctx=row.getContext('2d');ctx.drawImage(w.canvas,0,Math.floor(height/2),width,1,0,0,width,1);
+     const pixels=ctx.getImageData(0,0,width,1).data,mid=Math.floor(width/2),f=height/(2*Math.tan(w.camera.fov*Math.PI/360));
+     const range=w.bodies.titan.uniforms.localCamera.value.length(),project=r=>f*r/Math.sqrt(range*range-r*r);
+     let blueLimb=0; // Both limbs, in the annulus containing the detached layer.
+     for(let x=Math.ceil(project(1.10));x<=project(1.16);x++)for(const side of [-1,1]){const i=4*(mid+side*x);blueLimb=Math.max(blueLimb,pixels[i+2]-pixels[i]);}
+     return {center:Array.from(pixels.slice(4*mid,4*mid+3)),blueLimb};
+    });
+    if(kind==='globe'){assert.ok(center[0]>center[1]&&center[1]>center[2]);assert.ok(blueLimb>12,`Missing cool upper haze: ${blueLimb}`);}
+    else assert.ok(Math.max(...center)<18,`Night-side disc: ${center}`);
+   }
   }
  }
  await page.evaluate(async()=>{const a=__cosmos,T=await import('three');a.startChapter(0);a.game.timePaused=true;a.game.showHud=false;document.querySelector('#hud').hidden=true;a.game.view='probe';a.game.player.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(a.game.player.position,a.world.bodyPositions.sun,new T.Vector3(0,1,0)));a.world.needsRender=true;});

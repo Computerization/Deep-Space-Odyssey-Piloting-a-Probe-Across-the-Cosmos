@@ -1,6 +1,66 @@
 // UI copy only: localize presentation, never mission IDs, coordinates, save keys or photo records.
 import {scienceChinese} from './zh-science.js';
 export const chinese=new Map([...scienceChinese,...`
+Fly from daylight into haze|绕过土卫六：从向阳面飞向逆光薄雾
+You circled from Titan’s orange disc into a backlit crescent. Sunlight scattered through the haze along its rim.|你绕过土卫六，看着橙色圆盘变成逆光的细弧。阳光穿过边缘的雾层，散射出一圈亮光。
+Keep the whole orange disc in view at the ordinary lens.|用普通视场，让整颗土卫六都进入画面。
+Hold the daylit disc in view.|让向阳的圆盘留在画面里。
+Hold the bright rim in view.|让明亮的弧边留在画面里。
+Circle towards the night side. Watch the orange disc narrow.|向背阳面绕飞，看橙色圆盘逐渐变窄。
+Circle towards the sunlit face first.|先绕到向阳面。
+Backlit crescent · 140–164°|逆光弧边 · 140–164°
+Daylit disc · 0–100°|向阳圆盘 · 0–100°
+Hold D-pad ↓|按住方向键 ↓
+D-pad ↓|方向键 ↓
+Bring the world back into view.|让天体回到视野中。
+Release RT to coast. Hold B to brake. D-pad to move · A to select · B to go back.|松开 RT 后探测器会继续滑行。按住 B 刹车。方向键移动选项 · A 确认 · B 返回。
+Face the world.|对准天体。
+Signal time to Earth|信号传回地球所需时间
+Fall around a world|落下去，绕一圈
+Watch the oceans draw together into one blue point.|看着海洋渐渐合成一个蓝点。
+The stripes resolve before the storms do.|先看清的是云带，再近一些，才能分辨风暴。
+The cloud belts slip astern. The turn Jupiter gave Voyager stays with it.|云带退到身后。木星赋予旅行者的那次转向，留在了它的航迹里。
+A moon with an atmosphere: look for the light caught around its rim.|这颗卫星也有大气：看看它的边缘兜住的那圈光。
+Rewinding from Saturn to the earlier Titan encounter.|从土星沿航迹回溯，重访更早的土卫六相遇时刻。
+Encounter replay|相遇回放
+encounter replay|相遇回放
+Titan slips behind. Saturn is only hours ahead.|土卫六退到身后，再过几小时便是土星。
+Watch the dark gap between the rings and the globe.|留意光环与土星球面之间的那道黑隙。
+Keep the rings in sight as long as you can.|趁还能分辨，最后再看一眼光环。
+Earth is on this bearing. Finding it takes a camera.|地球就在这个方向。想找到它，需要一台相机。
+This was the last time Voyager photographed home.|这是旅行者最后一次拍摄家园。
+No line crosses the sky here. The instruments heard the change.|天空中看不见边界，仪器却听到了变化。
+Listen to how long the silence after a command would last.|想象一下，发出指令后，这段寂静会有多长。
+A day for your voice to get here. Another for an answer.|一天，你的声音才到这里。再过一天，回答才回到地球。
+A fall that misses the ground|一场错过地面的下落
+You released a test probe sideways and watched it return to its starting point.|你让试验探测器横向飞出，看着它绕回起点。
+At circular speed the probe falls as fast as the reference surface curves away. This two-body experiment uses your release height and a spherical world.|在圆轨道速度下，探测器的下落恰好抵消了参考表面的弯曲。这个双体实验使用你释放探测器时的高度，并把天体视作球体。
+Gravity experiment|引力实验
+Solid: gravity|实线：有引力
+Dashed: no gravity|虚线：无引力
+Can you fall and miss the surface?|一直下落，能让地面从身下弯过去吗？
+Release a test probe from your current height. Give it sideways speed, then leave its engines off.|从你此刻的高度释放一枚试验探测器。给它一个横向速度，然后关掉发动机。
+Sideways speed|横向速度
+From rest|从静止释放
+Circular speed|圆轨道速度
+Above escape speed|超过逃逸速度
+Height above reference surface|距参考表面的高度
+Gap from the straight path|偏离直线路径的距离
+Compare the two probes after ten seconds.|先比较十秒后两枚探测器的位置。
+The solid path reached the reference surface. Try more sideways speed.|实线轨迹触及参考表面。试着再加一点横向速度。
+One turn. Gravity pulled the whole time; the surface curved away as fast as you fell.|完整的一圈。引力一直在拉着探测器；它下落多少，地面就弯走多少。
+The path stays open. Gravity still bends it, even at escape speed.|这条轨迹是开放的。即使达到逃逸速度，引力仍在改变飞行方向。
+Still climbing. The probe is below escape speed and will fall back later.|探测器仍在升高。它还没达到逃逸速度，稍后会重新落向这颗天体。
+The probe is bound to this world. Its height varies around the ellipse.|引力把探测器留在这颗天体周围。沿着椭圆轨道飞行，高度会不断变化。
+Play coast|播放滑行
+Hold coast|暂停滑行
+Release again|重新释放
+See outcome|查看结果
+Both probes start together. Only the solid path feels gravity. The clock runs for one circular orbit at your release height, or until impact. Your flight stays where you left it.|两个探测器以相同初始状态出发，只有实线轨迹受引力作用。实验时长等于释放高度处的一个圆轨道周期；若先撞上表面，实验就提前结束。你的实际航程停留在原处。
+A solid coast under gravity and a dashed path without gravity, drawn at the same scale|同一比例尺下，引力滑行轨迹为实线，无引力时的直线路径为虚线
+Sun’s pull on the spacecraft|太阳对探测器的引力加速度
+The spacecraft and its local frame fall towards the Sun together. The local reading is their difference.|探测器和局部参考系一起向太阳下落；局部读数显示两者的加速度之差。
+You watched the probe fall for a whole orbit. The ground never came up to meet it.|你看着探测器下落了整整一圈，始终没有碰到地面。
 Control practised|已试过这项操作
 Return to flight control to bank the probe.|请先返回飞行操纵模式，再让探测器滚转。
 Turn back to your entry heading before levelling.|先转回开始练习时的朝向，再调平。
@@ -273,7 +333,7 @@ Passage camera|转场镜头
 Follow system|跟随系统
 Steady|平稳
 Cinematic|电影镜头
-Steady uses a fixed view at departure and a chart between encounters.|平稳模式在离港时固定镜头，在各站之间显示航图。
+Steady keeps the departure heading and lens throughout each passage.|平稳模式在转场中保持出发时的朝向和视场。
 Full detail throughout flight, up to 2×. Highest rendering load.|全程保留完整细节，最高 2 倍分辨率，渲染负载最高。
 Full-resolution worlds and clouds, including while turning.|以完整分辨率显示天体和云层，转向时也不降低。
 Fixed resolution, up to 1.25×. Lower rendering load.|固定分辨率，最高 1.25 倍，渲染负载较低。

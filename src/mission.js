@@ -51,8 +51,22 @@ export const MILESTONES=[
 export const VOYAGE_STOPS=MILESTONES.flatMap((m,chapter)=>{
  const entry={id:String(chapter),chapter,study:null,name:m.name,date:CHAPTERS[chapter].date,label:m.label,time:milestoneTime(chapter)};
  return chapter===2?[{...entry,id:'titan',study:'titan',name:'Titan',label:'Closest approach',time:'05:41 UTC'},entry]:[entry];
+}).map(stop=>{
+ const {chapter,date,time}=stop;
+ const clock=MILESTONES[chapter].precision==='day'?'':` · ${time}`;
+ return {...stop,captionDate:date+clock+(CHAPTERS[chapter].predicted?' · predicted':'')};
 });
-export const nextEncounterName=i=>MILESTONES[i+1]?.name||'the voyage';
+
+// Saves identify a visit by (chapter, study). Optional studies depart from
+// their parent stop; a study on the main route (Titan) has its own successor.
+export function voyageStop({chapter,study}){
+ return (study&&VOYAGE_STOPS.find(s=>s.chapter===chapter&&s.study===study))
+     || VOYAGE_STOPS.find(s=>s.chapter===chapter&&s.study===null);
+}
+export function nextStop(visit){
+ const stop=voyageStop(visit);
+ return stop?VOYAGE_STOPS[VOYAGE_STOPS.indexOf(stop)+1]??null:null;
+}
 export function milestoneTime(i){const m=MILESTONES[i];return m.precision==='day'?'Date established; exact time unspecified':m.utc.slice(11,m.precision==='minute'?16:19)+' UTC';}
 export const BODY_DATA={
  sun:{radius:695700,name:'Sun',color:0xfff4df},
@@ -61,7 +75,7 @@ export const BODY_DATA={
  jupiter:{radius:71492,name:'Jupiter',map:'jupiter.avif',mapPhase:.32,rotationPeriod:9.925*3600,flatten:.9351,poleRA:268.06,poleDec:64.5},
  io:{radius:1821.6,name:'Io',map:'io.avif',flatten:1},
  saturn:{radius:60268,name:'Saturn',map:'saturn.avif',mapPhase:.25,rotationPeriod:10.656*3600,flatten:.902,poleRA:40.589,poleDec:83.537,rings:true},
- titan:{radius:2574.7,name:'Titan',flatten:1,haze:true,atmosphere:true,poleRA:39.4827,poleDec:83.4279,hazeLayer:350}
+ titan:{radius:2574.7,name:'Titan',flatten:1,haze:true,atmosphere:true,poleRA:39.4827,poleDec:83.4279,hazeLayer:350,hazeScale:45}
 };
 // Reference sidereal/System III periods in seconds; map phases are authored.
 // Increasing physical longitude moves opposite to the sampled texture offset.

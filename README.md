@@ -7,6 +7,8 @@ An English and Simplified Chinese exploration experience following Voyager 1 fro
 
 In deep space, the Milky Way and its dust lanes turn with the flight camera. They remain visible with the HUD off (**H**) and in both camera views (**C**). The sky uses a modern star-catalogue reconstruction, not a photograph from Voyager.
 
+**Continuing development:** The [architecture map](docs/ARCHITECTURE.md) identifies the module responsible for each part of the voyage. Use the [development guide](docs/DEVELOPMENT.md) to choose checks for your change, and the [project rules](AGENTS.md) for decisions about flight, scientific accuracy and existing saves.
+
 ## Play
 
 On macOS, double-click **Start Cosmos.command**. On Windows with Python installed, double-click **Start Cosmos.bat**. The launcher opens Google Chrome if installed, otherwise your default browser. It does not change your system browser. Saves and photographs stay in the browser profile that created them; to use a different profile or browser, open the printed address there. Keep the launcher window open. Opening the launcher again reuses the running copy so the same browser save remains available. If another application occupies the port, Cosmos uses a free one.
@@ -14,6 +16,12 @@ On macOS, double-click **Start Cosmos.command**. On Windows with Python installe
 From a terminal, `python3 server.py --open` does the same. For a server without opening a browser, run `npm start`, then open **http://127.0.0.1:4173**. WebGL 2 and hardware acceleration are required. All game assets are local, so the launcher works without internet access. Opening `index.html` directly is unsupported by browser module security.
 
 Use **简体中文 / English** on the title screen or **Pause → Settings → Language** during flight. The first visit follows the browser language; later visits use your choice. Switching does not restart the voyage. Archive recordings retain their original audio and labels.
+
+### Flying together on a projector
+
+Start one voyage and keep it running as the controller changes hands. At Earth, demonstrate **RT → release → B**: approach, coast, then brake. **Y** changes the camera without moving the probe. **Tap D-pad down** to bring the selected world back into view; move the left stick to circle it. The next pilot continues from the same position.
+
+At Jupiter, Titan or Saturn, **hold D-pad down** for a guided flyby. Fly sideways and catch your drift at Jupiter; circle Titan until its orange disc narrows to a bright rim; approach Saturn’s ring plane until the rings look like a line. Each pass reads your actual flight and suggests the next control. Hold down again to leave the exercise, or press **D-pad up** to leave the encounter immediately. At one light-day, press **X** to work the radio clock together.
 
 ## The voyage
 
@@ -25,9 +33,11 @@ The main route is **Earth → Jupiter → Titan → Saturn → Pale Blue Dot →
 
 Approach Earth’s horizon, move between day and night, find Jupiter’s Great Red Spot, circle Titan’s haze, cross Saturn’s ring plane and explore its polar jet. Guidance changes as you turn, approach and look at the world. World labels use just the name; the HUD gives diameter and altitude. The first controls appear gradually. Science captions explain the view you reached, and historical recordings open only when requested. The later chapters include Voyager’s historical Earth photograph and instrument recordings. **Explore** offers the solar-system chart and optional nearby worlds such as the Moon and Io.
 
-**Continue to…** begins a ten-second, time-compressed 3D passage with a short mission note. Leave the current view, cross the intervening years and distance, and arrive beside the next world; N skips the passage. Optional transfers to the Moon and Io use a seven-second continuous curved flight at the same encounter date. Dates identify historical milestones and the passage between them. Local exploration does not advance an invented mission calendar.
+**Continue to…** keeps the camera with Voyager. Depart in the first- or third-person view you chose, watch the world recede, then turn towards the next encounter. The lens moves continuously; dates and one-way signal time show what the stars alone cannot. Earth–Jupiter and Jupiter–Titan take 20 seconds each, Titan–Saturn 12 seconds, and the long outer legs 24 seconds. Same-date viewpoint transfers take eight seconds. Revisit Titan from Saturn to replay the earlier encounter with the historical clock running backwards. Space / B holds or resumes; N / D-pad ↑ skips. Cruise follows bundled JPL vectors. Joins to freely chosen viewpoints, camera turns and local transfers are reconstructions.
 
-In **Pause → Settings → Picture**, set **Passage camera** to **Steady** for a fixed Earth view after the launch film and a chart during transfers. **Follow system** uses this presentation when reduced motion is enabled. Manual flight and image quality stay the same.
+In **Pause → Settings → Picture**, **Steady** holds the sightline and lens throughout each transfer. **Follow system** uses it for reduced motion. The solar-system chart stays in Explore, available on demand.
+
+At a planet or moon, open **Pause → Fall around a world**, or press **I** and select it. Release a test probe from your actual height. Advance ten seconds to measure the gap between a straight coast and a fall, then try circular speed for one full turn. At higher speeds the same time window may show only the outward leg. Only the experiment clock advances; returning to flight restores your view and drift.
 
 During fieldwork the meter counts time spent on the feature. A brief correction holds the meter until you find the same view again; a finished note goes straight to the Journal. Follow the Moon’s terminator to see long crater shadows, or frame Earth just clear of the lunar limb from either side. At Saturn the ring-opening angle changes as you fly. **G** hides the guide for an unobstructed flight.
 
@@ -66,9 +76,9 @@ Esc or controller B returns one menu level. If you opened a tool directly from f
 | Faster assisted flight | Hold Shift | Hold LB + RB |
 | Record / advance a discovery or open its recording | X | X |
 | First / third person; camera menu | C / K | Y / pause menu |
-| Follow / release a world | L or its bearing | Pause → Camera |
+| Follow / release a world | L or its bearing | Tap D-pad down |
 | Photograph | P | Left-stick click |
-| Fly / leave a local maneuver | Y | Pause → Flight maneuvers |
+| Fly / leave a local maneuver | Y | Hold D-pad down |
 | Take / compare a flyby pair | Shift + P | Pause → Flyby contact sheet |
 | Magnification | Scroll | D-pad left / right |
 | Continue the main voyage | N or Continue button | D-pad up |
@@ -93,5 +103,7 @@ Photographs are stored in this browser’s Journal, where you can view, export o
 Sources: [asset credits](docs/CREDITS.md). Development: [architecture](docs/ARCHITECTURE.md), [current verification](docs/REPAIR-STATUS.md).
 
 ## Editing
+
+For a route change, start with `VOYAGE_STOPS` in [the mission catalogue](src/mission.js). It orders the seven stops used by flight and the atlas. Change a stop’s playable entry position or horizon framing in [encounter arrival](src/encounter-arrival.js). `node --test tests/voyage-route.test.mjs` checks the order, optional-study exits and dated captions.
 
 Editable JavaScript, bundled Three.js and local assets; no build step or application dependencies. `npm test` runs the included unit checks. Browser checks are development tools and require Playwright separately.

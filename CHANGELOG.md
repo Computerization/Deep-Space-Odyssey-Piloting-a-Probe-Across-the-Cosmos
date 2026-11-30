@@ -1,0 +1,5 @@
+# Changelog
+
+- 2026-11-30 · Codex — Separated Titan’s orange lower haze and blue-grey detached layer so the sunlit disc, twilight and backlit limb read distinctly during a flyby.
+- 2026-11-30 · Codex — Brought subject recovery and guided flybys onto the controller, added a playable Titan crescent pass and matched prompts to the active device for shared-screen flight.
+- 2026-11-30 · Codex — Unified Voyager 1 stop order and encounter entry geometry so flight, the atlas and passage arrivals agree while retaining existing checkpoint IDs.

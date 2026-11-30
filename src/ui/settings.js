@@ -35,7 +35,7 @@ export function openSettingsView({settings,flight,fromPause=false,initialTab='so
    <label class="setting setting-quality" for="quality"><span>Quality</span><select id="quality" aria-describedby="quality-note"><option value="ultra">Ultra</option><option value="high">High</option><option value="balanced">Balanced</option><option value="performance">Performance</option></select></label>
    <p id="quality-note" class="small-note"></p>
    <label class="setting" for="passageMotion"><span>Passage camera</span><select id="passageMotion" aria-describedby="motion-note"><option value="system">Follow system</option><option value="steady">Steady</option><option value="cinematic">Cinematic</option></select></label>
-   <p id="motion-note" class="small-note">Steady uses a fixed view at departure and a chart between encounters.</p>
+   <p id="motion-note" class="small-note">Steady keeps the departure heading and lens throughout each passage.</p>
   </fieldset>
   <fieldset data-settings-page="flight" aria-labelledby="settings-tab-flight">${range('sensitivity')}${Object.entries(FLIGHT_OPTIONS).map(([id,r])=>toggle(id,r)).join('')}<button class="settings-instruments text-button" data-action="instruments">Flight instruments <span aria-hidden="true">→</span></button></fieldset>
  </div><div class="panel-actions settings-actions"><button class="primary" data-action="${fromPause?'back':'resume'}">${fromPause?'Back to pause':'Done'}</button><button class="text-button" data-action="fullscreen" aria-pressed="${!!document.fullscreenElement}">${document.fullscreenElement?'Exit full screen':'Full screen'}</button></div>`);

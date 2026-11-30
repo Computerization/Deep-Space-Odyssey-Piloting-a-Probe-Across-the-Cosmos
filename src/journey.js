@@ -1,29 +1,14 @@
 import {flightTip} from './pilot-school.js';
 import * as THREE from 'three';
 import {cornerBeyondLimb} from './view-framing.js';
-import {BODY_DATA,CHAPTERS,MILESTONES,milestoneTime} from './mission.js';
+import {BODY_DATA,CHAPTERS,voyageStop,nextStop} from './mission.js';
 import {opportunityPoint} from './opportunities.js';
-import {encounterContext,STUDIES} from './encounter-context.js';
+import {arrivalTarget} from './encounter-arrival.js';
+import {encounterContext} from './encounter-context.js';
 import {createDomWriter} from './ui/dom.js';
 import {ENCOUNTER_TRAILS,ObservationHold,isDiscoveryView,nextDiscovery,pairedLimbGap,departureCue} from './encounter-trails.js';
 const V=THREE.Vector3;
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
-export function nextStop(game){
- if(game.chapter===2&&game.study==='titan')return {chapter:2,study:null,name:'Saturn'};
- if(game.chapter===1)return {chapter:2,study:'titan',name:'Titan'};
- const chapter=game.chapter+1;return chapter<CHAPTERS.length?{chapter,study:null,name:MILESTONES[chapter].name}:null;
-}
-export function arrivalPosition(world,index,study){
- if(study==='titan')return world.fromFrame(world.getFrame('titan'),[.55,.17,2.3],BODY_DATA.titan.radius);
- const optional=STUDIES.find(s=>s.id===study&&s.chapter===index);if(optional)return opportunityPoint(optional.opportunity,world);
- const c=CHAPTERS[index];return c.start?world.fromFrame(world.getFrame(c.body),c.start,BODY_DATA[c.body].radius):world.bodyPositions.voyager.clone();
-}
-// Frame a horizon on arrival; camera angles never alter physical dimensions.
-export function arrivalTarget(world,body){
- const center=world.bodyPositions[body];
- if(!['earth','jupiter','saturn','titan'].includes(body))return center.clone();
- return center.clone().addScaledVector(world.getFrame(body).y,BODY_DATA[body].radius*.51);
-}
 // A close waypoint behind a globe needs a safe arc, not a line through it.
 // The bearing suggests that arc. It never changes the pilot's position.
 export function approachLeg(position,goal,center,radius){
@@ -34,7 +19,7 @@ export function approachLeg(position,goal,center,radius){
 }
 export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,openStory,recordView,save,onDiscovery=()=>{}}){
  let step=0,visit='',launch=null,goal=null,ready=false,completed=false,recording=false,completedAge=0,storyHeard=false,heading=0,remaining=0,orbitKey=null,orbitAngle=0,rangeKey='W';
- const hold=new ObservationHold(),holdSeconds=2.4,driveForward=new V(),cameraInverse=new THREE.Quaternion();let reading='',departure=null,freshDeparture=false;
+ const hold=new ObservationHold(),holdSeconds=2.4,driveForward=new V(),cameraInverse=new THREE.Quaternion();let reading='',departure=null,freshDeparture=false,subjectVisible=true;
  const dom=createDomWriter(ui),film=ui('launch-film');
  let lastKeys,lastCue=null,readUntil=0;
  // A unchanging view belongs to the sky. Give new instructions and results
@@ -88,7 +73,7 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
  function reset(savedStep=0){
   lastCue=null;glance();game.quietHud=false;
   if(launch){launch=null;film.pause();film.hidden=true;ui('passage').classList.remove('launching');}
-  freshDeparture=false;visit=`${game.chapter}:${game.study||''}`;select(savedStep);}
+  freshDeparture=false;subjectVisible=true;visit=`${game.chapter}:${game.study||''}`;select(savedStep);}
  function beginLaunch(progress=0){
   reset();dom.toggle('passage','archive-original',false);ui('passage').classList.add('launching');game.stage='launch';game.timePaused=false;game.view='chase';game.look.identity();game.freeLook=false;game.tracking=null;
   const center=world.bodyPositions.earth,radial=world.fromFrame(world.getFrame('earth'),[.35,.2,2.35],1).sub(center).normalize();
@@ -134,6 +119,7 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
   if(!stops.length){game.routeTarget=null;return;}
   const radius=BODY_DATA[body].radius,center=world.bodyPositions[body],from=game.player.position.clone().sub(center);
   const framing=world.observationFraming(body,game.player),visible=framing.penetration>Math.min(.015,framing.angularRadius*.2);
+  subjectVisible=visible;
   const phase=from.angleTo(center.clone().negate())*180/Math.PI;
   const up=new V(0,1,0).applyQuaternion(world.bodies[body].group.quaternion);
   const elevation=Math.asin(Math.max(-1,Math.min(1,from.clone().normalize().dot(up))))*180/Math.PI;
@@ -212,7 +198,8 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
   const stop=hint(),next=nextStop(game),pad=input.device==='gamepad';
   const opening=(!freshDeparture||departure==='thrust')&&!game.tracking&&!game.destination&&game.chapter===0&&!game.study&&step===0&&!completed&&game.chapterTime<7&&!game.experience.seen.some(id=>id.startsWith('trail-earth-'));
   dom.toggle('hud','arrival-flight',opening);
-  const cue=`${step}:${completed}:${departure}:${game.guidance}:${game.tracking}:${game.experience.seen.length}`;
+  const lost=!!stop&&!stop.study&&!completed&&!subjectVisible&&!game.tracking&&!game.destination;
+  const cue=`${step}:${completed}:${departure}:${game.guidance}:${game.tracking}:${lost}:${game.tracking?orbitKey:''}:${game.experience.seen.length}`;
   if(cue!==lastCue){lastCue=cue;glance();}
   const quiet=game.chapterTime>=readUntil&&!game.practice&&!game.proximityLimited&&!game.observing;
   game.quietHud=quiet;dom.toggle('hud','quiet-flight',quiet);dom.toggle('hud','first-approach',!!departure&&!completed);
@@ -224,10 +211,11 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
   if(!stop&&game.chapter>=3&&game.experience.seen.includes(`${game.chapter}:0`))copy=['You found Earth in the beam of sunlight.','You heard the pitch rise in denser plasma.','Two days passed on Earth before the reply came home.'][game.chapter-3];
   if(stop&&!stop.study&&!completed&&!framing&&!game.journeyNear){
    const following=game.tracking===stop.body;
-   const move=following?(orbitAngle>.25?(orbitAngle>.75&&!pad?`Shift + ${orbitKey} · Cruise around the limb.`:`${orbitKey} · Circle towards the marker.`):`${rangeKey} · ${rangeKey==='W'?'Approach':'Move away'}.`):heading>.4?(pad?'Turn towards the diamond.':'L · Follow the world, then circle.'):'W · Approach the marker.';
+   const move=following?(orbitAngle>.25?(orbitAngle>.75&&!pad?`Shift + ${orbitKey} · Cruise around the limb.`:`${orbitKey} · Circle towards the marker.`):`${rangeKey} · ${rangeKey==='W'?'Approach':'Move away'}.`):heading>.4?(pad?'D-pad ↓ · Follow the world, then circle.':'L · Follow the world, then circle.'):'W · Approach the marker.';
    copy=game.destination&&!following?stop.instruction:move+' '+stop.instruction;
   }
-  if(opening){title='The blue horizon';copy='Hold W to approach Earth.';}
+  if(lost){copy=pad?'D-pad ↓ · Bring the world back into view.':'L · Bring the world back into view.';}
+  if(opening&&!lost){title='The blue horizon';copy='Hold W to approach Earth.';}
   if(!completed&&departure){
    const drive=pad?'RT':'W',brake=pad?'B':'Space';
    if(departure==='thrust')copy=`Hold ${drive} to approach Earth.`;
@@ -237,7 +225,7 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
    else if(departure==='braking')copy='Approach slowing. Look along the blue rim.';
    else copy='Hold the thin blue rim in view.';
   }
-  if(pad)copy=copy.replaceAll('Mouse · Steer','Right stick · Steer').replaceAll('Hold W','Hold RT').replaceAll('W ·','RT ·').replaceAll('S ·','LT ·').replaceAll('D ·','Left stick → ·').replaceAll('A ·','Left stick ← ·').replaceAll('R ·','Left stick ↑ ·').replaceAll('F ·','Left stick ↓ ·').replaceAll('L · Face the world.','Turn towards the world.').replaceAll('A / D','the left stick').replaceAll('Use F','Move the left stick down');
+  if(pad)copy=copy.replaceAll('Mouse · Steer','Right stick · Steer').replaceAll('Hold W','Hold RT').replaceAll('W ·','RT ·').replaceAll('S ·','LT ·').replaceAll('D ·','Left stick → ·').replaceAll('A ·','Left stick ← ·').replaceAll('R ·','Left stick ↑ ·').replaceAll('F ·','Left stick ↓ ·').replaceAll('L · Face the world.','D-pad ↓ · Face the world.').replaceAll('A / D','the left stick').replaceAll('Use F','Move the left stick down');
   dom.text('journey-marker',title);dom.hidden('journey-marker',!title);dom.text('journey-caption',copy);dom.hidden('journey-caption',!copy);
   dom.text('journey-reading',reading);dom.hidden('journey-reading',opening||completed||!reading);
   const observing=!!stop&&!completed&&hold.subject===step&&hold.seconds>.15;
@@ -248,7 +236,7 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
   dom.text('journey-action',actionLabel);
   dom.hidden('journey-action',!actionLabel||opening||(exhausted&&!game.study&&!(stop.story&&!storyHeard))||!!stop&&!completed&&!ready&&!stop.study);
   dom.hidden('depart',false);dom.text('depart',`${pad?'D-pad ↑':'N'} · ${next?next.name:'Future outlook'}`);
-  dom.text('chapter-date',game.study==='titan'?'12 November 1980 · 05:41 UTC':`${CHAPTERS[game.chapter].date}${MILESTONES[game.chapter].precision==='day'?'':` · ${milestoneTime(game.chapter)}`}${CHAPTERS[game.chapter].predicted?' · predicted':''}`);
+  dom.text('chapter-date',voyageStop(game).captionDate);
   dom.hidden('chapter-date',game.chapterTime>15);
   const tip=flightTip(game,pad),core=pad?'RT / LT · Fly':game.tracking?'A / D · Circle':opening?'W / S · Fly':'Mouse · Steer';
   const help=pad?'Menu · Flight controls':'? · Flight controls';
