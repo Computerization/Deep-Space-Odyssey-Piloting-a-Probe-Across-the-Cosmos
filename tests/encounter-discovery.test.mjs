@@ -86,3 +86,13 @@ test('time never carries between subjects, prolonged losses or encounters',()=>{
  h.update(2,false,.2);h.update(-1,false,.16);assert.equal(h.subject,-1);
  h.update(2,true,.1);assert.equal(h.seconds,.1);h.reset();assert.equal(h.seconds,0);
 });
+
+test('Titan fieldwork follows the visible phase in either discovery order',()=>{
+ const [day,crescent]=ENCOUNTER_TRAILS.titan;
+ const sees=(stop,phase,limbVisible=true)=>isDiscoveryView(stop,{...view,range:2.4,phase,limbVisible});
+ for(const a of [0,50,100])assert.ok(sees(day,a));
+ for(const a of [140,152,164])assert.ok(sees(crescent,a));
+ assert.ok(!sees(day,101)&&!sees(crescent,139)&&!sees(crescent,165));
+ assert.equal(sees(crescent,152,false),false,'a frame full of ground is not a crescent');
+ assert.equal(nextDiscovery([day,crescent],['trail-'+crescent.id],1),0,'the crescent may be discovered first');
+});

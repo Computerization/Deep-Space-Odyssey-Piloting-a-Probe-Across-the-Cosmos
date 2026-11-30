@@ -37,11 +37,11 @@ export const ENCOUNTER_TRAILS={
    finding:'Fly sideways: Io moves across the face of the sky much faster than distant Jupiter.'}
  ],
  titan:[
-  {id:'titan-haze',body:'titan',title:'Titan’s hidden surface',radius:2.3,phase:55,
-   instruction:'Look from the orange disc to its hazy edge.',
+  {id:'titan-haze',body:'titan',title:'Titan’s hidden surface',radius:2.3,phase:50,phaseTolerance:50,
+   instruction:'Look beyond the orange disc for a thin blue-grey layer (0–100°).',
    finding:'Titan has a solid icy surface beneath its haze. Voyager could not see through it. In Camera, compare visible light with Cassini’s 938 nm surface mosaic.'},
-  {id:'titan-crescent',body:'titan',title:'Light through haze',limb:true,radius:2.5,phase:150,
-   instruction:'Circle into night and watch the rim catch sunlight.',
+  {id:'titan-crescent',body:'titan',title:'Light through haze',limb:true,radius:2.5,phase:152,phaseTolerance:12,
+   instruction:'Circle to 140–164° and watch sunlight trace the haze beyond the dark disc.',
    finding:'Seen from the night side, Titan’s haze scatters sunlight into a bright rim beyond the solid moon.'}
  ],
  saturn:[
@@ -95,7 +95,7 @@ export function isDiscoveryView(stop,{range,phase,elevation,visible,pairedVisibl
  if(range<1.02||range>(stop.maxRange??stop.radius+.5))return false;
  if(stop.terminator&&!terminatorVisible)return false;
  if(stop.landmark)return landmarkVisible;
- if(Math.abs(phase-stop.phase)>25)return false;
+ if(Math.abs(phase-stop.phase)>(stop.phaseTolerance??25))return false;
  // At close range the visible surface cap is smaller than a hemisphere.
  // Do not reward a crescent viewpoint that actually shows only darkness.
  if(stop.body!=='titan'&&phase>90+Math.acos(1/range)*180/Math.PI-5)return false;

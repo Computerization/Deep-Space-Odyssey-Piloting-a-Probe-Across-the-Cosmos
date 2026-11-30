@@ -5,6 +5,12 @@
 ## Route and encounter entry
 
 Run `node --test tests/voyage-route.test.mjs` when changing stop order, study exits or milestone captions. `tests/encounter-arrival.test.mjs` checks coordinate frames, radii and the historical probe position without starting a renderer. With the local server running, `node tests/continuous-flight.mjs --offline` checks the same six forward legs and the Saturn–Titan revisit in desktop Chrome, including the handoff back to flight. Use `node tests/voyage-continuity.mjs` for chapter selection and old passage saves.
+## Titan fieldwork / 0.125.1
+
+The optional local fieldwork stops now use the phase windows from the 0.124.1 backport: 0–100° for the daylit haze and 140–164° for the backlit arc. They keep their save IDs and require the actual viewing geometry. This does not replace the controller-guided Titan pass or add any runtime assets.
+
+`node --test tests/encounter-discovery.test.mjs` checks the phase boundaries. Set `COSMOS_PORTRAIT_BODIES=titan` and run `node tests/surface-experience.mjs --portraits --sweep` for the limb and dark disc. `node tests/encounter-realism.mjs` checks the 938 nm view, Earth night clouds and gradual sky adaptation.
+
 # Surface ruler / 0.122
 
 The ruler alone was ported from upstream 0.118.0 (`9089807`) with 0.119.0 ring-plane and scale refinements (`dabd0df`, merged as `7bab268`). `src/surface-span.js` intersects the two displayed sightlines with the reference ellipsoid or finite annulus; `src/ui/flight-hud.js` owns its visibility. `tests/surface-span.test.mjs` checks geometry and `tests/surface-ruler.mjs` checks the flight HUD in desktop Chrome.
