@@ -2,14 +2,14 @@ import {chromium,BASE_URL} from './browser.mjs';
 import fs from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const name='Chrome';
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--ignore-gpu-blocklist']});
+const browser=await chromium.launch({channel:'chrome',headless:true,args:process.platform==='darwin'?['--use-angle=metal','--ignore-gpu-blocklist']:[]});
 const errors=[],results={engine:name,checks:[]};
 try{
- const page=await browser.newPage({viewport:{width:1440,height:900}});
+ const page=await browser.newPage({locale:'en-US',viewport:{width:1440,height:900}});
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,600))}});
- await page.goto(BASE_URL+'/?test=1');await page.waitForFunction(()=>window.__cosmos,null,{timeout:90000});
+ await page.goto(BASE_URL+'/?test=1',{waitUntil:'commit'});await page.waitForFunction(()=>window.__cosmos,null,{timeout:180000});
  if(process.argv.includes('--interface')){
-  await page.click('#begin');await page.waitForFunction(()=>!!document.pointerLockElement);
+  await page.click('#begin');await page.waitForFunction(()=>__cosmos.game.stage==='launch');assert.equal(await page.evaluate(()=>!!document.pointerLockElement),false);
   for(const [width,height] of [[1440,900],[1024,640],[800,600]]){
    await page.setViewportSize({width,height});
    const layout=await page.evaluate(()=>({fills:document.querySelector('#launch-film').getBoundingClientRect().height===innerHeight,clear:getComputedStyle(document.querySelector('.passage-copy')).visibility==='hidden'}));
@@ -62,7 +62,7 @@ try{
   Object.assign(results,await (await import('./free-exploration.mjs')).checkFreeExploration(page,name));
   assert.deepEqual(errors,[]);results.errors=errors;await fs.writeFile(`tests/free-exploration-${name}-results.json`,JSON.stringify(results,null,2)+'\n');console.log('Free exploration passed');
  }else if(process.argv.includes('--discovery')){
-  await page.click('#begin');await page.waitForFunction(()=>!!document.pointerLockElement);await page.keyboard.press('n');await page.waitForFunction(()=>__cosmos.game.stage==='encounter');
+  await page.click('#begin');await page.waitForFunction(()=>__cosmos.game.stage==='launch');assert.equal(await page.evaluate(()=>!!document.pointerLockElement),false);await page.keyboard.press('n');await page.waitForFunction(()=>__cosmos.game.stage==='encounter');
   await page.locator('#journey-marker').waitFor({state:'visible'});
   assert.equal(await page.locator('#journey-marker').textContent(),'The blue horizon');
   await page.screenshot({path:`tests/screenshots/journey-${name}-opening.png`});
@@ -107,16 +107,23 @@ try{
  await page.click('[data-action=resume]');await page.keyboard.press('n');await page.waitForFunction(()=>__cosmos.game.stage==='encounter');
  await page.locator('#journey-marker').waitFor({state:'visible',timeout:10000});
  const sample=()=>page.evaluate(()=>({position:__cosmos.game.player.position.toArray(),velocity:__cosmos.game.player.velocity.toArray(),attitude:__cosmos.game.player.quaternion.toArray(),look:__cosmos.game.look.toArray(),stage:__cosmos.game.stage}));
- const initial=await sample();await page.mouse.move(850,460);await page.waitForTimeout(500);const turned=await sample();assert.notDeepEqual(turned.attitude,initial.attitude,'mouse turns without holding a button');
+ // Re-entering the canvas from the Resume button only establishes a baseline.
+ await page.mouse.move(780,430);const initial=await sample();await page.mouse.move(850,460,{steps:5});await page.waitForTimeout(500);const turned=await sample();assert.notDeepEqual(turned.attitude,initial.attitude,'mouse turns without holding a button');
  await page.keyboard.down('w');await page.waitForTimeout(1300);await page.keyboard.up('w');const powered=await sample();await page.waitForTimeout(800);const coasting=await sample();assert.ok(Math.hypot(...powered.velocity)>100);assert.ok(Math.hypot(...coasting.velocity.map((v,i)=>v-powered.velocity[i]))<.01,'release retains momentum apart from gravitational acceleration');
  await page.keyboard.down('Space');await page.waitForTimeout(2300);await page.keyboard.up('Space');const braking=await sample();assert.ok(Math.hypot(...braking.velocity)<Math.hypot(...powered.velocity)*.15);
  await page.keyboard.down('q');await page.waitForTimeout(600);await page.keyboard.up('q');const rolled=await sample();assert.notDeepEqual(rolled.attitude,braking.attitude);
  await page.keyboard.down('r');await page.waitForTimeout(700);await page.keyboard.up('r');assert.ok(Math.hypot(...(await sample()).velocity)>100);await page.keyboard.down('Space');await page.waitForTimeout(1800);await page.keyboard.up('Space');
  results.controls={initial,turned,powered,coasting,braking,rolled};results.checks.push('mouse-without-drag','inertial-coast','active-brake','QE-roll','RF-vertical');
- // Reproduce the actual fieldwork geometry, then use the normal X interaction.
- await page.evaluate(async()=>{const a=__cosmos,t=await import('three');a.game.player.position.copy(a.game.routeTarget.goal);a.game.player.velocity.set(0,0,0);a.game.look.identity();a.game.player.quaternion.setFromRotationMatrix(new t.Matrix4().lookAt(a.game.player.position,a.world.bodyPositions.earth,new t.Vector3(0,1,0)));});
- await page.waitForFunction(()=>__cosmos.game.journeyReady);await page.keyboard.press('x');await page.waitForFunction(()=>__cosmos.game.experience.seen.includes('trail-earth-horizon'));
- assert.ok(await page.evaluate(()=>__cosmos.archive.memory.size>0));await page.screenshot({path:`tests/screenshots/journey-${name}-discovery.png`});await page.keyboard.press('x');await page.waitForTimeout(250);assert.equal(await page.locator('#journey-marker').textContent(),'Earth at dusk');results.checks.push('fieldwork-photo-and-note','next-local-discovery');
+ // The control checks above can already have discovered the horizon. In that
+ // case the game correctly clears its bearing and never auto-saves a photo.
+ const horizon=()=>page.evaluate(()=>__cosmos.game.experience.seen.includes('trail-earth-horizon'));
+ await page.waitForFunction(()=>__cosmos.game.routeTarget?.goal||__cosmos.game.experience.seen.includes('trail-earth-horizon'));
+ await page.evaluate(async()=>{const a=__cosmos,t=await import('three'),g=a.game;if(g.experience.seen.includes('trail-earth-horizon'))return;g.player.position.copy(g.routeTarget.goal);g.player.velocity.set(0,0,0);g.look.identity();g.player.quaternion.setFromRotationMatrix(new t.Matrix4().lookAt(g.player.position,a.world.bodyPositions.earth,new t.Vector3(0,1,0)));});
+ await page.waitForFunction(()=>__cosmos.game.journeyReady||__cosmos.game.experience.seen.includes('trail-earth-horizon'));if(!await horizon())await page.keyboard.press('x');
+ await page.waitForFunction(()=>__cosmos.game.experience.seen.includes('trail-earth-horizon'));
+ if(!await page.evaluate(()=>__cosmos.archive.memory.size))await page.keyboard.press('p');await page.waitForFunction(()=>__cosmos.archive.memory.size>0);
+ await page.screenshot({path:`tests/screenshots/journey-${name}-discovery.png`});if(await page.evaluate(()=>__cosmos.game.journeyStep===0))await page.keyboard.press('x');
+ await page.waitForFunction(()=>__cosmos.game.journeyStep===1&&__cosmos.game.routeTarget?.goal);assert.equal(await page.locator('#journey-marker').textContent(),'Earth at dusk');results.checks.push('fieldwork-photo-and-note','next-local-discovery');
  // Discover a second view without X, retaining manual flight and an optional onward exit.
  await page.evaluate(async()=>{const a=__cosmos,T=await import('three');a.game.player.position.copy(a.game.routeTarget.goal);a.game.player.velocity.set(0,0,0);a.game.angular.set(0,0,0);a.game.player.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(a.game.player.position,a.world.bodyPositions.earth,new T.Vector3(0,1,0)));});
  const freePose=await sample();

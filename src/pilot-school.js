@@ -36,10 +36,10 @@ export function createPilotSchool({game,world,ui,input,follow,release,save,cue})
  const dom=createDomWriter(ui),radial=new Vector3(),start=new Vector3(),normal=new Vector3(),tangent=new Vector3(),orientation=new Quaternion(),reference=new Quaternion(),inv=new Quaternion();
  let run=null,lastDraw=-Infinity,readout=0,progress=0,target=0,span=0,msg='',control='',readyTime=0,phase=0,cleared=false;
  const available=()=>game.stage==='encounter'&&(!game.study||game.study==='titan')&&names[encounterContext(game).body];
- function reset(){game.practice=null;run=null;lastDraw=-Infinity;dom.toggle('hud','flying-call',false);dom.hidden('pilot-window',true);}
+ function reset(){game.practice=null;run=null;lastDraw=-Infinity;dom.toggle('hud','flying-call',false);dom.hidden('pilot-window',true);dom.text('pilot-command','');dom.text('pilot-target','');}
  function toggle(){
   if(run){reset();return;}const title=available();if(!title)return;
-  const id=encounterContext(game).body;run=id;phase=0;readyTime=0;cleared=false;msg='';lastDraw=-Infinity;
+  const id=encounterContext(game).body;run=id;phase=0;readyTime=0;cleared=false;msg=control='';lastDraw=-Infinity;
   start.copy(game.player.position).sub(world.bodyPositions[id]).normalize();reference.copy(game.player.quaternion).invert();
   if(id!=='earth')follow(id);else if(game.tracking)release();
   dom.text('pilot-call-title',title);dom.toggle('hud','flying-call',true);
@@ -93,7 +93,7 @@ export function createPilotSchool({game,world,ui,input,follow,release,save,cue})
   const supported=available(),visible=!!supported&&(!!run||game.guidance&&!game.quietHud&&game.chapterTime>3&&!game.pilot.finished.includes(encounterContext(game).body));
   const pad=input.device==='gamepad';
   dom.hidden('pilot-offer',!visible||!!run||!ui('journey-action').hidden);dom.hidden('pilot-window',!visible||!run);if(!visible)return;
-  const key=pad?'Hold D-pad ↓':'Y';dom.text('pilot-offer-key',key);dom.text('pilot-offer-label',supported);
+  const key=pad?'Hold D-pad ↓':'Tap Y';dom.text('pilot-offer-key',key);dom.text('pilot-offer-label',supported);
   if(!run)return;const now=performance.now();if(now-lastDraw<90)return;lastDraw=now;
   const left=run==='saturn'?-progress:0,right=progress,pct=v=>100*Math.min(1,Math.max(0,(v-left)/(right-left)));
   dom.style('pilot-band','left',pct(target-span)+'%');dom.style('pilot-band','width',(pct(target+span)-pct(target-span))+'%');dom.style('pilot-needle','left',pct(readout).toFixed(1)+'%');dom.text('pilot-value',`${Math.round(readout)}°`);dom.text('pilot-target',run==='earth'?(phase?'Level · 0°':'Bank · 30°'):run==='jupiter'?'Coast window · 21–31°':run==='titan'?(phase?'Backlit crescent · 140–164°':'Daylit disc · 0–100°'):'Ring opening · ±3°');

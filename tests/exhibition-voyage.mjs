@@ -27,7 +27,8 @@ try{
  const images=await page.locator('.flyby-print img').evaluateAll(nodes=>nodes.map(n=>n.src));assert.notEqual(images[0],images[1]);const pair=await page.evaluate(()=>__cosmos.game.flyby.pair);assert.ok(pair.km>500&&pair.angle>=12);
  const slider=page.locator('.flyby-sheet input');await slider.focus();await key('ArrowRight');assert.equal(await slider.inputValue(),'51');await shot('flyby-pair');
  await page.reload();await wait(()=>window.__cosmos);await page.click('#continue');await wait(()=>__cosmos.audio.current==='holst-venus');assert.equal(await page.evaluate(()=>__cosmos.audio.localScore),null);
- await page.evaluate(()=>__cosmos.startChapter(4));await key('x');await wait(()=>__cosmos.audio.ducked);await wait(()=>__cosmos.audio.master.gain.value<.1);await key('Escape');await wait(()=>!__cosmos.audio.ducked);await page.evaluate(()=>__cosmos.startChapter(5));await key('n');
+ await page.evaluate(()=>__cosmos.startChapter(4));await key('x');await wait(()=>__cosmos.audio.ducked);await wait(()=>__cosmos.audio.master.gain.value<.1);await key('Escape');await wait(()=>!__cosmos.audio.ducked);await page.evaluate(()=>__cosmos.startChapter(5));await key('n');await page.locator('.end-last').click();await page.click('[data-action=ending-notes]');await page.click('[data-action=flight-record]');
+
  await wait(()=>document.querySelector('#coda-print img:nth-child(2)')?.naturalWidth>500);assert.deepEqual(await page.locator('#coda-print img').evaluateAll(nodes=>nodes.map(n=>n.src)),images);
  assert.equal(await page.evaluate(()=>__cosmos.audio.paused),false);await page.click('#turn-record');await shot('ending-personal');assert.deepEqual(writes,[]);assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
  console.log('Concert, local MP3, corrupt-file rollback, continuity, ducking, flyby pair, keyboard wipe, checkpoint and personal ending passed:',Math.round(pair.km),'km',pair.angle.toFixed(1),'degrees.');

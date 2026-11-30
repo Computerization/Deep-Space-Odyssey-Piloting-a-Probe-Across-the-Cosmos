@@ -238,7 +238,8 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
   dom.hidden('depart',false);dom.text('depart',`${pad?'D-pad ↑':'N'} · ${next?next.name:'Future outlook'}`);
   dom.text('chapter-date',voyageStop(game).captionDate);
   dom.hidden('chapter-date',game.chapterTime>15);
-  const tip=flightTip(game,pad),core=pad?'RT / LT · Fly':game.tracking?'A / D · Circle':opening?'W / S · Fly':'Mouse · Steer';
+  const coastCue=game.guidance&&!game.practice&&!game.tracking&&!game.thrust&&game.chapterTime<6&&['jupiter','saturn'].includes(encounterContext(game).body);
+  const tip=coastCue?(pad?'Hold View · Coast 120×':'Hold Y · Coast 120×'):flightTip(game,pad),core=pad?'RT / LT · Fly':game.tracking?'A / D · Circle':opening?'W / S · Fly':'Mouse · Steer';
   const help=pad?'Menu · Flight controls':'? · Flight controls';
   const keys=`<span class="pilot-core">${core}</span><span class="pilot-tip">${tip}</span>${tip===help?'':`<span>${help}</span>`}`;
   // This strip has one writer. Keep the same controls and text nodes in flight.

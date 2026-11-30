@@ -41,7 +41,7 @@ export class CosmosWorld {
   this.environmentTarget=new THREE.WebGLCubeRenderTarget(64,{type:THREE.HalfFloatType});this.environmentCamera=new THREE.CubeCamera(.05,40000,this.environmentTarget);this.environmentClock=10;this.pmrem=new THREE.PMREMGenerator(this.renderer);this.pmrem.compileCubemapShader();
   this.shipRoot=new THREE.Group();this.shipScene.add(this.shipRoot);
   this.bodies={};this.textures={};this.bodyPositions={};this.ratio=1.5;
-  this.exposure=1;this.view='probe';this.look=new THREE.Quaternion();
+  this.darkAdaptation=0;this.titanIR=false;this.exposure=1;this.view='probe';this.look=new THREE.Quaternion();
   this.quality='high';
   this.frameTarget=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:2});
   this.resolveScene=new THREE.Scene();this.resolveCamera=new THREE.Camera();
@@ -56,7 +56,7 @@ export class CosmosWorld {
   });
  }
  async load({onModel,onWarmup}={}){
-  let done=0;const files=[...new Set(Object.values(BODY_DATA).map(x=>x.map).filter(Boolean)),'earth-clouds.avif','earth-cloud-height.png','earth-water.png','saturn-ring.png','moon-normal.avif','moon-height.webp','moon-polar-color.avif','moon-polar-normal.avif','saturn-polar.avif','milky-way.webp'];
+  let done=0;const files=[...new Set(Object.values(BODY_DATA).map(x=>x.map).filter(Boolean)),'earth-clouds.avif','earth-cloud-height.png','earth-water-lights.webp','saturn-ring.png','moon-normal.avif','moon-height.webp','moon-polar-color.avif','moon-polar-normal.avif','saturn-polar.avif','milky-way.webp'];
   const loader=new THREE.TextureLoader(),compressed=new KTX2Loader().setTranscoderPath('vendor/three/addons/libs/basis/').setWorkerLimit(1).detectSupport(this.renderer);
   const lunarCompressed=new KTX2Loader().setTranscoderPath('vendor/three/addons/libs/basis/').setWorkerLimit(1).detectSupport(this.renderer);
   // The opaque lunar map uses four-bit blocks where available, keeping the
@@ -78,11 +78,11 @@ export class CosmosWorld {
     const strip=document.createElement('canvas');strip.width=this.renderer.capabilities.maxTextureSize;strip.height=1;
     strip.getContext('2d').drawImage(tex.image,0,0,strip.width,1);tex.image=strip;
    }
-   tex.colorSpace=(file==='earth-clouds.avif'||file==='earth-cloud-height.png'||file==='earth-water.png'||file.endsWith('-normal.avif')||file==='moon-height.webp')?THREE.NoColorSpace:THREE.SRGBColorSpace;
+   tex.colorSpace=(file==='earth-clouds.avif'||file==='earth-cloud-height.png'||file==='titan-iss.webp'||file==='earth-water-lights.webp'||file.endsWith('-normal.avif')||file==='moon-height.webp')?THREE.NoColorSpace:THREE.SRGBColorSpace;
    // The single-channel fields only read .r in the shaders. R8 retains
    // that channel exactly while avoiding three unused channels and mip chains.
-   if(file==='earth-clouds.avif'||file==='earth-cloud-height.png'||file==='earth-water.png'||file==='moon-height.webp')tex.format=THREE.RedFormat;
-   if(file.endsWith('-normal.avif'))tex.format=THREE.RGFormat;
+   if(file==='earth-clouds.avif'||file==='earth-cloud-height.png'||file==='titan-iss.webp'||file==='moon-height.webp')tex.format=THREE.RedFormat;
+   if(file.endsWith('-normal.avif')||file==='earth-water-lights.webp')tex.format=THREE.RGFormat;
    tex.anisotropy=file.startsWith('earth-cloud')?1:Math.min(16,this.renderer.capabilities.getMaxAnisotropy());
    // Terrain rays explicitly read level zero; the silhouette reads the image
    // on the CPU. No height consumer needs an anisotropic or mipmapped sample.
@@ -152,7 +152,8 @@ export class CosmosWorld {
   this.geometryDetail=new GeometryDetail(this.bodies);
   this.lunarShadow=new LunarShadow(this);
   this.cloudDetail=new CloudDetail(this);
-  this.surfaceDetail=new CloudDetail(this,{surface:true});
+  this.surfaceDetail=new CloudDetail(this,'surface');
+  this.nightDetail=new CloudDetail(this,'night');
   this.cloudLayer=new CloudLayer(this.bodies.earth.clouds,this.bodies.earth.atmosphere,this.bodies.earth.transmission);
  }
  createStars(){createStars(this);}
@@ -160,6 +161,7 @@ export class CosmosWorld {
  setEpoch(epoch){
   this.needsRender=true;
   this.followReady=false;this.environmentClock=10;this.environmentDirty=true;this.epoch=epoch;this.bodyPositions={sun:new V()};
+  for(const id of ['moon','io']){const b=this.bodies[id];b.group.rotation.y=0;b.inverseOrientation.copy(b.group.quaternion).invert();}
   for(const [id,records]of Object.entries(this.ephemeris.objects))this.bodyPositions[id]=icrf(records[epoch].position);
   this.bodies.saturn.uniforms.ringIrradiance.value=this.ringLightTexture(epoch);
   if(this.ringShadowEpoch!==epoch){
@@ -246,10 +248,10 @@ export class CosmosWorld {
   this.followReady=!!follow;if(follow)this.follow.fromArray(follow);
   this.needsRender=true;
  }
- update(player,dt,{view='probe',exposure=1,time=0,menu=false,look=null,transit=false,settled=false}={}){
+ update(player,dt,{view='probe',exposure=1,time=0,spinTime=time,moonTime=spinTime,menu=false,look=null,transit=false,settled=false}={}){
   if(this.restoreSettledView){settled=true;this.restoreSettledView=false;}
   this.renderCount++;this.needsRender=false;
-  this.lastRender={player,options:{view,exposure,time,menu,look,transit,settled}};
+  this.lastRender={player,options:{view,exposure,time,spinTime,moonTime,menu,look,transit,settled}};
   this.camera.position.set(0,0,0);if(!this.followReady){this.follow.copy(player.quaternion);this.followReady=true;}this.follow.slerp(player.quaternion,followBlend(dt));this.camera.quaternion.copy(view==='chase'?this.follow:player.quaternion);
   if(look)this.camera.quaternion.multiply(look);
   this.camera.updateMatrixWorld();
@@ -263,29 +265,40 @@ export class CosmosWorld {
    const displayDistance=distance<=5e6?distance/1000:5000+Math.log1p((distance-5e6)/5e6)*800;
    const factor=displayDistance/Math.max(distance,.001);
    b.group.position.copy(relative).multiplyScalar(factor);b.group.scale.setScalar(b.data.radius*factor);
+   // Rotate the whole solid mesh for these moons. Its displacement, polar
+   // mosaics, normals, terrain shadows and discovery coordinates stay aligned.
+   if(b.data.meshSpin){b.group.rotation.y=-2*Math.PI*surfaceRotation(b.data,moonTime);b.inverseOrientation.copy(b.group.quaternion).invert();}
    const sun=work.sun.copy(pos).negate().normalize();b.uniforms.sunlight.value.copy(sun);
    b.uniforms.localSun.value.copy(sun).applyQuaternion(b.inverseOrientation);
    b.uniforms.localCamera.value.copy(relative).negate().divideScalar(b.data.radius).applyQuaternion(b.inverseOrientation);
    const moon={earth:'moon',moon:'earth',jupiter:'io',io:'jupiter',saturn:'titan',titan:'saturn'}[id];
    if(moon&&this.bodyPositions[moon]){const o=work.occluder.copy(this.bodyPositions[moon]).sub(pos).divideScalar(b.data.radius).applyQuaternion(b.inverseOrientation);b.uniforms.occluder.value.set(o.x,o.y,o.z,BODY_DATA[moon].radius/b.data.radius);b.uniforms.sunAngle.value=695700/pos.length();}
-   b.uniforms.rotation.value=surfaceRotation(b.data,time);b.uniforms.cloudTime.value=time;
+   b.uniforms.rotation.value=b.data.meshSpin?0:surfaceRotation(b.data,spinTime);b.uniforms.cloudTime.value=time;
+   if(id==='titan')b.uniforms.titanBand.value=Number(this.titanIR);
+   if(id==='earth')b.uniforms.cloudOffset.value=(time*.018/(2*Math.PI*b.data.radius))%1; // 18 m/s zonal drift at equator
    const angle=angularDiameter(b.data.radius,distance);
    const unitRelative=work.unitRelative.copy(relative).normalize(),gaze=forward.dot(unitRelative);
-   if(gaze>0.3)visibleBright=Math.max(visibleBright,Math.min(1,angle*3)*clamp((gaze-.3)/.4,0,1)*Math.sqrt(clamp((1+-sun.dot(unitRelative))*.5,0,1)));
+   if(id!=='sun'&&gaze>0.3)visibleBright=Math.max(visibleBright,Math.min(1,angle*3)*clamp((gaze-.3)/.4,0,1)*Math.sqrt(clamp((1+-sun.dot(unitRelative))*.5,0,1)));
    b.group.visible=distance>b.data.radius*.98;
   }
   const sunDistance=player.position.length();
-  // A dark-adapted display outside the bright planetary encounters; catalogue
-  // positions and relative flux are unchanged. This is not historic camera exposure.
-  const outer=clamp((sunDistance/AU-16)/20,0,1),darkAdapt=1+2*outer*(1-visibleBright);
-  // Diffuse light from unresolved stars is separate from the sharp bright-star
-  // catalogue. Fade it near bright limbs; never enlarge bodies to fill the sky.
-  const gain=(.38+.74*outer)*(1-clamp(visibleBright*2,0,1));
-  this.galacticSky.visible=gain>.005;
-  this.galacticSky.material.color.setScalar(gain);
-  this.chaseFill.intensity=1.6*outer;
-  this.starMaterial.uniforms.visibility.value=(.75-visibleBright*.72)*Math.pow(exposure,.7)*darkAdapt;
   const sunlightFraction=solarVisibility(player.position,this.bodyPositions,BODY_DATA);
+  // Broad background starlight is effectively at infinity. Heliocentric
+  // distance must not brighten it; nearby luminous objects can wash it out.
+  // A Sun hidden behind the Moon contributes no glare. Fade over the edge of
+  // the actual rectangular field rather than popping the sky as the pilot pans.
+  const solar=this.project(this.bodyPositions.sun,player);
+  const sunInView=solar.front?clamp((1.12-Math.max(Math.abs(solar.x),Math.abs(solar.y)))/.24,0,1):0;
+  const glare=Math.max(visibleBright, sunInView*sunlightFraction*Math.min(1,(AU/sunDistance)**2));
+  const target=1-clamp(glare*2,0,1),delta=target-this.darkAdaptation;
+  if(dt>0){this.darkAdaptation+=delta*-Math.expm1(-dt/(delta>0?2.4:.32));
+   if(Math.abs(delta)<.001)this.darkAdaptation=target;else this.needsRender=true;}
+  const gain=.88*this.darkAdaptation;
+  this.galacticSky.visible=gain>0;
+  this.galacticSky.material.color.setScalar(gain);
+  this.starMaterial.uniforms.visibility.value=(.05+1.6*this.darkAdaptation)*Math.pow(exposure,.7);
+  this.starMaterial.uniforms.observerAU.value.copy(player.position).multiplyScalar(1/AU);
+  this.chaseFill.intensity=1.6*clamp((sunDistance/AU-16)/20,0,1);
   this.sunlightFraction=sunlightFraction;
   this.sunGlare.position.copy(this.bodies.sun.group.position);this.sunGlare.visible=sunlightFraction>.001;
   const renderRatio=Math.min(devicePixelRatio,this.ratio);
@@ -294,11 +307,11 @@ export class CosmosWorld {
   this.sunGlare.material.uniforms.intensity.value=exposure*sunlightFraction;
 
   this.lunarShadow.update();
-  this.cloudDetail.update();this.surfaceDetail.update();
+  this.cloudDetail.update();this.surfaceDetail.update();this.nightDetail.update();
   this.geometryDetail.select(this.camera,this.frameTarget.width,this.frameTarget.height,this.environmentTarget.width);
   this.renderer.toneMappingExposure=exposure;this.renderer.info.reset();
   this.environmentClock+=dt;
-  if(view==='chase'&&(this.environmentClock>.8||dt===0)&&this.environmentNeedsUpdate(player.position,time)){
+  if(view==='chase'&&(this.environmentClock>.8||dt===0)&&this.environmentNeedsUpdate(player.position,spinTime)){
    this.cloudLayer.selectDetail(0);
    const auto=this.renderer.autoClear,sunVisible=this.bodies.sun.group.visible,glareVisible=this.sunGlare.visible;this.renderer.autoClear=true;
    // Direct sunlight already has a physical direction and shadow. Only the
@@ -307,7 +320,7 @@ export class CosmosWorld {
    this.environmentCamera.update(this.renderer,this.scene);
    this.bodies.sun.group.visible=sunVisible;this.sunGlare.visible=glareVisible;
    this.shipEnvironment=this.pmrem.fromCubemap(this.environmentTarget.texture,this.shipEnvironment);
-   this.shipScene.environment=this.shipEnvironment.texture;this.renderer.autoClear=auto;this.environmentClock=0;this.environmentPosition.copy(player.position);this.environmentTime=time;this.environmentDirty=false;
+   this.shipScene.environment=this.shipEnvironment.texture;this.renderer.autoClear=auto;this.environmentClock=0;this.environmentPosition.copy(player.position);this.environmentTime=spinTime;this.environmentDirty=false;
   }
   this.cloudLayer.updateDetail(this.camera);
   this.renderer.setRenderTarget(this.frameTarget);

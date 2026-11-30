@@ -1,7 +1,10 @@
 {
-  "version": "cosmos-voyage-v114",
+  "version": "cosmos-voyage-v123",
   "source": "independently extracted archive",
-  "offlineHashes": 718,
+  "offlineHashes": 744,
+  "offlineNightTile": true,
+  "offlineSurfaceRuler": true,
+  "offlineCoastTime": true,
   "spacecraftStudy": true,
   "keyboard": true,
   "softwareXbox": true,

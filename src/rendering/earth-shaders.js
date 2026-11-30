@@ -13,6 +13,23 @@ export const earthOptics=`
  }
  vec3 airTransmission(vec2 column){return exp(-airRayleigh*column.x-airMie*1.1*column.y);}
 `;
+// The solid ground and the illuminated cloud base use the same geographic
+// registration, but not the same spatial footprint or viewing depth.
+export const earthNightDetail=`
+ uniform sampler2D nightPatchMap;uniform vec4 nightPatchRegion,nightPrevRegion;
+ uniform float nightPatchWeight,nightArrival;
+ float nightCoverage(vec2 uv){vec2 e=min(uv,1.-uv);return smoothstep(0.,.10,min(e.x,e.y));}
+ float nightCoordinates(vec2 uv,out vec2 at){
+  at=vec2(0.);if(nightPatchWeight<=0.)return 0.;
+  at=vec2(fract(uv.x-nightPatchRegion.x),uv.y-nightPatchRegion.y)/nightPatchRegion.zw;
+  float w=nightPatchWeight*nightCoverage(at);
+  if(w>0.&&nightArrival<1.){
+   vec2 old=vec2(fract(uv.x-nightPrevRegion.x),uv.y-nightPrevRegion.y)/nightPatchRegion.zw;
+   w*=mix(nightPrevRegion.z>0.?nightCoverage(old):0.,1.,nightArrival);
+  }
+  return w;
+ }
+`;
 export const earthCloudDensity=`
  // Expand spherical UV coordinates only over a short, pole-safe Sun path.
  // Samples share one exact midpoint map and its first two derivatives.
@@ -33,11 +50,11 @@ export const earthCloudDensity=`
  // Fine coverage and regional height retain independent physical resolutions.
  // The same field drives view rays, sunlight and ground shadows.
  uniform sampler2D cloudHeightMap;
- uniform float cloudHeightLodBias;
+ uniform float cloudHeightLodBias,cloudOffset;
  uniform sampler2D cloudPatchMap;
  uniform vec4 cloudPatchRegion;
  uniform float cloudPatchWeight,cloudPatchBias;
- float cloudCoverage(vec2 uv,float lod){
+ float atlasCoverage(vec2 uv,float lod){
   float weight=cloudPatchWeight*(1.-smoothstep(0.,1.,lod));
   if(weight>0.){
    vec2 p=vec2(fract(uv.x-cloudPatchRegion.x),uv.y-cloudPatchRegion.y)/cloudPatchRegion.zw;
@@ -51,10 +68,33 @@ export const earthCloudDensity=`
   }
   return texture2DLodEXT(cloudMap,uv,max(0.,lod)).r;
  }
+ // The observed mosaic has different cloud shapes at its two longitude ends.
+ // Overlap only 24 overview texels on either side. The two coordinates stay
+ // on their own source swath, meet the untouched UV with unit slope at the
+ // outer edges, and have identical limits approached from either longitude.
+ vec3 cloudJoin(float longitude){
+  const float w=24./8192.;
+  longitude-=cloudOffset;float x=fract(longitude+.5)-.5;
+  if(abs(x)>=w)return vec3(longitude,longitude,0.);
+  float t=.5+.5*x/w;
+  return vec3(-w*(1.-t)*(1.-t),w*t*t,t*t*(3.-2.*t));
+ }
+ float cloudCoverage(vec2 uv,float lod){
+  vec3 join=cloudJoin(uv.x);
+  float a=atlasCoverage(vec2(join.x,uv.y),lod);
+  if(join.z>0.)a=mix(a,atlasCoverage(vec2(join.y,uv.y),lod),join.z);
+  return a;
+ }
+ float cloudHeight(vec2 uv,float heightLod){
+  vec3 join=cloudJoin(uv.x);
+  float a=texture2DLodEXT(cloudHeightMap,vec2(join.x,uv.y),heightLod).r;
+  if(join.z>0.)a=mix(a,texture2DLodEXT(cloudHeightMap,vec2(join.y,uv.y),heightLod).r,join.z);
+  return a;
+ }
  vec2 cloudWeather(vec2 uv,float lod){
   float coverage=cloudCoverage(uv,lod);
   if(coverage<=.025)return vec2(coverage,0.);
-  float height=texture2DLodEXT(cloudHeightMap,uv,max(0.,lod+cloudHeightLodBias)).r;
+  float height=cloudHeight(uv,max(0.,lod+cloudHeightLodBias));
   return vec2(coverage,height);
  }
  float cloudTop(float h){return 2.7+smoothstep(.55,.95,h)*6.3;}
@@ -72,7 +112,7 @@ export const earthCloudDensity=`
  float cloudSegment(vec2 uv,float ha,float hb,float segmentKm,float lod){
   if(min(ha,hb)>=9.||max(ha,hb)<=1.4)return 0.;
   // Above the reconstructed column, sunlight encounters no cloud at any coverage.
-  float h=texture2DLodEXT(cloudHeightMap,uv,max(0.,lod+cloudHeightLodBias)).r;
+  float h=cloudHeight(uv,max(0.,lod+cloudHeightLodBias));
   float top=cloudTop(h),width=top-1.4;
   if(min(ha,hb)>=top)return 0.;
   float coverage=cloudCoverage(uv,lod);
@@ -119,7 +159,7 @@ const earthAirTransport=(cloudEndpoint=false)=>`
  // Gaussian samples suffice there; ground rays keep twelve and limbs twenty.
  const float upperNodes[6]=float[6](.033765242898,.169395306767,.380690406958,.619309593042,.830604693233,.966234757102);
  const float upperWeights[6]=float[6](.085662246190,.180380786524,.233956967286,.233956967286,.180380786524,.085662246190);
- float along=dot(o,d);bool limb=dot(o,o)-along*along>.95;
+ float nightColumn=0.;float along=dot(o,d);bool limb=dot(o,o)-along*along>.95;
  bool elevated=${cloudEndpoint?'true':'(length(o+d*end)-1.)*earthRadius>1.3'};
  vec2 viewDepth=vec2(0.);vec3 sumR=vec3(0.),sumM=vec3(0.);
  for(int i=0;i<20;i++){
@@ -132,6 +172,9 @@ const earthAirTransport=(cloudEndpoint=false)=>`
   float sunlightFraction=smoothstep(horizon-.00465,horizon+.00465,dot(normalize(p),sun));
   vec2 lightDepth=airSunDepth(h,dot(normalize(p),sun));
   vec3 attenuation=airTransmission(viewDepth-segment*.5+lightDepth);
+  // Optically thin upper-atmosphere emission, strongest along the limb.
+  float night=1.-smoothstep(-.3,-.08,dot(normalize(p),sun));
+  float layer=(h-92.)/8.;nightColumn+=night*exp(-.5*layer*layer)*stepSize*earthRadius*attenuation.g;
   sumR+=attenuation*segment.x*sunlightFraction;sumM+=attenuation*segment.y*sunlightFraction;
  }
  transmittance=airTransmission(viewDepth);
@@ -140,7 +183,7 @@ const earthAirTransport=(cloudEndpoint=false)=>`
  // Surface diffuse radiance is albedo * cos(sun), i.e. solar irradiance / pi.
  // Phase functions integrate to one over solid angle, so scattering uses pi
  // in those same units. The old factor of seven over-brightened the air.
- scatter=(sumR*airRayleigh*phaseR+sumM*airMie*phaseM)*3.141592654;
+ scatter=(sumR*airRayleigh*phaseR+sumM*airMie*phaseM)*3.141592654+nightColumn*vec3(.000002,.000009,.000003);
  #endif
  }`;
 // Reconstruct the premultiplied cloud field on the display grid. Bounded
@@ -200,7 +243,8 @@ ${resolved?' uniform float cloudDetail;\n':''} uniform vec3 localSun;uniform vec
  ${earthCloudDensity}
 
  // Static daylight transport tabulated once, shared by every quality/lens.
- uniform sampler2D cloudSky;
+ uniform sampler2D cloudSky,waterMap;
+ ${earthNightDetail}
  float skyRow(float height){return (.5+clamp(height/${SKY_TOP}.,0.,1.)*${SKY_HEIGHT-1}.)/${SKY_HEIGHT}.;}
  vec3 airSkyIrradiance(float height,float muSun){
   return texture2D(cloudSky,vec2((.5+sqrt(clamp(muSun,0.,1.))*${SKY_MU-1}.)/${SKY_MU+1}.,skyRow(height))).rgb;
@@ -223,7 +267,7 @@ ${resolved?'':`  float r=length(m);
   vec2 uv=vec2(atan(m.z,-m.x)/6.283185307+rotation,asin(clamp(m.y/r,-1.,1.))/3.141592654+.5);
   vec2 a=uv-cloudFootprint,b=uv+cloudFootprint;
   float heightLod=max(0.,cloudFineLod+cloudHeightLodBias);
-  vec2 h=vec2(texture2DLodEXT(cloudHeightMap,a,heightLod).r,texture2DLodEXT(cloudHeightMap,b,heightLod).r);
+  vec2 h=vec2(cloudHeight(a,heightLod),cloudHeight(b,heightLod));
   // A clear tap contributes zero height. Before coverage is known the
   // unmasked mean therefore bounds the actual top from above.
   if(min(ha,hb)>=cloudTop((h.x+h.y)*.5))return vec2(0.,.5);
@@ -382,6 +426,21 @@ ${resolved?` // At a resolved grazing view, use the existing two weather reads a
  // Reuse the representative cloud depth for the slowly varying sky field.
  vec3 centre=o+d*(cloudDistance/alpha);
  float centreMu=dot(normalize(centre),sun);
+ if(centreMu<0.){
+  // Uplight is diffuse across a cloud base; do not project street patterns onto it.
+  vec3 n=normalize(centre);vec2 cityUV=vec2(atan(n.z,-n.x)/6.283185307+rotation,asin(clamp(n.y,-1.,1.))/3.141592654+.5);
+  // Integrate an area of emitters below the scattering layer, not a sharp
+  // image painted at cloud height. A higher cloud sees a broader footprint.
+  float km=max(4.,2.*(length(centre)-1.)*earthRadius);
+  float angleSpan=max(km/(6.283185307*earthRadius*max(.28,length(n.xz))),exp2(cloudLod)/cloudSize.x);
+  float uplight=texture2DLodEXT(waterMap,cityUV,max(0.,log2(angleSpan*float(textureSize(waterMap,0).x)))).g;
+  vec2 at;float weight=nightCoordinates(cityUV,at);
+  if(weight>0.){
+   float lod=log2(angleSpan*float(textureSize(nightPatchMap,0).x)/nightPatchRegion.z);
+   uplight=mix(uplight,texture2DLodEXT(nightPatchMap,at,max(0.,lod)).r,weight);
+  }
+  radiance+=vec3(.12,.085,.055)*uplight*alpha*(1.-.72*alpha)*(1.-smoothstep(-.20,0.,centreMu));
+ }
  if(centreMu>0.){
   float height=(length(centre)-1.)*earthRadius;
   radiance+=airSkyIrradiance(height,centreMu)*skyWeight;

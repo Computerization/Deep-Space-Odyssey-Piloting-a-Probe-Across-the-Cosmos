@@ -3,7 +3,7 @@ import {holdParameter,fadeParameter} from './audio-automation.js';
 export class Soundtrack {
  constructor(){this.scoreMode='suites';this.localScore=null;this.localSerial=0;this.volume=.6;this.muted=false;this.started=false;this.current=null;this.channels=new Map();this.recordings=new Map();this.paused=false;this.hidden=false;this.ducked=false;this.feedbackVolume=.7;this.voices=new Set();}
  async start(){
-  if(!this.context){this.context=new (window.AudioContext||window.webkitAudioContext)();this.master=this.context.createGain();this.master.gain.value=this.muted||this.hidden?0:this.volume*(this.ducked?.08:this.paused?.35:1);this.master.gain.setValueAtTime(this.master.gain.value,this.context.currentTime);this.limiter=this.context.createDynamicsCompressor();this.limiter.threshold.value=-8;this.limiter.knee.value=6;this.limiter.ratio.value=2;this.limiter.attack.value=.008;this.limiter.release.value=.2;this.master.connect(this.limiter);this.limiter.connect(this.context.destination);
+  if(!this.context){this.context=new (window.AudioContext||window.webkitAudioContext)();this.master=this.context.createGain();this.master.gain.value=this.muted||this.hidden||this.ending?0:this.volume*(this.ducked?.08:this.paused?.35:1);this.master.gain.setValueAtTime(this.master.gain.value,this.context.currentTime);this.limiter=this.context.createDynamicsCompressor();this.limiter.threshold.value=-8;this.limiter.knee.value=6;this.limiter.ratio.value=2;this.limiter.attack.value=.008;this.limiter.release.value=.2;this.master.connect(this.limiter);this.limiter.connect(this.context.destination);
    this.recordingBus=this.context.createGain();this.recordingBus.gain.value=this.muted||this.hidden?0:this.volume;this.recordingBus.gain.setValueAtTime(this.recordingBus.gain.value,this.context.currentTime);this.recordingBus.connect(this.limiter);
    this.musicBus=this.context.createGain();this.musicBus.gain.value=.9;this.musicFilter=this.context.createBiquadFilter();this.musicFilter.type='lowpass';this.musicFilter.frequency.value=18000;this.musicFilter.Q.value=.5;this.musicBus.connect(this.musicFilter);this.musicFilter.connect(this.master);
    this.feedbackBus=this.context.createGain();this.feedbackBus.gain.value=this.feedbackVolume;this.feedbackBus.connect(this.master);
@@ -76,7 +76,7 @@ export class Soundtrack {
   // Firefox otherwise begins a same-time target at the GainNode default (1),
   // even after an explicit zero anchor, leaking sound from a muted startup.
   const time=this.context?this.context.currentTime+1/this.context.sampleRate:0;
-  if(this.master)this.master.gain.setTargetAtTime((this.muted||this.hidden?0:this.volume)*(this.ducked?.08:this.paused?.35:1),time,this.hidden?.04:.25);
+  if(this.master)this.master.gain.setTargetAtTime((this.muted||this.hidden||this.ending?0:this.volume)*(this.ducked?.08:this.paused?.35:1),time,this.hidden?.04:.25);
   if(this.recordingBus)this.recordingBus.gain.setTargetAtTime(this.muted||this.hidden?0:this.volume,time,.025);
   else for(const media of this.recordings.keys()){media.volume=this.volume*.8;media.muted=this.muted||this.hidden;}
  }
@@ -92,6 +92,8 @@ export class Soundtrack {
  }
  setHidden(value){this.hidden=value;this.applyVolume();}
  setDucked(v){this.ducked=v;this.applyVolume();}
+ // An ending score uses the recording bus exclusively. Never layer it over the flight score.
+ setEnding(v){this.ending=v;this.applyVolume();}
  setPaused(v){this.paused=v;this.applyVolume();}
  toggle(){this.muted=!this.muted;this.applyVolume();return !this.muted;}
  setFeedbackVolume(value){this.feedbackVolume=Math.max(0,Math.min(1,value));if(this.feedbackBus){const now=this.context.currentTime,param=this.feedbackBus.gain;holdParameter(param,now);param.linearRampToValueAtTime(this.feedbackVolume,now+.04);}}

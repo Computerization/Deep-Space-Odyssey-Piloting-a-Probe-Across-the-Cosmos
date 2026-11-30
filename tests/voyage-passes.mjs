@@ -24,6 +24,7 @@ try{
   report[id].motion=await page.evaluate(async()=>{const {world:w,game:g}=__cosmos,start=g.player.position.clone(),samples=[];let last=await new Promise(requestAnimationFrame);for(let i=0;i<40;i++){const t=await new Promise(requestAnimationFrame);samples.push(t-last);last=t;}samples.sort((a,b)=>a-b);return {p50:samples[19],p95:samples[37],distance:start.distanceTo(g.player.position),tracking:g.tracking}});await shot(id+'-circle');const ruler=page.locator('#surface-ruler');if(await ruler.count()){assert.ok(await ruler.isVisible());report[id].span=await ruler.textContent();}await page.keyboard.up('a');assert.ok(report[id].motion.distance>0);
  }
  await page.evaluate(()=>__cosmos.startChapter(5));await page.keyboard.press('n');await page.locator('#panel[data-view="ending"]').waitFor();await shot('ending');
+await page.locator('.end-last').click();await page.click('[data-action=ending-notes]');await page.click('[data-action=flight-record]');
  const turn=page.locator('#turn-record');if(await turn.count()){await turn.focus();await page.keyboard.press('Enter');assert.match(await page.locator('#coda-side').textContent(),/Side B/);await shot('ending-b');await page.keyboard.press('Enter');assert.match(await page.locator('#coda-side').textContent(),/Side A/);}
  assert.deepEqual(errors,[]);await writeFile(join(out,'review.json'),JSON.stringify(report,null,2)+'\n');console.log(report);
 }finally{await browser.close()}

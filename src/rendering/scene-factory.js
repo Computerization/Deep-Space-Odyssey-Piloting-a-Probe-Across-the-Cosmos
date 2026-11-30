@@ -3,7 +3,7 @@ import {gasCloudFragment} from './gas-clouds.js';
 import * as THREE from 'three';
 import {BODY_DATA} from '../mission.js';
 import {clamp} from '../flight.js';
-import {vertex,fragment,earthAtmosphereFragment,earthTransmittanceFragment,titanAtmosphereFragment,ringFragment,cloudFragment} from './shaders.js';
+import {vertex,fragment,earthAtmosphereFragment,earthTransmittanceFragment,titanGroundFragment,titanAtmosphereFragment,ringFragment,cloudFragment} from './shaders.js';
 const V=THREE.Vector3;
 
 // Optical columns to the top of the atmosphere. Precompute the sunlight
@@ -88,7 +88,7 @@ export function createBodies(world){
   const cloudWidth=Math.min(world.textures['earth-clouds.avif'].image.width,limit);
   const heightWidth=Math.min(world.textures['earth-cloud-height.png'].image.width,limit);
   const cloudHeightLodBias={value:Math.log2(heightWidth/cloudWidth)};
-  const cloudPatch={cloudPatchMap:{value:world.textures['earth-clouds.avif']},cloudPatchRegion:{value:new THREE.Vector4()},cloudPatchWeight:{value:0},cloudPatchBias:{value:Math.log2(32768/cloudWidth)}};
+  const cloudPatch={cloudOffset:{value:0},cloudPatchMap:{value:world.textures['earth-clouds.avif']},cloudPatchRegion:{value:new THREE.Vector4()},cloudPatchWeight:{value:0},cloudPatchBias:{value:Math.log2(32768/cloudWidth)}};
   const sphere=new THREE.SphereGeometry(1,256,144),opticalDepth=atmosphereOpticalDepth(),titanDepth=atmosphereOpticalDepth(true);
   const ringShadow=new THREE.DataTexture(new Uint16Array(world.ringProfile.length/4),world.ringProfile.length/4,1,THREE.RedFormat,THREE.HalfFloatType);
   ringShadow.minFilter=THREE.LinearMipmapLinearFilter;ringShadow.magFilter=THREE.LinearFilter;ringShadow.generateMipmaps=true;
@@ -97,13 +97,18 @@ export function createBodies(world){
    if(d.poleRA!==undefined){const ra=d.poleRA*Math.PI/180,dec=d.poleDec*Math.PI/180;
     const axis=new V(Math.cos(dec)*Math.cos(ra),Math.sin(dec),-Math.cos(dec)*Math.sin(ra));group.quaternion.setFromUnitVectors(new V(0,1,0),axis);
    }
-   const uniforms={planetRadius:{value:d.radius},cloudTime:{value:0},...cloudPatch,surfacePatchMap:{value:world.textures[BODY_DATA.earth.map]},surfacePatchRegion:{value:new THREE.Vector4()},surfacePatchWeight:{value:0},opticalDepth:{value:id==='titan'?titanDepth:opticalDepth},waterMap:{value:world.textures['earth-water.png']},ringIrradiance:{value:null},reliefHeight:{value:world.textures['moon-height.webp']},reliefShadows:{value:1},reliefVisibility:{value:world.textures['moon-height.webp']},reliefVisibilityReady:{value:0},lunar:{value:id==='moon'?1:0},reliefNormal:{value:world.textures['moon-normal.avif']},graphicMap:{value:id==='jupiter'?1:0},surfaceMap:{value:world.textures[d.map]||world.textures['saturn.avif']},ringMap:{value:world.textures['saturn-ring.png']},cloudMap:{value:world.textures['earth-clouds.avif']},cloudHeightMap:{value:world.textures['earth-cloud-height.png']},cloudHeightLodBias,
+   const uniforms={planetRadius:{value:d.radius},cloudTime:{value:0},...cloudPatch,surfacePatchMap:{value:world.textures[BODY_DATA.earth.map]},surfacePatchRegion:{value:new THREE.Vector4()},surfacePatchWeight:{value:0},opticalDepth:{value:id==='titan'?titanDepth:opticalDepth},waterMap:{value:world.textures['earth-water-lights.webp']},ringIrradiance:{value:null},reliefHeight:{value:world.textures['moon-height.webp']},reliefShadows:{value:1},reliefVisibility:{value:world.textures['moon-height.webp']},reliefVisibilityReady:{value:0},lunar:{value:id==='moon'?1:0},reliefNormal:{value:world.textures['moon-normal.avif']},graphicMap:{value:id==='jupiter'?1:0},surfaceMap:{value:world.textures[d.map]||world.textures['saturn.avif']},ringMap:{value:world.textures['saturn-ring.png']},cloudMap:{value:world.textures['earth-clouds.avif']},cloudHeightMap:{value:world.textures['earth-cloud-height.png']},cloudHeightLodBias,
     sunlight:{value:new V(1,0,0)},localSun:{value:new V(1,0,0)},localCamera:{value:new V()},occluder:{value:new THREE.Vector4()},sunAngle:{value:0},surfaceGain:{value:id==='earth'?1:id==='saturn'?1.12:id==='jupiter'?1.05:1},giant:{value:['jupiter','saturn'].includes(id)?1:0},flatten:{value:d.flatten||1},hasMap:{value:d.map?1:0},hasRings:{value:d.rings?1:0},earth:{value:id==='earth'?1:0},rotation:{value:0},saturation:{value:id==='saturn'?.82:1.0}};
    uniforms.ringShadow={value:ringShadow};
    uniforms.lunarPolarColor={value:world.textures['moon-polar-color.avif']};uniforms.lunarPolarNormal={value:world.textures['moon-polar-normal.avif']};
    uniforms.saturnPolarColor={value:world.textures['saturn-polar.avif']};
    let mat=new THREE.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment});
-   if(id==='titan')mat=new THREE.MeshBasicMaterial({color:0x080604});
+   if(id==='earth'){
+    mat.defines={EARTH_NIGHT_DETAIL:1};
+    uniforms.nightPatchMap={value:uniforms.waterMap.value};uniforms.nightPatchRegion={value:new THREE.Vector4()};uniforms.nightPatchWeight={value:0};
+    uniforms.nightPrevRegion={value:new THREE.Vector4()};uniforms.nightArrival={value:0};
+   }
+   if(id==='titan'){uniforms.titanBand={value:0};mat.fragmentShader=titanGroundFragment;}
    if(id==='sun')mat=new THREE.MeshBasicMaterial({color:0xfff4e3,toneMapped:false});
    const bodyGeometry=id==='moon'?lunarGeometry(world.textures['moon-height.webp'].image):sphere;
    const mesh=new THREE.Mesh(bodyGeometry,mat);group.add(mesh);
@@ -126,7 +131,7 @@ export function createBodies(world){
      transmission=new THREE.Mesh(sphere,tm);transmission.scale.setScalar(1.018);
      transmission.renderOrder=1.5;group.add(transmission);
     }
-    if(id==='titan')am.side=THREE.BackSide;
+    if(id==='titan'){am.side=THREE.BackSide;am.uniforms.titanBand=uniforms.titanBand;}
     const atm=atmosphere=new THREE.Mesh(sphere,am);atm.scale.setScalar(d.haze?1.24:1.018);atm.renderOrder=2;group.add(atm);
    }
    if(id==='earth'){
@@ -157,21 +162,22 @@ export function createStars(world){
   const material=new THREE.MeshBasicMaterial({map,color:0xffffff,side:THREE.BackSide,depthTest:false,depthWrite:false});
   world.galacticSky=new THREE.Mesh(new THREE.SphereGeometry(1,96,48),material);
   world.galacticSky.frustumCulled=false;world.galacticSky.renderOrder=-1;world.sky.add(world.galacticSky);
-  const p=[],col=[],sz=[];
-  for(const [ra0,dec0,mag,bv0]of world.starData.stars){const ra=ra0*Math.PI/180,dec=dec0*Math.PI/180;
+  const p=[],col=[],sz=[],inverseDistance=[];
+  for(const [ra0,dec0,mag,bv0,parallaxMas=0]of world.starData.stars){const ra=ra0*Math.PI/180,dec=dec0*Math.PI/180;
    p.push(Math.cos(dec)*Math.cos(ra)*12000,Math.sin(dec)*12000,-Math.cos(dec)*Math.sin(ra)*12000);
+   inverseDistance.push(parallaxMas/(1000*206264.806247)); // inverse AU; zero = unknown / infinity
    const bv=(bv0==null||bv0==='') ? .5 : Number(bv0);const color=new THREE.Color().setRGB(clamp(1+bv*.15,.7,1),clamp(1-Math.abs(bv-.2)*.12,.7,1),clamp(1-bv*.28,.45,1));
    // Catalogue positions stay fixed. Compress magnitude range for a display;
    // the kernel below distributes each star's light instead of sampling a dot.
    const flux=7*Math.pow(10,-.32*mag);col.push(color.r*flux,color.g*flux,color.b*flux);sz.push(clamp(1.95-.13*mag,1.12,2.2));
   }
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setAttribute('size',new THREE.Float32BufferAttribute(sz,1));
-  world.starMaterial=new THREE.ShaderMaterial({uniforms:{visibility:{value:1},pixelRatio:{value:1}},vertexShader:`
-   attribute float size;attribute vec3 color;uniform float pixelRatio;
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setAttribute('size',new THREE.Float32BufferAttribute(sz,1));geo.setAttribute('inverseAU',new THREE.Float32BufferAttribute(inverseDistance,1));
+  world.starMaterial=new THREE.ShaderMaterial({uniforms:{observerAU:{value:new THREE.Vector3()},visibility:{value:1},pixelRatio:{value:1}},vertexShader:`
+   uniform vec3 observerAU;attribute float inverseAU;attribute float size;attribute vec3 color;uniform float pixelRatio;
    varying vec3 flux;varying float radius,diameter;
    void main(){
     flux=color*pixelRatio*pixelRatio;radius=size*pixelRatio;diameter=ceil(radius*2.+2.);
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=diameter;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(normalize(position/12000.-observerAU*inverseAU)*12000.,1.);gl_PointSize=diameter;
    }`,fragmentShader:`
    uniform float visibility;varying vec3 flux;varying float radius,diameter;
    void main(){

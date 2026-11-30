@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import {chromium,BASE_URL} from './browser.mjs';
 // Measure broad structure on the visible flight canvas, not stars picked from a
 // single pixel or the surrounding HTML. Store actual screen captures for review.
-const before=process.argv.includes('--baseline'),dir=`tests/screenshots/flight-sky/${before?'before':'after'}`;
+const before=process.argv.includes('--baseline'),dir=`tests/screenshots/flight-sky-v117/${before?'before':'after'}`;
 await fs.mkdir(dir,{recursive:true});const browser=await chromium.launch({channel:'chrome'});
 try{
  const page=await browser.newPage({locale:'en-US',viewport:{width:1100,height:700}}),errors=[],results={};
@@ -34,7 +34,7 @@ try{
  }
  for(const id of [3,4,5]){
   if(id!==3)await page.evaluate(i=>__cosmos.startChapter(i),id);
-  await view('probe');await shot(`c${id}-probe`);await view('chase');await shot(`c${id}-chase`);
+  await view('probe');if(!before)await page.waitForFunction(()=>__cosmos.world.darkAdaptation>.88,null,{timeout:40000});await shot(`c${id}-probe`);await view('chase');await shot(`c${id}-chase`);
  }
  await view('probe');await shot('turn-start');await page.keyboard.down('ArrowRight');
  try{await page.waitForTimeout(1100);await shot('turning');}finally{await page.keyboard.up('ArrowRight');}
@@ -51,9 +51,19 @@ try{
    const dx=Math.abs(at.x-u);maxError=Math.max(maxError,Math.min(dx,Math.abs(1-dx)),Math.abs(at.y-v));
   }return {maxError,width:tex.image.width,height:tex.image.height};
  });assert.ok(registration.maxError<1e-5,JSON.stringify(registration));assert.equal(registration.width,2*registration.height);console.log('ICRF registration and texture:',registration);
+ // In the same dark line of sight, travelling across the outer system must
+ // not turn up the diffuse sky or the catalogue, nor scroll the background.
+ const darkPair=await page.evaluate(async()=>{
+  const {Vector3,Quaternion}=await import('three'),{AU}=await import('/src/flight.js'),w=__cosmos.world;
+  const outward=new Quaternion().setFromAxisAngle(new Vector3(0,1,0),-Math.PI/2);
+  return [12,140].map(au=>{
+   w.update({position:new Vector3(au*AU,0,0),quaternion:outward},0,{view:'probe'});
+   return [w.galacticSky.material.color.r,w.starMaterial.uniforms.visibility.value,...w.galacticSky.matrixWorld.elements];
+  });
+ });assert.deepEqual(darkPair[0],darkPair[1]);assert.ok(darkPair[0][0]>0);
  // A deliberate first-person choice survives returning to chapter selection.
  await view('probe');await page.keyboard.press('Escape');await page.waitForFunction(()=>__cosmos.game.mode==='panel');
  await page.reload({waitUntil:'commit'});await page.waitForFunction(()=>!!window.__cosmos,null,{timeout:180000});await enterFromTitle();assert.equal(await page.evaluate(()=>__cosmos.game.view),'probe');
- assert.equal(initialView,'chase');for(const id of [3,4,5]){const q=results[`c${id}-probe`];assert.ok(q.p50>=13&&q.p90-q.p10>=8,`Visible extended sky without the HUD in chapter ${id}: ${JSON.stringify([q.p10,q.p50,q.p90])}`);}
- const diff=results.turning.tiles.reduce((s,x,i)=>s+Math.abs(x-results['turn-start'].tiles[i]),0)/640;assert.ok(diff>2,`Sky follows actual turn: ${diff}`);}
+ assert.equal(initialView,'chase');for(const id of [3,4,5]){const q=results[`c${id}-probe`];assert.ok(q.p50<=18&&q.p90>=6&&q.p90<=40&&q.p90-q.p10>=3,`Visible extended sky without the HUD in chapter ${id}: ${JSON.stringify([q.p10,q.p50,q.p90])}`);}
+ const diff=results.turning.tiles.reduce((s,x,i)=>s+Math.abs(x-results['turn-start'].tiles[i]),0)/640;assert.ok(diff>1,`Sky follows actual turn: ${diff}`);}
 }finally{await browser.close();}

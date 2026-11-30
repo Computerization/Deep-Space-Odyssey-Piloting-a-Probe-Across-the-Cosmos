@@ -1,9 +1,15 @@
 // Recorded encounter states, not reverse integration. Coarsening keeps the
 // beginning and the newest samples while bounding memory over a long visit.
 // Optional follow stores the displayed chase base; attitude stays physical.
+// Missing fields are pre-spin saves: rotating worlds followed local time;
+// the Moon and Io kept their arrival orientation. Do not rephase a held view.
+export function rotationClocks(state,seconds){
+ const valid=t=>Number.isFinite(t)&&t>=0;
+ return {spinTime:valid(state.spinTime)?state.spinTime:seconds,moonTime:valid(state.moonTime)?state.moonTime:0};
+}
 export function flightSnapshot(game, camera = {}) {
   return {
-    seconds: game.localSeconds || 0,
+    seconds: game.localSeconds || 0, ...rotationClocks(game,game.localSeconds||0),
     position: game.player.position.toArray(),
     velocity: game.player.velocity.toArray(),
     attitude: game.player.quaternion.toArray(),
@@ -75,7 +81,7 @@ export class FlightHistory {
     game.player.velocity.fromArray(state.velocity);
     game.player.quaternion.fromArray(state.attitude);
     game.look.fromArray(state.look);
-    game.fuel = state.fuel; game.localSeconds = state.seconds;
+    game.fuel = state.fuel; game.localSeconds = state.seconds; Object.assign(game,rotationClocks(state,state.seconds));
     game.view = state.view; game.freeLook = state.freeLook; game.tracking = state.tracking || null;
     game.timePaused = true; game.boundaryPaused = false; game.proximityLimited = false;
     game.actualRate = 0; game.thrust = 0; game.thrustAcceleration = 0; game.thrustFeedback = null;
