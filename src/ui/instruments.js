@@ -8,7 +8,7 @@ export function openInstrumentsView({readings,fromSettings,openPanel}){
  [...root.querySelectorAll('dd')].forEach((dd,i)=>dd.textContent=fields[i][1]);
  if(readings.gravity){
   const slider=root.querySelector('#gravity-time'),output=root.querySelector('#gravity-fall');
-  const update=()=>{const seconds=Number(slider.value),meters=readings.fall[seconds]*1000;output.textContent=`${seconds} s · ${meters>=1000?(meters/1000).toFixed(2)+' km':meters.toFixed(1)+' m'}`;slider.setAttribute('aria-valuetext',output.textContent);};
+  const update=()=>{const seconds=Number(slider.value),meters=readings.fall[seconds]*1000;output.textContent=`${seconds} s · ${meters>=1000?(meters/1000).toFixed(2)+' km':meters.toFixed(1)+' m'}`;slider.setAttribute('aria-valuetext',output.textContent);slider.style.setProperty('--range-fill',`${seconds/60*100}%`);};
   slider.addEventListener('input',update);update();
  }
 

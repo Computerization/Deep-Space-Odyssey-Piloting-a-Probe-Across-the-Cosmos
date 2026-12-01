@@ -616,6 +616,7 @@ The film shows the launch on 5 September 1977. The orbital departure is a recons
 Planet sizes, separations and sunlight keep their physical scale. Local thrust and braking are exploration aids. You can leave any encounter when you choose.|天体大小、距离和日照遵循物理尺度。局部推进和制动是探索辅助，你可以随时离开任何一站。
 Surface maps combine imagery from several missions; clouds and haze are reconstructed. External views and camera views after 1990 are simulated. The lightning and plasma recordings come from Voyager’s instruments.|表面贴图结合多项任务的影像，云层与雾霭经过重建。外部视角及 1990 年之后的相机视野均为模拟。闪电与等离子体录音来自旅行者号的仪器。
 Replace the current flight?|替换当前航程？
+Saved flight|当前存档
 Your journal photographs and settings will stay.|你的日志照片和设置会保留。
 Keep current flight|保留当前航程
 Start a new voyage|开始新的航程

@@ -36,15 +36,17 @@ const plates=[
  {name:'Magnetometer boom',text:'A boom about 13 metres long carries two magnetic sensors away from the electronics. Comparing their readings helps scientists separate the spacecraft’s own magnetic field from the field in the space around it.',question:'Follow the boom back towards the dish. Why put a sensor so far away?',at:[0,8.4,11.95],angle:-1.08,tilt:.25,span:2.9}
 ];
 export function createSpacecraftPlate(world,ui){
- const stage=ui('craft-stage'),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,120);
- let selection=0,yaw,pitch,zoom,drag=null,dirty=true,scene=null,environment=null,refined=null,key=null;
+ const stage=ui('craft-stage'),legend=ui('craft-title').parentElement,camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,120);
+ let selection=0,yaw,pitch,zoom,drag=null,dirty=true,scene=null,environment=null,refined=null,key=null,legendMotion=null;
  const target=new THREE.Vector3(),direction=new THREE.Vector3();let pan=null,displayYaw,displayPitch,rateX=0,rateY=0,lastPad;
- function select(i){
+ function select(i,animate=false){
+  const changed=animate&&i!==selection;
   pan=scene&&Number.isFinite(displayYaw)&&!matchMedia('(prefers-reduced-motion:reduce)').matches?{at:performance.now(),yaw:displayYaw,pitch:displayPitch,target:target.clone(),half:camera.top}:null;
   selection=i;const p=plates[i];yaw=p.angle;pitch=p.tilt;zoom=1;dirty=true;rateX=rateY=0;
   ui('craft-number').textContent=`FIG. 0${i+1} / 0${plates.length}`;ui('craft-title').textContent=p.name;ui('craft-caption').textContent=p.text;ui('craft-question').textContent=p.question;
+  if(changed&&legend.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){legendMotion?.cancel();legendMotion=legend.animate([{opacity:.28,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});}
  }
- const advance=n=>select((selection+n+plates.length)%plates.length);
+ const advance=n=>select((selection+n+plates.length)%plates.length,true);
  ui('craft-prev').onclick=()=>advance(-1);ui('craft-next').onclick=()=>advance(1);select(0);
  const turn=(dx,dy)=>{yaw+=dx;pitch=THREE.MathUtils.clamp(pitch+dy,-1.45,1.45);dirty=true;};
  const magnify=f=>{zoom=THREE.MathUtils.clamp(zoom*f,.65,3);dirty=true;};

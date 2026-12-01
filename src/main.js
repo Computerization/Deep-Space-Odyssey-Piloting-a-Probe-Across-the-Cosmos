@@ -140,6 +140,9 @@ function syncSoundButtons(){
 function taskPoint(){const t=CHAPTERS[game.chapter].tasks[game.task];if(!t?.point)return null;return t.frameBody?world.fromFrame(world.getFrame(t.frameBody),t.point,BODY_DATA[t.frameBody].radius):world.fromFrame(game.frame,t.point,game.radius);}
 function observationRadius(){const t=CHAPTERS[game.chapter].tasks[game.task];return t?t.zone*(t.frameBody?BODY_DATA[t.frameBody].radius:game.radius):0;}
 function targetPosition(){const t=CHAPTERS[game.chapter].tasks[game.task];return t?(t.aim?world.fromFrame(world.getFrame(t.target),t.aim,BODY_DATA[t.target].radius):world.bodyPositions[t.target]):null;}
+function savedSummary(state){
+ return state.stage==='launch'?'Launch · Earth':state.stage==='transit'&&state.transit?.name?`En route to ${state.transit.name}`:CHAPTERS[state.chapter]?encounterContext(state).title:'Your voyage';
+}
 function refreshLanding(){
  const state=safeReadStorage('cosmos-voyager-save-v2'),hasSave=!!state?.position;
  $('continue').hidden=!hasSave;$('resume-context').hidden=!hasSave;
@@ -147,8 +150,7 @@ function refreshLanding(){
  $('begin').textContent=hasSave?'New voyage':'Begin voyage';
  if(hasSave){
   $('options-list').prepend($('begin'));
-  const chapter=state.stage==='launch'?'Launch · Earth':state.stage==='transit'&&state.transit?.name?`En route to ${state.transit.name}`:CHAPTERS[state.chapter]?encounterContext(state).title:'Your voyage';
-  $('resume-context').textContent=chapter;
+  $('resume-context').textContent=savedSummary(state);
  }
 }
 function openStudioControls(){
@@ -163,9 +165,13 @@ function menuScene(){game.look.identity();world.setEpoch(0);const f=world.getFra
 // A title-screen visit is read-only until the player chooses to replace an
 // existing checkpoint. Journal photographs and preferences live separately.
 function requestVoyage(stop=null){
- if(!$('landing').hidden&&safeReadStorage('cosmos-voyager-save-v2')?.position){
+ const state=safeReadStorage('cosmos-voyager-save-v2');
+ if(!$('landing').hidden&&state?.position){
+  $('studio-options').open=false;
   const label=!stop?'Start a new voyage':`Start at ${stop.name}`;
-  openPanel('replace-voyage','Replace the current flight?',`<p class="lead">${label} and replace your saved ${stop?'position':'position and fieldwork progress'}.</p><p>Your journal photographs and settings will stay.</p><div class="panel-actions"><button class="primary" data-action="resume">Keep current flight</button><button data-action="replace-voyage" data-value="${stop?.id??'launch'}">${label}</button></div>`);
+  const current=savedSummary(state);
+  const date=state.stage==='launch'?'5 September 1977':state.study==='titan'?'12 November 1980':state.stage==='encounter'&&CHAPTERS[state.chapter]?.date||'';
+  openPanel('replace-voyage','Replace the current flight?',`<div class="replace-checkpoint"><span class="eyebrow">Saved flight</span><div><strong>${current}</strong>${date?`<small>${date}</small>`:''}</div></div><p class="lead">${label} and replace your saved ${stop?'position':'position and fieldwork progress'}.</p><p class="replace-preserve">Your journal photographs and settings will stay.</p><div class="panel-actions replace-actions"><button class="primary" data-action="resume">Keep current flight</button><button class="replace-confirm" data-action="replace-voyage" data-value="${stop?.id??'launch'}">${label}</button></div>`);
   $('panel-content').querySelector('[data-action=resume]').focus();return;
  }
  enterVoyage(stop);
@@ -296,8 +302,10 @@ function openPanel(type,title,content){
  if(game.mode==='play')save();
  clearToast();
  if(game.mode!=='panel'){wasMode=game.mode;previousFocus=document.activeElement;panelParents.length=0;}
+ const switching=!$('panel').hidden&&panelType!==type;
  audio.stopRecordings();$('panel').querySelectorAll('audio,video').forEach(m=>m.pause());game.mode='panel';input.inMenu=true;panelRevision++;$('panel').dataset.view=type;game.angular.set(0,0,0);panelType=type;input.releasePointer();input?.clear();audio.setPaused(type!=='flight-record');
  $('panel-title').textContent=title;$('panel-content').innerHTML=content;$('panel').hidden=false;
+ if(switching&&!motionPreference.matches&&$('panel-title').animate){$('panel-title').animate([{opacity:.32,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.22,1,.36,1)'});}
  $('panel').scrollTop=0;$('panel-close').focus();
  bindPanelActions();if(type==='pause')$('panel-content').querySelector('[data-action=resume]')?.focus();
 }

@@ -18,7 +18,7 @@ export function openSignalDesk(openPanel,ui,onReturn=()=>{}){
  const slider=ui('radio-hours'),pulse=ui('radio-pulse'),button=ui('radio-step');
  function display(h){
   const {fraction,caption}=signalAt(h);if(h===48)onReturn();
-  slider.value=String(h);slider.setAttribute('aria-valuetext',`${h} hours since transmission`);
+  slider.value=String(h);slider.setAttribute('aria-valuetext',`${h} hours since transmission`);slider.style.setProperty('--range-fill',`${h/48*100}%`);
   ui('radio-time').textContent=`${h} h`;pulse.style.left=`${fraction*100}%`;
   ui('radio-state').textContent=caption;button.textContent=h<24?'Advance to Voyager reception':h<48?'Advance to Earth reception':'Transmit again';
  }
