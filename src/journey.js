@@ -201,9 +201,10 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
   const opening=(!freshDeparture||departure==='thrust')&&!game.tracking&&!game.destination&&game.chapter===0&&!game.study&&step===0&&!completed&&game.chapterTime<7&&!game.experience.seen.some(id=>id.startsWith('trail-earth-'));
   dom.toggle('hud','arrival-flight',opening);
   const lost=!!stop&&!stop.study&&!completed&&!subjectVisible&&!game.tracking&&!game.destination;
-  const cue=`${pad}:${layout.id}:${step}:${completed}:${departure}:${game.guidance}:${game.tracking}:${lost}:${game.tracking?orbitKey:''}:${game.experience.seen.length}`;
+  const observing=!!stop&&!completed&&hold.subject===step&&hold.seconds>.15;
+  const cue=`${pad}:${layout.id}:${step}:${completed}:${departure}:${game.guidance}:${game.tracking}:${lost}:${game.journeyNear}:${game.tracking?orbitKey:''}:${game.experience.seen.length}`;
   if(cue!==lastCue){lastCue=cue;glance();}
-  const quiet=game.chapterTime>=readUntil&&!game.practice&&!game.proximityLimited&&!game.observing;
+  const quiet=game.chapterTime>=readUntil&&!game.practice&&!game.proximityLimited&&!game.observing&&!observing;
   game.quietHud=quiet;dom.toggle('hud','quiet-flight',quiet);dom.toggle('hud','first-approach',!!departure&&!completed);
   dom.toggle('hud','quiet-novice',!game.pilot?.skills.roll&&game.chapter===0&&!game.study);
 
@@ -228,7 +229,8 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
   }
   dom.text('journey-marker',title);dom.hidden('journey-marker',!title);dom.text('journey-caption',copy);dom.hidden('journey-caption',!copy);
   dom.text('journey-reading',reading);dom.hidden('journey-reading',opening||completed||!reading);
-  const observing=!!stop&&!completed&&hold.subject===step&&hold.seconds>.15;
+  const guideState=completed?'complete':observing?(hold.steady?'observing':'reframing'):game.journeyNear?'near':'seeking';
+  dom.dataset('journey-direction','state',guideState);
   dom.hidden('field-feedback',opening||(!observing&&!completed));dom.text('field-status',completed?'In your journal':hold.steady?'Observing':'Reframing');
   dom.childStyle('field-feedback-meter','transform',`scaleX(${completed?1:Math.min(1,hold.seconds/holdSeconds).toFixed(2)})`);
   const exhausted=completed&&nextDiscovery(trail(),game.experience.seen,step)>=trail().length;

@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-01 · Cosmos — 0.128.2: Refined exploration guidance and spatial waypoint cues with state-colored field anchors, wider observation meters, limb anchor dots, distinct camera-follow lock highlights, clean quiet-flight scrim dismissal, mid-observation quiet-HUD protection, and completed Chinese ring/waypoint guidance translations.
 - 2026-12-01 · Cosmos — 0.128.1: Refined UI transitions and button micro-animations across the exhibit, HUD, drawers, instruments, and epilogue, and redesigned the "New voyage" confirmation dialog as a centered archival checkpoint plate while preserving fullscreen launch, Earth night detail, deep-space sky, and Golden Record epilogue.
 - 2026-11-30 · Codex — Kept flight live when a spare controller disconnects; losing the pilot’s controller still pauses the voyage.
 - 2026-11-30 · Codex — Replaced the title menu with a five-part Voyager exhibit, taught first-flight movements one at a time, and kept the pilot at the controls while checking buttons or crossing between encounters.

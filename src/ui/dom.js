@@ -28,6 +28,10 @@ export function createDomWriter(resolve) {
     toggle(id, name, enabled) {
       const classes = node(id).classList;
       if (classes.contains(name) !== !!enabled) classes.toggle(name, !!enabled);
+    },
+    dataset(id, key, value) {
+      const data = node(id).dataset;
+      if (data[key] !== value) data[key] = value;
     }
   };
 }

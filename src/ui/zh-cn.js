@@ -386,6 +386,7 @@ Coasting towards Earth. Keep the blue rim in sight.|正在向地球滑行。让�
 Approach slowing. Look along the blue rim.|接近速度正在下降。沿蓝色边缘观察。
 Aim at the diamond.|对准菱形标记。
 Approach the marker.|接近标记。
+Circle towards the marker.|向标记方向绕飞。
 Thrust towards the marker.|向标记方向推进。
 Face the world.|面向天体。
 Approach.|接近。

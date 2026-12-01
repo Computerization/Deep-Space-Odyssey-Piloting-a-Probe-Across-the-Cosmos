@@ -46,7 +46,7 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   preferred=layout.side;dom.toggle('waypoint','offscreen',false);dom.toggle('waypoint','align-left',false);
   dom.style('waypoint','left',`${layout.left}px`);dom.style('waypoint','top',`${layout.top}px`);dom.hidden('waypoint',false);
   dom.hidden('bearing-leader',!layout.leader);
-  if(layout.leader){const l=layout.leader,d=`M${l.x1.toFixed(1)} ${l.y1.toFixed(1)}${l.elbow?`L${l.elbow.x.toFixed(1)} ${l.elbow.y.toFixed(1)}`:''}L${l.x2.toFixed(1)} ${l.y2.toFixed(1)}`;const stem=$('bearing-stem');if(stem.getAttribute('d')!==d)stem.setAttribute('d',d);}
+  if(layout.leader){const l=layout.leader,d=`M${l.x1.toFixed(1)} ${l.y1.toFixed(1)}${l.elbow?`L${l.elbow.x.toFixed(1)} ${l.elbow.y.toFixed(1)}`:''}L${l.x2.toFixed(1)} ${l.y2.toFixed(1)}`;const stem=$('bearing-stem'),anchor=$('bearing-anchor');if(stem.getAttribute('d')!==d){stem.setAttribute('d',d);if(anchor){anchor.setAttribute('cx',l.x1.toFixed(1));anchor.setAttribute('cy',l.y1.toFixed(1));}}}
  }
  function placeMarker(id,projection){
   const el=$(id),{x,y,inView}=navigationAnchor(projection);
