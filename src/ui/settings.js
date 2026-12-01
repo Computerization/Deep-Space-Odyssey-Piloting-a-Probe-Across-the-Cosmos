@@ -39,7 +39,7 @@ export function openSettingsView({settings,flight,fromPause=false,initialTab='so
    <label class="setting" for="passageMotion"><span>Passage camera</span><select id="passageMotion" aria-describedby="motion-note"><option value="system">Follow system</option><option value="steady">Steady</option><option value="cinematic">Cinematic</option></select></label>
    <p id="motion-note" class="small-note">Steady keeps the departure heading and lens throughout each passage.</p>
   </fieldset>
-  <fieldset data-settings-page="flight" aria-labelledby="settings-tab-flight">${range('sensitivity')}${Object.entries(FLIGHT_OPTIONS).map(([id,r])=>toggle(id,r)).join('')}<button class="settings-instruments text-button" data-action="instruments">Flight instruments <span aria-hidden="true">→</span></button></fieldset>
+  <fieldset data-settings-page="flight" aria-labelledby="settings-tab-flight"><label class="setting" for="padLayout"><span>Controller layout</span><select id="padLayout" aria-describedby="pad-layout-note"><option value="standard">Standard · Left stick drives</option><option value="classic">Classic · Triggers drive</option></select></label><p id="pad-layout-note" class="small-note">D-pad left / right changes the layout.</p>${range('sensitivity')}${Object.entries(FLIGHT_OPTIONS).map(([id,r])=>toggle(id,r)).join('')}<button class="settings-instruments text-button" data-action="instruments">Flight instruments <span aria-hidden="true">→</span></button></fieldset>
  </div><div class="panel-actions settings-actions"><button class="primary" data-action="${fromPause?'back':'resume'}">${fromPause?'Back to pause':'Done'}</button><button class="text-button" data-action="fullscreen" aria-pressed="${!!document.fullscreenElement}">${document.fullscreenElement?'Exit full screen':'Full screen'}</button></div>`);
  const update=id=>{
   const el=ui(id),range=RANGES[id];
@@ -58,9 +58,9 @@ export function openSettingsView({settings,flight,fromPause=false,initialTab='so
  for(const button of ui('panel-content').querySelectorAll('[data-settings-tab]'))button.onclick=()=>selectTab(button.dataset.settingsTab);
  selectTab(initialTab);
  ui('panel-content').querySelector('[data-settings-tab][aria-pressed=true]').focus();
- for(const id of ['quality','spinMode','passageMotion','language'])ui(id).value=settings[id];
+ for(const id of ['quality','spinMode','passageMotion','padLayout','language'])ui(id).value=settings[id];
  ui('settings-sound').onclick=()=>{settings.muted=!settings.muted;onChange('muted');};
- for(const id of [...Object.keys(RANGES),'quality','spinMode','passageMotion','language']){
+ for(const id of [...Object.keys(RANGES),'quality','spinMode','passageMotion','padLayout','language']){
   update(id);ui(id).addEventListener('input',event=>{settings[id]=rangeValue(id,event.target.value);update(id);onChange(id);});
  }
  for(const [id,r] of Object.entries(FLIGHT_OPTIONS))ui(`flight-${id}`).onclick=()=>{

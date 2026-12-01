@@ -1,3 +1,4 @@
+import {createFirstFlight} from './first-flight.js';
 import {BODY_DATA} from '../mission.js';
 import {formatDistance,navigationAnchor} from '../flight.js';
 import {encounterContext} from '../encounter-context.js';
@@ -11,7 +12,7 @@ export function createFlightHud({game,world,input,exploration,ui}) {
  const dom=createDomWriter(ui),$=dom.node;
  const kilometres=new Intl.NumberFormat('en-US');let lastScaleBody=null,lastAltitude=-1,nextScaleAt=0;
  const label=$('waypoint');
- const overlays=[document.querySelector('.chapter-heading'),document.querySelector('.flight-nav'),document.querySelector('.telemetry'),document.querySelector('.log-shortcut'),$('scene-reading'),$('journey-direction'),$('flight-keys'),$('photo-receipt'),$('cruise-scale'),$('flight-hint'),$('thrust-feedback'),$('surface-ruler'),$('safety')];
+ const overlays=[document.querySelector('.chapter-heading'),document.querySelector('.flight-nav'),document.querySelector('.telemetry'),document.querySelector('.log-shortcut'),$('scene-reading'),$('flight-brief'),$('live-controls'),$('pilot-window'),$('depart'),$('photo-receipt'),$('cruise-scale'),$('flight-hint'),$('thrust-feedback'),$('surface-ruler'),$('safety')];
  const compact=matchMedia('(max-width:850px) and (min-height:520px)');
  let upper=false,nextDockCheck=0;
  let labelSize={width:150,height:38},avoid=[],preferred=null,lastSubject=null;
@@ -57,13 +58,31 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   el.style.left=`${(x*.5+.5)*100}%`;el.style.top=`${(-y*.5+.5)*100}%`;el.hidden=false;
   return inView;
  }
- function updateHud(){
+ let lesson=createFirstFlight(),deckKey='';
+ function resetFlightLesson(){lesson=createFirstFlight();setLiveControls(false);}
+ function setLiveControls(open){
+  dom.hidden('live-controls',!open);for(const id of ['controls-button','studio-controls'])dom.property(id,'ariaExpanded',String(open));
+  dom.toggle('hud','reading-controls',open);if(open)renderControls();
+ }
+ function toggleLiveControls(){setLiveControls($('live-controls').hidden);}
+ function renderControls(){
+  if($('live-controls').hidden)return;
+  const studio=game.mode==='landing'||game.mode==='loading',pad=input.device==='gamepad'||studio,layout=input.padLayout,passage=!studio&&game.stage==='transit',key=[studio,passage,pad,layout.id].join(':');
+  if(key===deckKey)return;deckKey=key;
+  dom.hidden('back-to-model',!studio);dom.hidden('live-tools',studio);dom.text('live-controls-title',passage?'Passage controls':pad?'Controller guide':'Flight controls');
+  const rows=[[passage?'Passage pace':'Forward / back',pad?layout.forward.pair:'W / S'],['Move sideways',pad?layout.keys['A / D']:'A / D'],['Rise or descend',pad?layout.rise.pair:'R / F'],['Steer',pad?'Right stick':'Mouse / arrow keys'],['Roll',pad?'LB / RB':'Q / E'],...(passage?[['Face route',pad?'Tap D-pad ↓':'L'],['Hold or resume time',pad?'B':'Space'],['Skip',pad?'D-pad ↑':'N']]:[['Brake',pad?'Hold B':'Hold Space'],['Continue voyage',pad?'D-pad ↑':'N']])];
+  $('live-keys').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+  dom.text('view-button',pad?'Y · Switch view':'C · Switch view');dom.text('map-button',pad?'View · Explore':'M · Explore');dom.text('guide-button',pad?'Menu → Y · Full guide':'/ · Full guide');
+ }
+ function updateHud(dt=0,sample={}){
   const p=game.player,pad=input.device==='gamepad';
-  dom.text('pause-button',pad?'Menu':'Esc');
-  if(game.stage!=='encounter'||!game.showHud){dom.hidden('surface-ruler',true);dom.hidden('thrust-feedback',true);return;}
-  dom.text('view-button',(pad?'Camera':'K · Camera')+(world.titanIR?' · 938 nm':''));
+  dom.text('pause-button',pad?'Menu · Pause':'Esc · Pause');
+  dom.text('controls-button',pad?'Hold Menu · Controls':'Hold / · Controls');renderControls();
+  if(game.stage!=='encounter'||!game.showHud){dom.hidden('first-flight',true);dom.hidden('surface-ruler',true);dom.hidden('thrust-feedback',true);return;}
+  const teaching=pad&&game.chapter===0&&!game.study&&game.guidance&&!game.practice&&!game.tracking&&!game.destination&&!$('hud').classList.contains('flying-call')&&$('live-controls').hidden;
+  const step=teaching&&lesson(game.pilot,sample,input.padLayout,dt);dom.hidden('first-flight',!step);
+  if(step){dom.style('first-flight','opacity',String(Math.round(step.opacity*100)/100));dom.text('lesson-number',step.number);dom.text('lesson-title',step.title);dom.text('lesson-cue',step.cue);dom.hidden('lesson-done',!step.done);}
   const context=encounterContext(game);
-  dom.text('map-button',pad?'Explore':'M · Explore');
   const body=world.bodies[context.body];
   dom.hidden('world-scale',!body||context.body==='voyager');
   if(!game.quietHud&&body&&context.body!=='voyager'&&(lastScaleBody!==body||performance.now()>=nextScaleAt)){
@@ -101,16 +120,16 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   dom.text('photo-key',pad?'LS':'P');
   dom.property('photo-button','title',pad?'Take photograph · Left-stick click':'Take photograph · P');
   dom.hidden('capture-frame',!(game.observing>0));
-  const destination=game.quietHud&&!game.destination?null:exploration.destination();
+  const destination=step||(game.quietHud&&!game.destination)?null:exploration.destination();
   if(game.guidance&&destination){
    const projection=world.project(destination.point,p);
    const follows=!destination.marker&&game.tracking===destination.id,canFollow=!destination.marker&&(context.region?.worlds.includes(destination.id)||context.body==='voyager');
    dom.text('waypoint-name',(follows||canFollow)?BODY_DATA[destination.id].name:destination.title);dom.text('waypoint-distance',formatDistance(destination.remaining??projection.distance));dom.hidden('waypoint-distance',!destination.marker&&context.body!=='voyager');
-   dom.hidden('waypoint-key',!canFollow||pad);
+   dom.hidden('waypoint-key',!canFollow);dom.text('waypoint-key',pad?'Tap D-pad ↓':'L');
    const action=follows?'Stop following':'Follow';dom.property('waypoint','disabled',!canFollow);
    dom.property('waypoint','ariaPressed',String(follows));
    dom.property('waypoint','ariaLabel',canFollow?`${action} ${BODY_DATA[destination.id].name} in the camera`:destination.title);
-   dom.property('waypoint','title',canFollow?`${action} ${BODY_DATA[destination.id].name} · L`:'');
+   dom.property('waypoint','title',canFollow?`${action} ${BODY_DATA[destination.id].name} · ${pad?'Tap D-pad ↓':'L'}`:'');
    if(destination.marker){dom.hidden('bearing-leader',true);dom.toggle('waypoint','resolved',false);placeMarker('waypoint',projection);}
    else placeBearing(destination,projection,context.region?.worlds||[]);
   }else{dom.hidden('waypoint',true);dom.hidden('bearing-leader',true);}
@@ -119,5 +138,5 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   dom.text('safety',game.proximityLimited?'Close limit · fly sideways':game.explorationBoundary?.limited?'Outer limit · turn back':game.actualRate>1?'Coasting · 120× local time':game.coastTimeBlocked&&context.region.worlds.length?'Coast fast-forward off · normal time':'');
   dom.hidden('flight-hint',true);
  }
- return {updateHud};
+ return {updateHud,setLiveControls,toggleLiveControls,resetFlightLesson,renderControls};
 }

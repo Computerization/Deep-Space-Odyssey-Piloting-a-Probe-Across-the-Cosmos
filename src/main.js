@@ -1,3 +1,4 @@
+import {gamepadLayout} from './gamepad-layout.js';
 import {createPilotSchool,noteControl,storedPilot,maneuverEcho} from './pilot-school.js';
 import {createFlyby,mountPair} from './flyby.js';
 import {bindScore} from './ui/score.js';
@@ -52,6 +53,7 @@ const $=id=>document.getElementById(id),V=THREE.Vector3,Q=THREE.Quaternion;
 const saved=safeReadStorage('cosmos-voyager-save-v2');
 const settings={muted:false,feedback:.7,volume:.6,quality:'high',spinMode:'exploration',passageMotion:'system',exposure:1,sensitivity:1,...safeReadStorage('cosmos-settings-v1',{})};
 if(settings.spinMode!=='reference')settings.spinMode='exploration';
+settings.padLayout=gamepadLayout(settings.padLayout).id;
 settings.language=chooseLanguage(settings.language,navigator.language);
 const language=installLanguage(document,settings.language);
 const outerStation=createOuterStation($);
@@ -66,7 +68,7 @@ function applyPassageMotion(){
 }
 const audio=new Soundtrack();audio.scoreMode=settings.scoreMode==='suites'?'suites':'concert';audio.volume=settings.volume;audio.feedbackVolume=settings.feedback;audio.muted=!!settings.muted;
 const game={pilot:storedPilot(saved?.pilot),experience:restoreExperience(saved?.experience),mode:'loading',chapter:0,task:0,stage:'encounter',player:{position:new V(),quaternion:new Q(),velocity:new V()},view:'chase',look:new Q(),freeLook:false,tracking:null,rateIndex:2,actualRate:1,observing:0,angular:new V(),thrust:0,braking:false,stable:0,discovered:saved?.discovered||[],maxChapter:saved?.maxChapter||0,elapsed:0,chapterTime:0,uiTime:0,completed:false,guidance:true,destination:null,precision:false,explored:saved?.explored||[],showHud:true,idle:0,frameCount:0,fps:0,lastInput:0};
-let school,flyby,updateHud,experienceGuide,transitController,journey,spacecraftPlate;
+let school,flyby,updateHud,setLiveControls,toggleLiveControls,resetFlightLesson,renderControls,experienceGuide,transitController,journey,spacecraftPlate;
 let journalTab='photos',journalRemoved=null,journalBusy=false,settingsTab='sound',instrumentsFromSettings=false;
 let releaseEnding=null,endingTrack=null;
 let panelRevision=0,journalScroll=0,journalPhoto=null,mapTab='local',chartExtent=12,chartSelected='voyager',chartManualScale=false;
@@ -84,7 +86,7 @@ function setHudVisibility(visible){
  game.showHud=visible;if(visible)journey?.glance();
  $('hud').style.opacity=visible?'1':'0';$('hud').inert=!visible;
  document.body.classList.toggle('clean-view',!visible);
- if(!visible){clearToast();}
+ if(!visible){setLiveControls?.(false);clearToast();}
 }
 function panelControls(scope){
  return [...scope.querySelectorAll('button,a,input,select,summary,[tabindex="0"]')].filter(e=>{
@@ -144,10 +146,17 @@ function refreshLanding(){
  $('continue').className=hasSave?'primary':'text-button';$('begin').className=hasSave?'text-button':'primary';
  $('begin').textContent=hasSave?'New voyage':'Begin voyage';
  if(hasSave){
-  $('begin').before($('continue'));
+  $('options-list').prepend($('begin'));
   const chapter=state.stage==='launch'?'Launch · Earth':state.stage==='transit'&&state.transit?.name?`En route to ${state.transit.name}`:CHAPTERS[state.chapter]?encounterContext(state).title:'Your voyage';
   $('resume-context').textContent=chapter;
  }
+}
+function openStudioControls(){
+ $('studio-options').open=false;setLiveControls(true);$('back-to-model').focus({preventScroll:true});
+}
+function closeStudioControls(){
+ setLiveControls(false);const primary=$('landing').querySelector('.launch-actions .primary:not([hidden]):enabled');
+ (primary||$('craft-stage')).focus({preventScroll:true});
 }
 function menuScene(){game.look.identity();world.setEpoch(0);const f=world.getFrame('earth');game.player.position.copy(world.fromFrame(f,[.3,.25,2.65],BODY_DATA.earth.radius));game.player.quaternion.copy(lookAt(game.player.position,f.center,f.y));game.player.quaternion.multiply(new Q().setFromAxisAngle(new V(0,1,0),.53));game.view='probe';world.setFov(58);}
 
@@ -170,6 +179,7 @@ function enterVoyage(stop){
  $('landing').hidden=true;$('hud').hidden=false;wasMode='play';closePanel();startChapter(index,0,stop.study);
 }
 async function startJourney(resume=false){
+ resetFlightLesson();$('studio-options').open=false;
  // Request audio during the click, while restoring flight immediately. Audio
  // devices can resume asynchronously; they must not hold the landing screen.
  const audioReady=audio.start();
@@ -184,7 +194,7 @@ async function startJourney(resume=false){
 function startChapter(index,task=0,studyId=null,{restoring=false,arrival=null}={}){
  school?.reset();if(game.flyby)delete game.flyby.first;
  photoReceipt.clear();
- clearToast();input?.rearm();
+ clearToast();if(!arrival)input?.rearm();else input?.rearmPassageActions();
  world.titanIR=false;
  const c=CHAPTERS[index];mapTab='local';chartExtent=12;chartManualScale=false;chartSelected='voyager';game.timePaused=false;game.chapter=index;game.study=studyId;game.destination=null;game.flightReadout=null;game.actualRate=1;game.observation=null;game.stage='encounter';game.task=Math.min(task,c.tasks.length);game.observing=0;game.observationLatched=false;game.exposureGap=0;game.exposurePaused=false;game.stable=0;game.angular.set(0,0,0);game.chapterTime=0;game.idle=0;game.maxChapter=Math.max(game.maxChapter,index);game.rateIndex=2;world.setFov(58);game.look.identity();game.freeLook=false;observationCamera?.release();observationCamera?.stopLens();
  const context=encounterContext(game);game.study=context.study?context.id:null;
@@ -206,6 +216,7 @@ function startChapter(index,task=0,studyId=null,{restoring=false,arrival=null}={
  game.tracking=null;game.freeLook=false;game.rateIndex=0;journey?.reset();
  if(arrival){const {position,orientation,look,fov}=arrival;game.player.position.copy(position);game.player.quaternion.copy(orientation);game.look.copy(look);game.freeLook=look.angleTo(new Q())>.001;world.setFov(fov);world.follow.copy(orientation);world.followReady=true;}
  if(!restoring)seedEncounterCoast(game,world);
+ if(arrival){game.angular.copy(arrival.spin);game.padTurn=arrival.padTurn;game.player.velocity.add(arrival.drift);}
  flightHistory.reset(game);
  $('cruise-scale').hidden=true;$('capture-frame').hidden=true;$('depart').hidden=false;
  $('chapter-title').textContent=context.body==='voyager'?context.title:BODY_DATA[context.body].name;$('chapter-date').textContent=encounterDate(game,world.ephemeris.epochs);
@@ -215,6 +226,7 @@ function startChapter(index,task=0,studyId=null,{restoring=false,arrival=null}={
 }
 function beginTransit(progress=0,target=nextStop(game),resume=null){
  if(game.stage==='transit')return;
+ setLiveControls(false);input.helpPress=null;
  if(!target){openFuture();return;}
  school?.reset();
  photoReceipt.clear();clearToast();
@@ -274,6 +286,7 @@ function openRecording(kind){
 }
 
 function openPanel(type,title,content){
+ setLiveControls?.(false);
  stopEnding();
  journey?.setPaused(true);if(input)input.lookEnabled=false;
  observationCamera?.stopLens();
@@ -352,7 +365,7 @@ function panelAction(name,value){
 }
 function openPause(){
  const recovering=world.renderer.getContext().isContextLost();
- openPanel('pause',recovering?'Restoring view · flight paused':'Paused',`<div class="pause-menu"><button data-action="resume" ${recovering?'disabled':''}>${recovering?'Waiting for picture…':'Resume flight'}</button>${game.stage==='encounter'?'<button data-action="review">Flight review</button>':''}${school.available()?'<button data-action="maneuver">Flight maneuvers</button>':''}${game.stage==='encounter'&&game.chapter<3?'<button data-action="gravity-coast">Fall around a world</button><button data-action="flyby">Flyby contact sheet</button>':''}<button data-action="map">Voyage</button><button data-action="camera">Camera</button><button data-action="journal">Journal</button>${game.stage==='encounter'?'<button data-action="photo">Take photograph</button>':''}<button data-action="guide">Controls</button><button data-action="settings">Settings</button><button data-action="home">Title screen</button></div>`);
+ openPanel('pause',recovering?'Restoring view · flight paused':'Paused',`<p class="pad-menu-hint"><kbd>Y</kbd> <span>Controller guide</span></p><div class="pause-menu"><button data-action="resume" ${recovering?'disabled':''}>${recovering?'Waiting for picture…':'Resume flight'}</button>${game.stage==='encounter'?'<button data-action="review">Flight review</button>':''}${school.available()?'<button data-action="maneuver">Flight maneuvers</button>':''}${game.stage==='encounter'&&game.chapter<3?'<button data-action="gravity-coast">Fall around a world</button><button data-action="flyby">Flyby contact sheet</button>':''}<button data-action="map">Voyage</button><button data-action="camera">Camera</button><button data-action="journal">Journal</button>${game.stage==='encounter'?'<button data-action="photo">Take photograph</button>':''}<button data-action="guide">Controls</button><button data-action="settings">Settings</button><button data-action="home">Title screen</button></div>`);
 }
 function openSettings(initialTab=settingsTab){
  openSettingsView({settings,flight:game,fromPause:panelParents.at(-1)?.open===openPause,initialTab,ui:$,openPanel,onTabChange:tab=>{settingsTab=tab;},onFlightChange:(id,value)=>{
@@ -364,6 +377,7 @@ function openSettings(initialTab=settingsTab){
   if(id==='feedback')audio.setFeedbackVolume(settings.feedback);
   if(id==='passageMotion')applyPassageMotion();
   if(id==='quality')world.setQuality(settings.quality);
+  if(id==='padLayout'){input.padLayout=gamepadLayout(settings.padLayout);input.rearm();}
   if(id==='sensitivity')input.sensitivity=.002*settings.sensitivity;
   persistSettings();
  }});
@@ -507,7 +521,7 @@ async function restorePhotograph(){
   if(!persisted)toast('Photograph restored for this session. Save a copy to keep it outside the browser.');
  }finally{journalBusy=false;}
 }
-function openGuide(){openControlsView({device:input.device,ui:$,openPanel,skills:game.pilot.skills,onPractice:game.stage==='encounter'&&$('landing').hidden?id=>{closePanel();school.reset();game.practice=id;}:null});}
+function openGuide(){openControlsView({device:input.device,layout:input.padLayout,ui:$,openPanel,skills:game.pilot.skills,onPractice:game.stage==='encounter'&&$('landing').hidden?id=>{closePanel();school.reset();game.practice=id;}:null});}
 
 function openNotes(){
  openPanel('notes','About the voyage',`<p class="lead">Deep Space Odyssey: Piloting a Probe Across the Cosmos</p><p>Information Technology Club × Astronomy Club</p><h3>The route</h3><p>The film shows the launch on 5 September 1977. The orbital departure is a reconstruction. Between encounters, the chart follows Voyager’s path in compressed time. The one-light-day endpoint uses NASA’s prediction for 18 November 2026.</p><h3>The view from the probe</h3><p>Planet sizes, separations and sunlight keep their physical scale. Local thrust and braking are exploration aids. You can leave any encounter when you choose.</p><p>Surface maps combine imagery from several missions; clouds and haze are reconstructed. External views and camera views after 1990 are simulated. The lightning and plasma recordings come from Voyager’s instruments.</p><p>The Milky Way is a star-catalogue reconstruction, not a Voyager photograph. The external view lifts the shadowed spacecraft for visibility.</p><h3>Sources and credits</h3><ul class="source-list">${SOURCES.map(([name,credit,url])=>`<li>${url?`<a href="${url}" target="_blank" rel="noopener">${name}</a>`:name}<br>${credit}</li>`).join('')}</ul><p class="small-note">All game assets are local. Source links are optional online reading.</p>`);
@@ -519,14 +533,24 @@ function resumeHeldTime(){
 }
 function handleAction(name){
  if(name==='inputDevice'){document.documentElement.classList.toggle('gamepad-nav',input.device==='gamepad');return;}
- if(name==='controllerConnected'){toast('Xbox-compatible controller connected');return;}
+ if(name==='controllerConnected'){if(game.mode==='play')toast('Xbox-compatible controller connected');return;}
  if(name==='controllerDisconnected'){if(game.mode==='play')openPause();toast('Controller disconnected. Reconnect or use the keyboard.');return;}
  if(name==='pointerReleased'){if(game.mode==='play')openPause();return;}
- if(name==='capturePointer'){if(game.mode==='play'&&game.stage==='encounter')input.capturePointer();return;}
+ if(name==='capturePointer'){if(game.mode==='play'&&game.stage!=='launch')input.capturePointer();return;}
  if(name==='pointerUnavailable'){toast('Move the mouse to look. Click the view once for continuous mouse control.');return;}
  if(name==='blur'){if(game.mode==='play')openPause();return;}
+ if(game.mode==='landing'||game.mode==='loading'&&spacecraftPlate){
+  const options=$('studio-options');
+  if(!$('live-controls').hidden){
+   if(['confirm','pause','back','guide'].includes(name))closeStudioControls();
+   return;
+  }
+  if(name==='guide'||(name==='pause'&&input.device==='gamepad')){openStudioControls();return;}
+  if(options.open&&['pause','back'].includes(name)){options.open=false;options.querySelector('summary').focus();return;}
+  if(!options.open&&$('live-controls').hidden&&(name==='zoomOut'||name==='zoomIn')){spacecraftPlate.advance(name==='zoomIn'?1:-1);return;}
+ }
  if(name==='confirm'){
-  if(game.mode==='landing'&&!$('begin').disabled){const el=document.activeElement;if(el?.matches('button')&&!el.disabled&&$('landing').contains(el)&&el.getClientRects().length)el.click();else startJourney(!$('continue').hidden);}
+  if(game.mode==='landing'&&!$('begin').disabled){const el=document.activeElement;if(el?.matches('button,summary')&&!el.disabled&&$('landing').contains(el)&&el.getClientRects().length)el.click();else startJourney(!$('continue').hidden);}
   else if(game.mode==='panel'){const active=document.activeElement;if(active?.matches('button,a,summary,[role="button"]'))active.click();}
   else if(game.mode==='play'&&input.device!=='gamepad'){const active=document.activeElement;if(active?.matches('#hud button')&&active.getClientRects().length)active.click();}
   // During flight, Xbox A observes; completed-flight choices require a new press.
@@ -540,6 +564,7 @@ function handleAction(name){
  }
  if(name==='pause'){if(game.mode==='play')openPause();else if(game.mode==='panel'&&(panelType!=='pause'||performance.now()-(input.lastPointerRelease||-Infinity)>180)){backFromPanel();}return;}
  if(game.mode==='panel'||game.mode==='landing'){
+  if(panelType==='pause'&&game.mode==='panel'&&(name==='guide'||(input.device==='gamepad'&&name==='view'))){panelAction('guide');return;}
   if(game.mode==='panel'&&panelType==='review'&&document.activeElement===$('review-range')&&['zoomIn','zoomOut','exposureUp','exposureDown'].includes(name)){flightReview.nudge(name==='zoomIn'||name==='exposureUp'?1:-1);return;}
   if(game.mode==='panel'&&panelType==='photograph'&&(name==='zoomIn'||name==='zoomOut')){photoViewer.move(name==='zoomIn'?1:-1);return;}
   const scope=game.mode==='panel'?$('panel'):$('landing');
@@ -550,10 +575,12 @@ function handleAction(name){
   if(game.mode==='panel')return;
  }
  if(game.mode!=='play')return;
+ if(name==='showLiveControls'||name==='hideLiveControls'){setLiveControls(name==='showLiveControls'&&game.showHud);return;}
  if(game.stage==='launch'||game.stage==='transit'){if(name==='next'){if(game.stage==='launch')journey.advance();else transitController.skip();}
-  if(name==='view'&&game.stage==='launch')journey.filmFrame();
+  if(name==='view'){if(game.stage==='launch')journey.filmFrame();else observationCamera.setView(game.view==='probe'?'chase':'probe');}
+  if(name==='track'&&game.stage==='transit')transitController.recenter();
   if(name==='holdPressed'&&game.stage==='transit'){game.timePaused=!game.timePaused;save();}
-  if(name==='map'&&game.stage==='transit')openMap();return;}
+  if(game.stage==='transit'){if(name==='map')openMap();else if(name==='guide')openGuide();}return;}
  if(['look','view','precision','track'].includes(name)||name==='interact'&&game.chapter>=3)noteControl(game,name);
  if(name==='zoomIn'||name==='zoomOut')noteControl(game,'zoom');
  if(name==='maneuver')school.toggle();
@@ -563,7 +590,7 @@ function handleAction(name){
  else if(name==='camera')openCamera();
  else if(name==='review')flightReview.open();
  else if(name==='recentPhoto')photoReceipt.open();
- else if(name==='view'){observationCamera.setView(game.view==='probe'?'chase':'probe');toast(game.view==='probe'?'First-person view':'Third-person view');}
+ else if(name==='view'){observationCamera.setView(game.view==='probe'?'chase':'probe');}
  else if(name==='look'){observationCamera.toggleFreeLook();toast(game.freeLook?'Free look · the spacecraft keeps its heading':'Flight control');}
  else if(name==='holdTime'){if(game.boundaryPaused){flightReview.open();return;}game.timePaused=!game.timePaused;save();}
  else if(name==='holdPressed')resumeHeldTime();
@@ -605,10 +632,15 @@ function frame(now){
  if(world.renderer.getContext().isContextLost()){framePolicy.didSkip();return;}
  if(game.mode==='play')observationCamera.updateLens(dt);
  input.aimScale=Math.min(1,Math.tan(world.camera.fov*Math.PI/360)/Math.tan(58*Math.PI/360));
- input.lookEnabled=game.mode==='play'&&game.stage==='encounter';input.inMenu=game.mode!=='play';
+ input.lookEnabled=game.mode==='play'&&game.stage!=='launch';input.inMenu=game.mode!=='play';
+ input.liveHelpEnabled=input.lookEnabled&&game.showHud;
  const sample=input.sample(dt);
+ if(sample.menuScroll&&game.mode==='panel'&&panelType==='guide'){
+  const guide=$('control-reference');guide.scrollTop+=sample.menuScroll*dt*Math.max(360,guide.clientHeight)*1.7;
+ }
  if(game.mode==='play')updateFlight(dt,sample,rawDt);
  if(!$('landing').hidden){
+  if(game.mode==='landing'){renderControls();spacecraftPlate.pilot(sample,dt,input.device,$('studio-options').open||!$('live-controls').hidden);}
   // About and encounter menus may overlay the same held studio view.
   spacecraftPlate.render();framePolicy.didSkip();if(!$('passage').hidden)$('passage').hidden=true;return;
  }
@@ -636,7 +668,7 @@ function frame(now){
  }
  const passage=$('passage'),hidePassage=game.mode==='landing'||(game.stage!=='launch'&&game.stage!=='transit');
  if(passage.hidden!==hidePassage)passage.hidden=hidePassage;
- if(game.mode==='play'){updateHud();experienceGuide.render();journey.render();school.draw();flyby.update();outerStation(game,world);}
+ if(game.mode==='play'){updateHud(dt,sample);experienceGuide.render();journey.render();school.draw();flyby.update();outerStation(game,world);}
  if(game.mode==='play'){audio.updateFlight({passage:game.stage==='launch'?'opening':game.chapter>=3?'outer':'encounter',altitudeRatio:game.flightReadout?game.flightReadout.range/BODY_DATA[game.flightReadout.id].radius:100,observing:game.observing>0,progress:game.observing/(game.observation?.duration||2.8),transit:game.stage==='transit',risk:game.flightReadout?.risk,sunlight:world.sunlightFraction},dt);}
  fpsFrames++;fpsTimer+=rawDt;if(fpsTimer>1){game.fps=fpsFrames/fpsTimer;fpsFrames=0;fpsTimer=0;}
  game.frameCount++;
@@ -651,17 +683,20 @@ function wire(){
  $('universe').addEventListener('webglcontextrestored',pauseForGraphicsRecovery);
  $('pilot-offer').onclick=$('pilot-close').onclick=()=>school.toggle();
  $('flyby-button').onclick=()=>flyby.act();
+ $('studio-controls').onclick=()=>{if($('live-controls').hidden)openStudioControls();else closeStudioControls();};
+ $('back-to-model').onclick=closeStudioControls;
+ $('studio-options').addEventListener('toggle',()=>{if($('studio-options').open)setLiveControls?.(false);});
  $('landing-score').onclick=()=>openSettings('sound');
  $('landing-language').onclick=()=>changeLanguage(settings.language==='en'?'zh-CN':'en');
  $('begin').onclick=()=>requestVoyage();$('continue').onclick=()=>startJourney(true);
  $('chapter-select').onclick=()=>{mapTab='voyage';openMap();};$('landing-notes').onclick=openNotes;$('landing-sound').onclick=()=>handleAction('music');
  $('slower-time').onclick=()=>handleAction('timeDown');$('faster-time').onclick=()=>handleAction('timeUp');$('time-toggle').onclick=()=>handleAction('holdTime');
- $('review-button').onclick=()=>flightReview.open();$('controls-button').onclick=openGuide;$('log-button').onclick=()=>openJournal();$('pause-button').onclick=openPause;$('map-button').onclick=openMap;$('view-button').onclick=openCamera;$('depart').onclick=()=>journey.advance();
+ $('review-button').onclick=()=>flightReview.open();$('controls-button').onclick=toggleLiveControls;$('guide-button').onclick=openGuide;$('log-button').onclick=()=>openJournal();$('pause-button').onclick=openPause;$('map-button').onclick=openMap;$('view-button').onclick=()=>handleAction('view');$('depart').onclick=()=>journey.advance();
  $('photo-button').onclick=()=>handleAction('photo');
  $('waypoint').onclick=()=>handleAction('track');
  // A pointer action returns to flight keys. Keyboard activation keeps focus
  // for another button action, so Space can retain its native meaning there.
- $('hud').addEventListener('click',e=>{if(e.detail>0&&e.target.closest('button')&&game.mode==='play')$('universe').focus({preventScroll:true});});
+ for(const host of [$('hud'),$('live-controls')])host.addEventListener('click',e=>{if(e.detail>0&&e.target.closest('button')&&game.mode==='play')$('universe').focus({preventScroll:true});});
  $('panel-close').onclick=()=>handleAction('back');
  addEventListener('resize',()=>world.resize());
  document.addEventListener('fullscreenchange',()=>{
@@ -674,6 +709,7 @@ function wire(){
  addEventListener('beforeunload',save);
  addEventListener('keydown',e=>{
   if(e.key!=='Tab'||e.metaKey||e.ctrlKey||e.altKey||!['panel','landing'].includes(game.mode))return;
+  if(game.mode==='landing'&&!$('live-controls').hidden){e.preventDefault();$('back-to-model').focus();return;}
   const controls=panelControls(game.mode==='panel'?$('panel'):$('landing'));if(!controls.length)return;
   // Use the visible control order on every platform, including browsers whose
   // default Tab preference omits buttons. This also handles entry from the page.
@@ -682,6 +718,7 @@ function wire(){
   controls[next].focus();
  });
  for(const scope of [$('panel'),$('landing')])scope.addEventListener('keydown',e=>{
+  if(scope===$('landing')&&e.target!==$('craft-stage')&&!$('studio-options').open&&$('live-controls').hidden&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();e.stopPropagation();spacecraftPlate.advance(e.key==='ArrowRight'?1:-1);return;}
   if(scope===$('panel')&&panelType==='settings'&&['ArrowLeft','ArrowRight'].includes(e.key)&&navigateSettingsTabs(e.key==='ArrowRight'?'right':'left',scope)){e.preventDefault();e.stopPropagation();return;}
   if(scope===$('panel')&&panelType==='journal'){const directions={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};if(directions[e.key]&&navigatePhotographs(directions[e.key],scope)){e.preventDefault();e.stopPropagation();return;}}
   if(e.target.matches('input,select,textarea')||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
@@ -697,18 +734,19 @@ async function init(){
  try{
   world=new CosmosWorld($('universe'),p=>{$('load-percent').textContent=`${Math.round(p*100)}%`;$('loading-bar').firstElementChild.style.width=`${p*100}%`;});
   exploration=new ExplorationController(game,world);
-  input=new FlightInput($('universe'),handleAction);input.inMenu=true;input.sensitivity=settings.sensitivity*.002;
+  input=new FlightInput($('universe'),handleAction);input.inMenu=true;input.padLayout=gamepadLayout(settings.padLayout);input.sensitivity=settings.sensitivity*.002;
   school=createPilotSchool({game,world,ui:$,input,follow:id=>observationCamera.follow(id),release:()=>observationCamera.release(),save,cue:type=>audio.cue(type)});
-  flyby=createFlyby({game,world,ui:$,archive,capture:savePhotograph,save,toast,follow:id=>observationCamera.follow(id),openPanel});
-  ({updateHud}=createFlightHud({game,world,input,exploration,ui:$}));
+  flyby=createFlyby({game,world,input,ui:$,archive,capture:savePhotograph,save,toast,follow:id=>observationCamera.follow(id),openPanel});
+  ({updateHud,setLiveControls,toggleLiveControls,resetFlightLesson,renderControls}=createFlightHud({game,world,input,exploration,ui:$}));
   flightReview=createFlightReview({game,world,history:flightHistory,ui:$,openPanel,closePanel,save});
   transitController=createTransitController({game,world,input,ui:$,isSteady:()=>steadyPassages,arrive:(index,study,arrival)=>{startChapter(index,0,study,{arrival});}});
   experienceGuide=createExperienceGuide({game,world,ui:$});
   journey=createJourney({game,world,ui:$,input,depart:()=>beginTransit(),transfer:target=>beginTransit(0,target),finishLaunch:()=>{seedEncounterCoast(game,world);flightHistory.reset(game);world.followReady=false;input.rearm();save();},openStory,recordView:recordExploration,save,onDiscovery:()=>audio.cue('observe')});
   wire();input.bindObserve($('observe-action'));
   world.setQuality(settings.quality);spacecraftPlate=createSpacecraftPlate(world,$);
-  const previewModel=()=>{
-   if(!document.hidden&&!world.renderer.getContext().isContextLost())spacecraftPlate.render();
+  let previewTime=performance.now();const previewModel=()=>{
+   const now=performance.now(),dt=Math.min(.1,(now-previewTime)/1000);previewTime=now;
+   if(!document.hidden&&!world.renderer.getContext().isContextLost()){spacecraftPlate.pilot(input.sample(dt),dt,input.device,$('studio-options').open||!$('live-controls').hidden);spacecraftPlate.render();}
    previewFrame=requestAnimationFrame(previewModel);
   };
   await world.load({onModel:()=>{$('craft-plate').hidden=false;previewModel();},onWarmup:()=>{

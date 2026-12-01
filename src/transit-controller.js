@@ -6,6 +6,7 @@ import {encounterContext} from './encounter-context.js';
 import {arrivalPosition,arrivalTarget} from './encounter-arrival.js';
 import {signalTime,LIGHT_SPEED} from './flight.js';
 import {createPassageFlight,passageClock} from './passage-flight.js';
+import {createPassageHelm} from './passage-helm.js';
 import {createDomWriter} from './ui/dom.js';
 const V=THREE.Vector3;
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
@@ -32,7 +33,7 @@ export function createTransitController({game,world,ui,arrive,input,isSteady=()=
  function checkpoint(){
   const t=game.transit;
   return {next:t.next,targetStudy:t.targetStudy,name:t.name,progress:t.progress,segmentStart:t.segmentStart,
-   fov:t.fov,version:3,rejoin:t.rejoin,origin:t.origin.toArray(),orientation:t.orientation.toArray(),look:t.look.toArray()};
+   fov:t.fov,version:4,helm:t.helm.checkpoint(),rejoin:t.rejoin,origin:t.origin.toArray(),orientation:t.orientation.toArray(),look:t.look.toArray()};
  }
  function begin(progress=0,target=nextStop(game),resume=null){
   if(!target)return false;
@@ -43,7 +44,9 @@ export function createTransitController({game,world,ui,arrive,input,isSteady=()=
    origin:game.player.position.clone(),fov:world.camera.fov,orientation:(game.view==='chase'&&world.followReady?world.follow:game.player.quaternion).clone(),look:game.look.clone(),sourceCenter:world.bodyPositions[source.body].clone(),sourceEpoch:source.epoch,
    arrivalEpoch:epoch,arrivalReady:false,showWorlds:true,destination:icrf(trajectoryState(track,end).position)};
   game.stage='transit';game.timePaused=!!resume?.held;game.actualRate=0;game.flightReadout=null;game.thrust=0;game.boundaryPaused=false;game.routeTarget=null;
-  const t=game.transit;t.local=end===start;t.segmentStart=0;t.playback=t.local?8:Math.abs(end-start)<2?12:Math.abs(end-start)<1000?20:24;
+  const t=game.transit;t.helm=createPassageHelm(resume?.helm);
+  if(!resume&&game.angular.lengthSq()>1e-6)t.helm.takeControls(game,t.orientation);
+  t.local=end===start;t.segmentStart=0;t.playback=t.local?8:Math.abs(end-start)<2?12:Math.abs(end-start)<1000?20:24;
   t.place=t.name==='Moon'?'the Moon':t.name;
   const hasPath=resume&&tuple(resume.origin,3)&&tuple(resume.orientation,4)&&tuple(resume.look,4);
   // Older cuts, missing departure data and v2's frozen reverse ephemeris
@@ -97,12 +100,14 @@ export function createTransitController({game,world,ui,arrive,input,isSteady=()=
  function update(dt,sample){
   const t=game.transit;if(!t)return;
   const pad=input.device==='gamepad';
-  if(t.held!==game.timePaused||t.pad!==pad){
-   t.held=game.timePaused;t.pad=pad;
-   ui('passage-keys').innerHTML=`${pad?'B':'Space'} · ${t.held?'Resume':'Hold'} <span>${pad?'D-pad ↑':'N'} · Skip</span><span>${pad?'View':'M'} · Explore</span><span>${pad?'Menu':'Esc'} · Pause</span>`;
+  const steering=!!(sample.yaw||sample.pitch||sample.roll);
+  if(steering)t.helm.takeControls(game);
+  if(t.held!==game.timePaused||t.pad!==pad||t.manual!==t.helm.manual){
+   t.held=game.timePaused;t.pad=pad;t.manual=t.helm.manual;
+   ui('passage-keys').innerHTML=`<span>${pad?'Right stick':'Mouse'} · Steer</span>${t.manual?`<span>${pad?'Tap D-pad ↓':'L'} · Face route</span>`:''}<span>${pad?'B':'Space'} · ${t.held?'Resume':'Hold'}</span><span>${pad?'D-pad ↑':'N'} · Skip</span>`;
   }
-  if(!game.timePaused)t.progress=Math.min(1,t.progress+Math.min(dt,.1)/t.playback);
-  if(t.progress===t.displayedProgress)return;
+  if(!game.timePaused)t.progress=Math.min(1,t.progress+Math.min(dt,.1)*t.helm.clock(sample.thrust,dt)/t.playback);
+  if(t.progress===t.displayedProgress&&!steering&&!t.helm.turning)return;
   t.displayedProgress=t.progress;
   const p=t.progress,travel=passageClock(p);t.seconds=t.duration*travel;t.jd=t.start+(t.end-t.start)*travel;t.travelled=t.length*travel;
   dom.style('passage-progress','width',`${p*100}%`);
@@ -132,13 +137,14 @@ export function createTransitController({game,world,ui,arrive,input,isSteady=()=
    if(!t.local&&tuple(r.velocity,3))game.player.velocity.lerp(new V().fromArray(r.velocity),1-k);
    if(Number.isFinite(r.fov))world.setFov(world.camera.fov*k+r.fov*(1-k));
   }else delete t.rejoin;}
+  t.helm.apply(game,world,sample,dt);
   world.follow.copy(game.player.quaternion);world.followReady=true;
   const km=game.player.position.distanceTo(world.bodyPositions.earth);dom.text('passage-signal',km<LIGHT_SPEED?`${Math.round(km/LIGHT_SPEED*1000)} ms`:signalTime(km));
   if(p===1){
    // Arrival setup changes epoch/ownership, but preserves the last drawn pose.
    const position=game.player.position.clone(),orientation=game.player.quaternion.clone(),look=game.look.clone(),fov=world.camera.fov;
-   ui('passage').hidden=true;ui('passage-chart').hidden=true;ui('passage-veil').style.opacity='0';arrive(t.next,t.targetStudy,{position,orientation,look,fov});
+   ui('passage').hidden=true;ui('passage-chart').hidden=true;ui('passage-veil').style.opacity='0';arrive(t.next,t.targetStudy,{position,orientation,look,fov,...t.helm.arrival()});
   }
  }
- return {begin,update,checkpoint,refreshChart,skip(){if(game.transit){game.transit.progress=1;update(0,{});}}};
+ return {begin,update,checkpoint,refreshChart,recenter(){game.transit?.helm.recenter();},skip(){if(game.transit){game.transit.progress=1;update(0,{});}}};
 }

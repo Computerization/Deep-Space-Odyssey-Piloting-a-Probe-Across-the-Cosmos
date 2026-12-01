@@ -83,6 +83,7 @@ export function surfaceRotation(body,seconds=0){
  return (body.mapPhase||0)-(body.rotationPeriod?seconds%body.rotationPeriod/body.rotationPeriod:0);
 }
 export const SOURCES=[
+ ['Voyager spacecraft and instruments','NASA · spacecraft exhibit and hardware descriptions','https://science.nasa.gov/mission/voyager/spacecraft/'],
  ['Earth dimensions','NASA NSSDCA — equatorial and polar reference radii','https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html'],
  ['Planetary rotation','NASA NSSDCA fact sheets — Earth sidereal and giant-planet System III periods','https://nssdc.gsfc.nasa.gov/planetary/factsheet/'],
  ['Saturn by ringshine','NASA/JPL/Space Science Institute — Cassini night-side observations','https://science.nasa.gov/resource/saturn-by-ringshine/'],

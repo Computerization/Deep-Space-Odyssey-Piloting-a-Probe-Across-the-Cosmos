@@ -14,7 +14,7 @@ try{
   await page.context().setOffline(true);await page.reload({waitUntil:'commit'});await page.waitForFunction(()=>window.__cosmos,null,{timeout:120000});
  }
  async function enterFromTitle(){
-  await page.click('#chapter-select');await page.locator('[data-action=chapter][data-value="3"]').click();
+  if(!await page.locator('#chapter-select').isVisible())await page.click('#studio-options summary');await page.click('#chapter-select');await page.locator('[data-action=chapter][data-value="3"]').click();
   if(await page.locator('[data-action=replace-voyage]').isVisible())await page.click('[data-action=replace-voyage]');
   await page.waitForFunction(()=>__cosmos.game.mode==='play');
  }

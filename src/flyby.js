@@ -9,7 +9,7 @@ export function baseline(a,b){
  const [x,y,z]=a,[u,v,w]=b;
  return {km:Math.hypot(x-u,y-v,z-w),angle:Math.atan2(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u),x*u+y*v+z*w)*180/Math.PI};
 }
-export function createFlyby({game,world,ui,archive,capture,save,toast,follow,openPanel}){
+export function createFlyby({game,world,input,ui,archive,capture,save,toast,follow,openPanel}){
  const button=ui('flyby-button'),label=ui('flyby-label'),meter=ui('flyby-progress');const proof=ui('flyby-proof');let next=0,last='',proofId=null;
  function update(force=false){
   const active=game.stage==='encounter'&&game.chapter<3&&!!game.flyby?.first;if(button.hidden===active)button.hidden=!active;if(!active)return;
@@ -19,9 +19,10 @@ export function createFlyby({game,world,ui,archive,capture,save,toast,follow,ope
    if(proofId){const id=proofId;archive.get(id).then(frame=>{if(id===proofId&&frame?.photo){proof.src=frame.photo;proof.hidden=false;}});}
   }
   const arc=first?baseline(first.position,relative(key)).angle:0;
+  const shortcut=input.device==='gamepad'?'Menu → Flyby contact sheet':'Shift + P';
   const text=first?(arc>=MIN_ARC?'Take exposure II':'Circle for exposure II'):pair?.body===key?'Compare your flyby':'Make a flyby pair';
   const value=first?` · ${Math.min(MIN_ARC,Math.floor(arc))}° / ${MIN_ARC}°`:'';
-  if(last!==text+value){label.textContent=text;meter.textContent=value;last=text+value;}
+  if(last!==shortcut+text+value){button.querySelector('kbd').textContent=shortcut;label.textContent=text;meter.textContent=value;last=shortcut+text+value;}
  }
  function relative(body){return game.player.position.clone().sub(world.bodyPositions[body]).toArray();}
  async function act(){
@@ -29,7 +30,7 @@ export function createFlyby({game,world,ui,archive,capture,save,toast,follow,ope
   const ctx=encounterContext(game),body=ctx.body,state=game.flyby??={},first=state.first;
   if(!first&&state.pair?.body===body){compare(state.pair);return;}
   const at=relative(body),measure=first?baseline(first.position,at):null;
-  if(measure&&measure.angle<MIN_ARC){toast('Keep the world in view. Hold Shift + A or D to open the angle.');return;}
+  if(measure&&measure.angle<MIN_ARC){toast(input.device==='gamepad'?'Keep the world in view. Move the left stick sideways to open the angle.':'Keep the world in view. Hold Shift + A or D to open the angle.');return;}
   const frame=world.observationFraming(body,game.player),centres=Object.fromEntries(Object.entries(world.bodyPositions).map(([id,p])=>[id,p.toArray()]));
   if(!frame.visible||frame.angularRadius<.007||!unobstructed(game.player.position.toArray(),centres[body],body,centres)){toast('Frame the encounter world before taking an exposure.');return;}
   const entry={body,id:'flyby-'+crypto.randomUUID(),position:at},title=BODY_DATA[body].name;
@@ -39,7 +40,7 @@ export function createFlyby({game,world,ui,archive,capture,save,toast,follow,ope
    save();update(true);
   },{receipt:false});
   if(!photo||game.mode!=='play'||game.stage!=='encounter'||ctx!==encounterContext(game)||state!==game.flyby)return;
-  if(first)compare(state.pair);else toast('Exposure I recorded. Hold Shift + A or D to circle; press Shift + P at 12°.');
+  if(first)toast(input.device==='gamepad'?'Both exposures saved. Compare them in the Flyby contact sheet.':'Both exposures saved. Press Shift + P to compare.');else toast(input.device==='gamepad'?'Move the left stick sideways. At 12°, open Menu → Flyby contact sheet again.':'Exposure I recorded. Hold Shift + A or D to circle; press Shift + P at 12°.');
  }
  function compare(pair){openPanel('flyby','Two places, one world',`<p class="eyebrow">FLYBY CONTACT SHEET</p><div id="flyby-print"></div><div class="panel-actions"><button class="primary" data-action="resume">Return to flight</button></div>`);mountPair(ui('flyby-print'),pair,archive);}
  return {update,act};

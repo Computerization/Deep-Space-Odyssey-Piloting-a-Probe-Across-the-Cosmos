@@ -1,6 +1,96 @@
 // UI copy only: localize presentation, never mission IDs, coordinates, save keys or photo records.
 import {scienceChinese} from './zh-science.js';
 export const chinese=new Map([...scienceChinese,...`
+NASA / VTAD · Spacecraft model|NASA / VTAD · 探测器模型
+Title tools|首页工具
+Options|选项
+Menu or ? · Controls|菜单键或 ? · 查看按键
+B / Esc · Back to model|B / Esc · 返回模型
+Menu · Controls|菜单键 · 查看按键
+Right stick or drag to rotate|用右摇杆或鼠标拖动旋转模型
+Right stick · Rotate model|右摇杆 · 旋转模型
+Next part →|下一部分 →
+Next part|下一部分
+Previous part|上一部分
+D-pad → · Next part|方向键 → · 下一部分
+D-pad ← · Previous part|方向键 ← · 上一部分
+In 1977, Voyager 1 left Earth for Jupiter and Saturn. It flew past both planets and kept going. In 2012 it crossed the boundary of the solar wind and entered interstellar space.|1977 年，旅行者 1 号从地球出发，先后飞过木星和土星。它的航程并未在土星结束。2012 年，它越过太阳风的边界，进入星际空间。
+Turn the spacecraft. Which part do you think still points towards Earth?|转一转探测器。你觉得哪个部件要一直朝向地球？
+The white dish is 3.7 metres across. It concentrates a faint radio signal into a narrow beam aimed at Earth. Pictures, measurements and commands all travel by radio, at the speed of light.|白色碟形天线直径 3.7 米，能把微弱的无线电信号集中成一束，指向地球。探测器发回的照片和测量数据，以及地面发出的指令，都以光速传播。
+Turn the dish edge-on. Notice how shallow the bowl is.|把天线转到侧面，看看这个碟子有多浅。
+Two cameras shared this movable platform. The wide-angle camera could frame a planet; the narrow-angle camera picked out a storm inside its clouds. The platform could turn while the dish stayed aimed at Earth.|两台相机共用一个可以转动的平台。广角相机拍下整颗行星，窄角相机则能看清云层里的一场风暴。平台转向拍摄时，天线仍能对准地球。
+Can you find the two camera openings?|你能找到两台相机的镜头吗？
+Sunlight at Saturn is about a hundredth as intense as it is at Earth. Voyager carries three generators that turn heat from radioactive decay into electricity. No sunlight has to reach them.|土星附近的阳光强度大约只有地球附近的百分之一。旅行者 1 号携带了三台发电机，利用放射性衰变产生的热量发电，即使照不到太阳也能工作。
+Look for the fins. They let excess heat escape into space.|找一找发电机上的散热片。多余的热量从这里散入太空。
+A boom about 13 metres long carries two magnetic sensors away from the electronics. Comparing their readings helps scientists separate the spacecraft’s own magnetic field from the field in the space around it.|两台磁场传感器装在一根约 13 米长的伸杆上，远离电子设备。比较两处的读数，科学家就能区分周围空间的磁场和探测器自身的磁场。
+Follow the boom back towards the dish. Why put a sensor so far away?|沿着伸杆看向天线。为什么要把传感器放得这么远？
+Move forward and back|前进和后退
+Push the left stick forward, then release to coast. Pull back to reverse.|向前推左摇杆，再松手滑行。向后拉可以后退。
+Hold RT to fly forward, then release to coast. LT reverses.|按住 RT 前进，再松手滑行。按 LT 可以后退。
+Push the left stick sideways. The probe slides without turning.|把左摇杆向左或向右推。探测器会横移，朝向保持不变。
+Rise and descend|上升和下降
+Squeeze the right trigger (RT) to rise or the left (LT) to descend.|按住右侧扳机（RT）上升，或按住左侧扳机（LT）下降。
+Push the left stick up to rise or down to descend.|向前推左摇杆上升，向后拉下降。
+Turn towards the horizon|朝地平线转向
+Move the right stick to turn. Ease it back to centre to let the turn settle.|轻推右摇杆转向，再让摇杆回到中间，探测器会逐渐停止转动。
+Roll the horizon|让地平线倾斜
+Press either shoulder button: LB rolls left, RB rolls right.|按一下手柄顶部的肩键：LB 向左滚转，RB 向右滚转。
+Xbox control positions|Xbox 手柄按键位置
+Push forward to fly. Release to coast.|向前推左摇杆前进，松开后继续滑行。
+Hold RT to fly. Release to coast.|按住 RT 前进，松开后继续滑行。
+Hold Menu · Controls|按住菜单键 · 查看按键
+Hold / · Controls|按住 / · 查看按键
+Menu · Pause|菜单键 · 暂停
+Esc · Pause|Esc · 暂停
+Switch view|切换视角
+Full guide|完整指南
+Menu → Y · Full guide|菜单键 → Y · 完整指南
+Roll left|向左滚转
+Roll right|向右滚转
+Next stop|下一站
+Flight hint|飞行提示
+Flight tools|飞行工具
+Show flight controls|查看飞行按键
+Move sideways|横向移动
+Passage controls|航渡中的操控
+Passage pace|航渡速度
+Face route|看向航路
+Pace|调节航速
+Both exposures saved. Press Shift + P to compare.|两张照片已保存。按 Shift + P 可对比。
+Both exposures saved. Compare them in the Flyby contact sheet.|两张照片已保存，可在飞掠对比图中查看。
+Controller: D-pad to move · A to select|手柄：方向键选择，A 确认
+D-pad to move · A to select · B to go back|方向键选择 · A 确认 · B 返回
+Right stick to scroll this guide · D-pad to move · A to select · B to go back|右摇杆滚动指南 · 方向键选择 · A 确认 · B 返回
+Controller layout|手柄布局
+D-pad left / right changes the layout.|按方向键左 / 右切换布局。
+Standard · Left stick drives|标准 · 左摇杆控制前后
+Classic · Triggers drive|经典 · 扳机控制前后
+LT / RT are the rear triggers. LB / RB are the bumpers above them.|LT / RT 是手柄背面的扳机，LB / RB 是扳机上方的肩键。
+Strafe left / right|向左 / 向右平移
+Move forward|前进
+Move back|后退
+Rise|上升
+Descend|下降
+Move|移动
+Forward / back|前进 / 后退
+D-pad|方向键
+Left stick ↑ / ↓|左摇杆前推 / 后拉
+Left stick ← / →|左摇杆向左 / 向右
+Left stick ↑|左摇杆前推
+Left stick ↓|左摇杆后拉
+Left stick ←|左摇杆向左
+Left stick →|左摇杆向右
+Tap D-pad ↓|轻按方向键 ↓
+Press right stick|按下右摇杆
+Left stick sideways|左右推动左摇杆
+Push the left stick forward to approach Earth.|向前推左摇杆，靠近地球。
+Centre the left stick.|松开左摇杆，让它回中。
+Controller guide|手柄按键图
+Menu → Y|菜单键 → Y
+Strafe / lift|平移 / 升降
+Menu → Flyby contact sheet|菜单 → 飞掠双照
+Move the left stick sideways. At 12°, open Menu → Flyby contact sheet again.|左右推动左摇杆。达到 12° 后，再次打开菜单中的「飞掠双照」。
+Keep the world in view. Move the left stick sideways to open the angle.|让天体留在视野中，左右推动左摇杆拉开角度。
 Fly from daylight into haze|绕过土卫六：从向阳面飞向逆光薄雾
 You circled from Titan’s orange disc into a backlit crescent. Sunlight scattered through the haze along its rim.|你绕过土卫六，看着橙色圆盘变成逆光的细弧。阳光穿过边缘的雾层，散射出一圈亮光。
 Keep the whole orange disc in view at the ordinary lens.|用普通视场，让整颗土卫六都进入画面。
@@ -13,7 +103,22 @@ Daylit disc · 0–100°|向阳圆盘 · 0–100°
 Hold D-pad ↓|按住方向键 ↓
 D-pad ↓|方向键 ↓
 Bring the world back into view.|让天体回到视野中。
-Release RT to coast. Hold B to brake. D-pad to move · A to select · B to go back.|松开 RT 后探测器会继续滑行。按住 B 刹车。方向键移动选项 · A 确认 · B 返回。
+Centre the stick to let a turn settle. Hold B to brake. Menus: left stick or D-pad · A to select · B to go back.|摇杆回中后，旋转会逐渐停下。按住 B 制动。菜单：左摇杆或方向键移动 · A 确认 · B 返回。
+Let go now. Let the horizon glide into the band.|现在松手，让地平线靠惯性转进目标区间。
+Watch the horizon settle.|等地平线慢慢停稳。
+Bring the horizon level. The dot shows where releasing will leave it.|让地平线回到水平。圆点表示此刻松手后会停在哪里。
+Bank the blue rim. Release when the dot reaches the band.|让蓝色地平线倾斜。圆点进入目标区间时松手。
+Release bumper|松开肩键
+Cross into Earth’s twilight|绕过地球的晨昏线
+You flew across the sunset line. Below Voyager, the Sun slipped beneath Earth’s horizon.|你飞过了明暗交界线。在旅行者号下方的地面上，太阳已经落到地平线以下。
+Approach until you can see the curve of the day-night line.|飞近一些，直到能看清弧形的晨昏线。
+Catch your drift over the dark side of the line.|越过晨昏线后，在背光一侧刹住。
+Hold the daylit ground in view.|让阳光照亮的地面留在视野里。
+Circle back over sunlit ground first.|先绕回阳光照亮的一侧。
+Turn back towards the last light.|往回飞，寻找最后一线阳光。
+Fly sideways. Watch the day-night line move beneath you.|向侧方飞行，看晨昏线从脚下移过。
+Sun below horizon · −9°|太阳在地平线以下 · −9°
+Sun above horizon · ≥8°|太阳在地平线以上 · ≥8°
 Face the world.|对准天体。
 Signal time to Earth|信号传回地球所需时间
 Fall around a world|落下去，绕一圈

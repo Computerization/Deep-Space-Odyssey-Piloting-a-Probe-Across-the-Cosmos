@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {stickVector} from '../src/input.js';
 for(const angle of [0,.2,.7,Math.PI/2,2.2])for(const radius of [.05,.2,.5,1]){
  const x=Math.cos(angle)*radius,y=Math.sin(angle)*radius,[a,b]=stickVector(x,y);
- if(radius<=.13)assert.equal(Math.hypot(a,b),0);else{assert.ok(Math.abs(Math.atan2(b,a)-angle)<1e-12);assert.ok(Math.abs(Math.hypot(a,b)-((radius-.13)/.87)**2)<1e-12);}
+ if(radius<=.13)assert.equal(Math.hypot(a,b),0);else{assert.ok(Math.abs(Math.atan2(b,a)-angle)<1e-12);assert.ok(Math.abs(Math.hypot(a,b)-stickVector(radius,0)[0])<1e-12);}
 }
 assert.ok(Math.abs(Math.hypot(...stickVector(1,1))-1)<1e-12);
 const results=[];

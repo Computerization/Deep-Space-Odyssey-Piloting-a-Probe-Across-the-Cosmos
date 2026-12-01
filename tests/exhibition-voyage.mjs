@@ -10,7 +10,7 @@ try{
  const ctx=await browser.newContext({locale:'en-US',viewport:{width:1280,height:800}}),page=await ctx.newPage(),errors=[],external=[],writes=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()!=='GET')writes.push(r.method());if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==new URL(BASE_URL).origin)external.push(r.url());});
  const wait=fn=>page.waitForFunction(fn,null,{timeout:45000}),key=k=>page.keyboard.press(k),shot=name=>page.screenshot({path:`${output}/${name}.jpg`,quality:86});
- await page.goto(BASE_URL+'/?test=1');await wait(()=>window.__cosmos);await page.click('#landing-score');await page.click('#score-audition');
+ await page.goto(BASE_URL+'/?test=1');await wait(()=>window.__cosmos);await page.click('#studio-options summary');await page.click('#landing-score');await page.click('#score-audition');
  await wait(()=>{const ch=__cosmos.audio.channels.get('holst-venus');return ch?.el.duration>499&&ch.el.currentTime>.2;});
  await page.locator('#score-file').setInputFiles({name:'Exhibition.mp3',mimeType:'audio/mpeg',buffer:mp3});
  await wait(()=>__cosmos.audio.current?.startsWith('local:')&&__cosmos.audio.channels.get(__cosmos.audio.current)?.el.currentTime>.1);
@@ -23,7 +23,7 @@ try{
  await wait(()=>__cosmos.game.flyby?.first&&document.querySelector('#flyby-proof')?.checkVisibility());await key('Shift+p');assert.equal(await page.evaluate(()=>!!__cosmos.game.flyby.pair),false);
  const b=await page.evaluate(()=>{const s=__cosmos.audio;return {key:s.current,t:s.channels.get(s.current).el.currentTime};});assert.equal(b.key,a.key);assert.ok(b.t>a.t);
  await page.keyboard.down('Shift');await page.keyboard.down('d');try{await wait(()=>document.querySelector('#flyby-label').textContent==='Take exposure II');}finally{await page.keyboard.up('d');await page.keyboard.up('Shift');}
- await shot('flyby-run');await key('Shift+p');await wait(()=>document.querySelector('#flyby-print img:nth-child(2)')?.naturalWidth>500);
+ await shot('flyby-run');await key('Shift+p');await wait(()=>!!__cosmos.game.flyby.pair);assert.equal(await page.evaluate(()=>__cosmos.game.mode),'play');await key('Shift+p');await wait(()=>document.querySelector('#flyby-print img:nth-child(2)')?.naturalWidth>500);
  const images=await page.locator('.flyby-print img').evaluateAll(nodes=>nodes.map(n=>n.src));assert.notEqual(images[0],images[1]);const pair=await page.evaluate(()=>__cosmos.game.flyby.pair);assert.ok(pair.km>500&&pair.angle>=12);
  const slider=page.locator('.flyby-sheet input');await slider.focus();await key('ArrowRight');assert.equal(await slider.inputValue(),'51');await shot('flyby-pair');
  await page.reload();await wait(()=>window.__cosmos);await page.click('#continue');await wait(()=>__cosmos.audio.current==='holst-venus');assert.equal(await page.evaluate(()=>__cosmos.audio.localScore),null);

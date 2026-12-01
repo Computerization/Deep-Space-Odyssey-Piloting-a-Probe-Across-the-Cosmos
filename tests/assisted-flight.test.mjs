@@ -144,3 +144,33 @@ test('fast coast drops to normal before either boundary even with a high assiste
  }
  const s=setup();s.game.chapter=3;s.world.bodyPositions.voyager=new Vector3();advance(s,{coastTime:true},.1);assert.equal(s.game.actualRate,1);
 });
+
+test('pad attitude builds, glides, counter-steers and brakes independently of frame rate',()=>{
+ const hzs=[10,30,60,120],paths=[];
+ for(const hz of hzs){
+  function pilot(freeLook=false){const {game}=setup();game.freeLook=freeLook;
+   const fly=(seconds,rate=0,brake=false,padTurn=2)=>{for(let i=0;i<Math.round(seconds*hz);i++)stepAttitude(game,{...idle,yaw:rate/hz,padTurn,brake},1/hz);};
+   return {game,fly};}
+  const {game,fly}=pilot();fly(.1,1.53);assert.ok(game.angular.y>.8&&game.angular.y<1);fly(.9,1.53);
+  const atRelease=game.player.quaternion.clone();fly(.2);assert.ok(game.angular.y>.57&&game.angular.y<.66);const glide=game.player.quaternion.angleTo(atRelease);
+  assert.ok(glide>.19&&glide<.21);fly(.1,-1.53);assert.ok(game.angular.y<-.6);paths.push(game.player.quaternion.clone());
+  const braked=pilot(true),ship=braked.game.player.quaternion.clone();braked.fly(1,1.53);const release=braked.game.look.clone();braked.fly(.2,0,true);
+  assert.ok(braked.game.angular.y<.013);assert.ok(braked.game.look.angleTo(release)<glide/3);assert.ok(braked.game.player.quaternion.angleTo(ship)<1e-7);
+ }
+ for(const q of paths)assert.ok(q.angleTo(paths[0])<1e-7);
+});
+test('a new mouse turn takes back just its axis while released controller roll keeps gliding',()=>{
+ const {game}=setup(),dt=1/60;
+ for(let i=0;i<60;i++)stepAttitude(game,{...idle,yaw:dt,roll:.68,padTurn:6},dt);
+ for(let i=0;i<6;i++)stepAttitude(game,{...idle,yaw:-dt},dt);
+ assert.ok(game.angular.y<-.9);assert.ok(game.angular.z>.4&&game.angular.z<.5);
+});
+
+test('an unpowered approach eases before either exploration limit without stopping a sideways pass',()=>{
+ for(const outer of [false,true]){
+  const s=setup(),edge=outer?encounterContext(s.game).region.radius:BODY_DATA.earth.radius*CLOSE_PASS.earth;
+  s.game.player.position.set(0,0,edge+(outer?-240:240));s.game.player.velocity.set(80,0,outer?900:-900);
+  advance(s,{},.15);assert.ok(Math.abs(s.game.player.velocity.z)<800);assert.ok(Math.abs(s.game.player.velocity.z)>50);assert.ok(s.game.player.velocity.x>75);
+  assert.ok(outer?s.game.player.position.length()<edge:s.game.player.position.length()>edge);
+ }
+});

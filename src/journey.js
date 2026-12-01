@@ -21,7 +21,7 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
  let step=0,visit='',launch=null,goal=null,ready=false,completed=false,recording=false,completedAge=0,storyHeard=false,heading=0,remaining=0,orbitKey=null,orbitAngle=0,rangeKey='W';
  const hold=new ObservationHold(),holdSeconds=2.4,driveForward=new V(),cameraInverse=new THREE.Quaternion();let reading='',departure=null,freshDeparture=false,subjectVisible=true;
  const dom=createDomWriter(ui),film=ui('launch-film');
- let lastKeys,lastCue=null,readUntil=0;
+ let lastCue=null,readUntil=0,shownTip='',tipUntil=0,tipDevice='';
  // A unchanging view belongs to the sky. Give new instructions and results
  // a reading window; ordinary steering never summons all the instruments.
  function glance(){readUntil=game.chapterTime+8;}
@@ -71,7 +71,7 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
  }
  function select(index,keepHold=false){if(!keepHold)hold.reset();departure=null;reading='';step=Math.min(trail().length,Math.max(0,index));game.journeyStep=step;goal=makeGoal(hint());completed=!!hint()&&game.experience.seen.includes('trail-'+hint().id);ready=false;completedAge=0;storyHeard=false;heading=0;remaining=0;orbitKey=null;game.journeyNear=false;game.journeyReady=false;game.routeTarget=null;}
  function reset(savedStep=0){
-  lastCue=null;glance();game.quietHud=false;
+  lastCue=null;tipUntil=0;glance();game.quietHud=false;
   if(launch){launch=null;film.pause();film.hidden=true;ui('passage').classList.remove('launching');}
   freshDeparture=false;subjectVisible=true;visit=`${game.chapter}:${game.study||''}`;select(savedStep);}
  function beginLaunch(progress=0){
@@ -193,13 +193,15 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
  }
  function render(){
   const active=game.stage==='encounter';dom.hidden('journey-direction',!active||!game.guidance);
-  dom.toggle('hud','cinematic-flight',!active);dom.toggle('hud','story-flight',true);
+  dom.toggle('hud','cinematic-flight',!active);dom.toggle('hud','piloted-passage',game.stage==='transit');dom.toggle('hud','story-flight',true);
   if(!active){game.quietHud=false;dom.toggle('hud','quiet-flight',false);return;}
-  const stop=hint(),next=nextStop(game),pad=input.device==='gamepad';
+  const stop=hint(),next=nextStop(game),pad=input.device==='gamepad',layout=input.padLayout;
+  const key=k=>pad?(layout.keys[k]||k):k;
+  const approach=pad?(layout.stickForward?'Push the left stick forward to approach Earth.':'Hold RT to approach Earth.'):'Hold W to approach Earth.';
   const opening=(!freshDeparture||departure==='thrust')&&!game.tracking&&!game.destination&&game.chapter===0&&!game.study&&step===0&&!completed&&game.chapterTime<7&&!game.experience.seen.some(id=>id.startsWith('trail-earth-'));
   dom.toggle('hud','arrival-flight',opening);
   const lost=!!stop&&!stop.study&&!completed&&!subjectVisible&&!game.tracking&&!game.destination;
-  const cue=`${step}:${completed}:${departure}:${game.guidance}:${game.tracking}:${lost}:${game.tracking?orbitKey:''}:${game.experience.seen.length}`;
+  const cue=`${pad}:${layout.id}:${step}:${completed}:${departure}:${game.guidance}:${game.tracking}:${lost}:${game.tracking?orbitKey:''}:${game.experience.seen.length}`;
   if(cue!==lastCue){lastCue=cue;glance();}
   const quiet=game.chapterTime>=readUntil&&!game.practice&&!game.proximityLimited&&!game.observing;
   game.quietHud=quiet;dom.toggle('hud','quiet-flight',quiet);dom.toggle('hud','first-approach',!!departure&&!completed);
@@ -207,25 +209,23 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
 
   let title=stop?.title||['','','','Look back at Earth','Interstellar space','One light-day'][game.chapter];
   const framing=!!stop&&!completed&&hold.subject===step&&(hold.seconds>0||game.journeyNear);
-  let copy=stop?(completed?stop.finding:framing?'':game.journeyNear?'L · Face the world.':stop.instruction):game.chapter===3?'Earth filled less than a pixel. Open Voyager’s original photograph.':game.chapter===4?'Listen to the pitch of the plasma waves.':game.chapter===5?'Send a command from Earth. How long until its reply arrives?':'';
+  let copy=stop?(completed?stop.finding:framing?'':game.journeyNear?`${key('L')} · Face the world.`:stop.instruction):game.chapter===3?'Earth filled less than a pixel. Open Voyager’s original photograph.':game.chapter===4?'Listen to the pitch of the plasma waves.':game.chapter===5?'Send a command from Earth. How long until its reply arrives?':'';
   if(!stop&&game.chapter>=3&&game.experience.seen.includes(`${game.chapter}:0`))copy=['You found Earth in the beam of sunlight.','You heard the pitch rise in denser plasma.','Two days passed on Earth before the reply came home.'][game.chapter-3];
   if(stop&&!stop.study&&!completed&&!framing&&!game.journeyNear){
    const following=game.tracking===stop.body;
-   const move=following?(orbitAngle>.25?(orbitAngle>.75&&!pad?`Shift + ${orbitKey} · Cruise around the limb.`:`${orbitKey} · Circle towards the marker.`):`${rangeKey} · ${rangeKey==='W'?'Approach':'Move away'}.`):heading>.4?(pad?'D-pad ↓ · Follow the world, then circle.':'L · Follow the world, then circle.'):'W · Approach the marker.';
+   const move=following?(orbitAngle>.25?(orbitAngle>.75&&!pad?`Shift + ${orbitKey} · Cruise around the limb.`:`${key(orbitKey)} · Circle towards the marker.`):`${key(rangeKey)} · ${rangeKey==='W'?'Approach':'Move away'}.`):heading>.4?`${key('L')} · Follow the world, then circle.`:`${key('W')} · Approach the marker.`;
    copy=game.destination&&!following?stop.instruction:move+' '+stop.instruction;
   }
-  if(lost){copy=pad?'D-pad ↓ · Bring the world back into view.':'L · Bring the world back into view.';}
-  if(opening&&!lost){title='The blue horizon';copy='Hold W to approach Earth.';}
+  if(lost){copy=`${key('L')} · Bring the world back into view.`;}
+  if(opening&&!lost){title='The blue horizon';copy=approach;}
   if(!completed&&departure){
-   const drive=pad?'RT':'W',brake=pad?'B':'Space';
-   if(departure==='thrust')copy=`Hold ${drive} to approach Earth.`;
-   else if(departure==='release')copy=`Release ${drive}. Coast towards the blue rim.`;
+   if(departure==='thrust')copy=approach;
+   else if(departure==='release')copy=pad&&layout.stickForward?'Centre the left stick. Coast towards the blue rim.':`Release ${key('W')}. Coast towards the blue rim.`;
    else if(departure==='coast')copy='Coasting towards Earth. Keep the blue rim in sight.';
-   else if(departure==='brake')copy=`Hold ${brake} to slow your approach. Keep the blue rim in sight.`;
+   else if(departure==='brake')copy=`Hold ${key('Space')} to slow your approach. Keep the blue rim in sight.`;
    else if(departure==='braking')copy='Approach slowing. Look along the blue rim.';
    else copy='Hold the thin blue rim in view.';
   }
-  if(pad)copy=copy.replaceAll('Mouse · Steer','Right stick · Steer').replaceAll('Hold W','Hold RT').replaceAll('W ·','RT ·').replaceAll('S ·','LT ·').replaceAll('D ·','Left stick → ·').replaceAll('A ·','Left stick ← ·').replaceAll('R ·','Left stick ↑ ·').replaceAll('F ·','Left stick ↓ ·').replaceAll('L · Face the world.','D-pad ↓ · Face the world.').replaceAll('A / D','the left stick').replaceAll('Use F','Move the left stick down');
   dom.text('journey-marker',title);dom.hidden('journey-marker',!title);dom.text('journey-caption',copy);dom.hidden('journey-caption',!copy);
   dom.text('journey-reading',reading);dom.hidden('journey-reading',opening||completed||!reading);
   const observing=!!stop&&!completed&&hold.subject===step&&hold.seconds>.15;
@@ -239,11 +239,12 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
   dom.text('chapter-date',voyageStop(game).captionDate);
   dom.hidden('chapter-date',game.chapterTime>15);
   const coastCue=game.guidance&&!game.practice&&!game.tracking&&!game.thrust&&game.chapterTime<6&&['jupiter','saturn'].includes(encounterContext(game).body);
-  const tip=coastCue?(pad?'Hold View · Coast 120×':'Hold Y · Coast 120×'):flightTip(game,pad),core=pad?'RT / LT · Fly':game.tracking?'A / D · Circle':opening?'W / S · Fly':'Mouse · Steer';
-  const help=pad?'Menu · Flight controls':'? · Flight controls';
-  const keys=`<span class="pilot-core">${core}</span><span class="pilot-tip">${tip}</span>${tip===help?'':`<span>${help}</span>`}`;
-  // This strip has one writer. Keep the same controls and text nodes in flight.
-  if(keys!==lastKeys){dom.node('flight-keys').innerHTML=keys;lastKeys=keys;}
+  const tip=coastCue?(pad?'Hold View · Coast 120×':'Hold Y · Coast 120×'):flightTip(game,pad,layout);
+  const device=pad?layout.id:'keys';
+  if(tipDevice!==device||!game.guidance||game.practice||game.chapterTime>=tipUntil||tip==='Control practised'){
+   if(shownTip!==tip||tipDevice!==device){shownTip=tip;tipUntil=game.chapterTime+7;}tipDevice=device;
+  }
+  dom.text('flight-tip',shownTip);dom.hidden('flight-keys',!shownTip);
  }
  function advance(){if(game.stage==='launch'){launch.elapsed=18;updateLaunch(0);return;}if(game.stage==='encounter')depart();}
  function filmFrame(){if(launch&&launch.elapsed<11){launch.original=!launch.original;dom.toggle('passage','archive-original',launch.original);updateLaunch(0);}}

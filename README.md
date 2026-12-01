@@ -15,25 +15,39 @@ On macOS, double-click **Start Cosmos.command**. On Windows with Python installe
 
 From a terminal, `python3 server.py --open` does the same. For a server without opening a browser, run `npm start`, then open **http://127.0.0.1:4173**. WebGL 2 and hardware acceleration are required. All game assets are local, so the launcher works without internet access. Opening `index.html` directly is unsupported by browser module security.
 
-Use **简体中文 / English** on the title screen or **Pause → Settings → Language** during flight. The first visit follows the browser language; later visits use your choice. Switching does not restart the voyage. Archive recordings retain their original audio and labels.
+Use **Options → 简体中文 / English** on the title screen or **Pause → Settings → Language** during flight. The first visit follows the browser language; later visits use your choice. Switching does not restart the voyage. Archive recordings retain their original audio and labels.
+
+### A five-minute introduction on the projector
+
+The opening exhibit stays on each part until you advance. Turn the NASA model with the **right stick** (or drag); use **D-pad ← / →** or the two arrows beside the text to change parts. Each page gives the audience one thing to find. A simple pacing guide:
+
+| Minute | What to show | Ask the audience |
+|---|---|---|
+| 0–1 | The whole spacecraft and its journey from Earth past Jupiter and Saturn | Which part has to face Earth? |
+| 1–2 | The high-gain antenna; turn the dish edge-on | How shallow is the bowl? |
+| 2–3 | The two cameras on the movable platform | Can you find both openings? |
+| 3–4 | The three generators that turn heat into electricity | Where does the excess heat go? |
+| 4–5 | The long boom carrying two magnetic sensors | Why keep them so far from the electronics? |
+
+Press **Menu** (keyboard **?**) for the controller reference; **B / Esc** returns to the same model view. **A** on **Begin voyage** starts the launch when you are ready. With a checkpoint, the main action is **Continue voyage**; **Options → New voyage** asks before replacing it. Options also holds music, language, encounters and credits.
 
 ### Flying together on a projector
 
-Start one voyage and keep it running as the controller changes hands. At Earth, demonstrate **RT → release → B**: approach, coast, then brake. **Y** changes the camera without moving the probe. **Tap D-pad down** to bring the selected world back into view; move the left stick to circle it. The next pilot continues from the same position.
+Start one voyage and keep it running as the controller changes hands. At Earth, demonstrate **left stick forward → release → hold B**: approach, coast, then brake. **Y** changes the camera without moving the probe. **Tap D-pad down** to bring the selected world back into view; move the left stick to circle it. While following Earth, **hold D-pad down** to fly across the sunset line. Steer sideways from daylit ground into twilight, then catch your drift on the dark side. The next pilot continues from the same position.
 
 At Jupiter, Titan or Saturn, **hold D-pad down** for a guided flyby. Fly sideways and catch your drift at Jupiter; circle Titan until its orange disc narrows to a bright rim; approach Saturn’s ring plane until the rings look like a line. Each pass reads your actual flight and suggests the next control. Hold down again to leave the exercise, or press **D-pad up** to leave the encounter immediately. At one light-day, press **X** to work the radio clock together.
 
 ## The voyage
 
-The opening screen is a hands-on spacecraft study. You can inspect the model while the flight data loads. Drag the NASA Voyager model to rotate it, or focus it and use the arrow keys. Scroll or use + / − to zoom; Home resets the view. Select the antenna, cameras, power generators or magnetometer boom for a closer look. **Continue voyage** restores your flight directly.
+The opening spacecraft exhibit is interactive while the flight data loads. For keyboard inspection, focus the model and use the arrow keys to rotate, + / − to zoom and Home to restore the selected view. A mouse wheel also adjusts the lens.
 
-**Begin voyage** opens with NASA’s archival launch film, followed by a short reconstructed departure from Earth. Flight starts in third person; C switches to first person and back without changing the probe’s motion. The film fills the window; press **C / Y** during playback for the original 4:3 frame, or **N / D-pad ↑** to take control. Historical captions follow the archive instead of covering it. The controls then pass to you. On the first approach to Earth, build momentum, release thrust to coast, and brake while you frame the thin blue rim. The guide reads your inward motion; you can steer away or fly onward at any time.
+**Begin voyage** opens with NASA’s archival launch film, followed by a short reconstructed departure from Earth. Flight starts in third person; C switches to first person and back without changing the probe’s motion. The film fills the window; press **C / Y** during playback for the original 4:3 frame, or **N / D-pad ↑** to take control. Historical captions follow the archive instead of covering it. The controls then pass to you. On the first approach to Earth, build momentum, release thrust to coast, and brake while you frame the thin blue rim. You can leave Earth at any point, including during the first-flight lessons.
 
 The main route is **Earth → Jupiter → Titan → Saturn → Pale Blue Dot → interstellar space → one light-day → future outlook**. Each stop opens with a nearby horizon and a concrete phenomenon to explore. Discoveries respond to what you see, in any order: hold a revealing view briefly to receive its explanation and a journal note. After reading time, the next suggestion prioritizes something you have not yet seen; X can advance sooner. P photographs any view. The bearing points towards a suggested viewpoint or selected world, including when it is outside the view. These are optional directions; departure is always available.
 
 Approach Earth’s horizon, follow city lights across its night side (a 2016 satellite composite, not 1977 footage), find Jupiter’s Great Red Spot, circle Titan’s haze, cross Saturn’s ring plane and explore its polar jet. Guidance changes as you turn, approach and look at the world. World labels use just the name; the HUD gives diameter and altitude. The first controls appear gradually. Science captions explain the view you reached, and historical recordings open only when requested. The later chapters include Voyager’s historical Earth photograph and instrument recordings. **Explore** offers the solar-system chart and optional nearby worlds such as the Moon and Io.
 
-**Continue to…** keeps the camera with Voyager. Depart in the first- or third-person view you chose, watch the world recede, then turn towards the next encounter. The lens moves continuously; dates and one-way signal time show what the stars alone cannot. Earth–Jupiter and Jupiter–Titan take 20 seconds each, Titan–Saturn 12 seconds, and the long outer legs 24 seconds. Same-date viewpoint transfers take eight seconds. Revisit Titan from Saturn to replay the earlier encounter with the historical clock running backwards. Space / B holds or resumes; N / D-pad ↑ skips. Cruise follows bundled JPL vectors. Joins to freely chosen viewpoints, camera turns and local transfers are reconstructions.
+**Continue to…** keeps the camera with Voyager. Depart in the first- or third-person view you chose, watch the world recede, then turn towards the next encounter. The lens moves continuously; dates and one-way signal time show what the stars alone cannot. At neutral input, Earth–Jupiter and Jupiter–Titan take 20 seconds each, Titan–Saturn 12 seconds, and the long outer legs 24 seconds. Same-date viewpoint transfers take eight seconds. Revisit Titan from Saturn to replay the earlier encounter with the historical clock running backwards. Leave the controls centred to watch the camera follow the route. Steer with the right stick or mouse, or roll, to take over the view; your heading carries into arrival. The usual sideways and lift controls let you move a short distance off the track. Forward/back gradually speeds or slows the passage clock, without changing the encounter dates. **L / tap D-pad ↓** eases back to the route view. **Space / B** holds or resumes the clock; you can still look around. **N / D-pad ↑** skips ahead. Cruise follows bundled JPL vectors; the camera movement, small local offsets and joins to freely chosen viewpoints are exploration aids.
 
 In **Pause → Settings → Picture**, **Steady** holds the sightline and lens throughout each transfer. **Follow system** uses it for reduced motion. The solar-system chart stays in Explore, available on demand.
 
@@ -49,15 +63,17 @@ Beyond Saturn the instrument beside the sky changes at each stop. Find Earth in 
 
 ### Exhibition music
 
-From the title choose **Music selection → Preview score**. The default is a real, uninterrupted 8:21 performance of Holst’s *Venus, the Bringer of Peace*. It continues across chapters and gives way to the Golden Record greetings during the closing film. The four original suites remain available. For an exhibition, choose **Choose a local MP3**, then **Done → Begin voyage**. The file plays from this device; nothing is uploaded, and reloading closes the local selection. Select a file cleared for your venue and use. **Pause → Settings → Sound** changes music during flight.
+From the title choose **Options → Music selection → Preview score**. The default is a real, uninterrupted 8:21 performance of Holst’s *Venus, the Bringer of Peace*. It continues across chapters and gives way to the Golden Record greetings during the closing film. The four original suites remain available. For an exhibition, choose **Choose a local MP3**, then **Done → Begin voyage**. The file plays from this device; nothing is uploaded, and reloading closes the local selection. Select a file cleared for your venue and use. **Pause → Settings → Sound** changes music during flight.
 
 ### Learn by flying
 
-At handover the footer shows **Q / E**: bank the horizon and see how roll differs from steering. It offers one new control at a time, based on what you have flown and what you are looking at. After a few seconds the instrumentation recedes and the sky fills the frame. A new discovery briefly brings its note back. **H** hides even the remaining labels. **?** opens the full reference; returning from it or Pause briefly recalls the encounter cues. Choose **Try a control in flight** to pin one instruction until you perform it. **Tap Y** starts the local maneuver: bank and level at Earth; cut thrust and catch a braking window at Jupiter; approach Saturn’s ring plane from outside the rings. The instrument reads your actual orientation or position. Overshoot and you can recover without resetting. These are optional simulated exercises, not historical Voyager commands. **Y** leaves the exercise; **N** continues the voyage.
+The controller handover at Earth teaches one movement at a time: **forward and coast → slide sideways → rise or descend → turn → roll**. Follow the line below the scene. The first step waits for you to release thrust, so you can feel the coast. Each step waits for its own action, stays on screen for at least seven seconds, and leaves the completion mark for at least three. The checkpoint remembers the last completed step. Use **D-pad ↑** to travel onward at any point.
+
+With keyboard and mouse, the first cue is **Q / E**: bank the horizon and see how roll differs from steering. Subsequent cues respond to what you have flown and what you are looking at. After a few seconds the instrumentation recedes and the sky fills the frame. A new discovery briefly brings its note back. **H** hides even the remaining labels. During flight or a transfer, **hold Menu** (keyboard: **hold /**) for a quick reference over the live view. Release to return; steering, coasting and pointer lock continue. For the full reference, **tap /** or use **Pause → Controls**; returning briefly recalls the encounter cues. Choose **Try a control in flight** to pin one instruction until you perform it. **Tap Y** starts the local maneuver: bank and level at Earth; cut thrust and catch a braking window at Jupiter; approach Saturn’s ring plane from outside the rings. The instrument reads your actual orientation or position. Overshoot and you can recover without resetting. These are optional simulated exercises, not historical Voyager commands. **Y** leaves the exercise; **N** continues the voyage.
 
 ### Optional photography
 
-At Earth, Jupiter, Saturn or a nearby-world study, frame the encounter world and press **Shift + P**. The camera follows it; hold **Shift + A** or **Shift + D** until the angle between your two viewpoints reaches **12°**. Press **Shift + P** for the second exposure. Drag the divider (or focus it and use the arrow keys) to compare your own photographs. The caption gives the straight-line distance between the camera positions and the angle at the world’s centre. Both images enter the Journal; the last finished pair travels with this voyage into the final reading. **N** always lets you leave.
+At Earth, Jupiter, Saturn or a nearby-world study, frame the encounter world and press **Shift + P**. The camera follows it; hold **Shift + A** or **Shift + D** until the angle between your two viewpoints reaches **12°**. Press **Shift + P** for the second exposure and keep flying. Press **Shift + P** again when you want to compare the pair. Drag the divider (or focus it and use the arrow keys) to compare your own photographs. The caption gives the straight-line distance between the camera positions and the angle at the world’s centre. Both images enter the Journal; the last finished pair travels with this voyage into the final reading. **N** always lets you leave.
 
 ## Controls
 
@@ -65,9 +81,9 @@ Esc or controller B returns one menu level. If you opened a tool directly from f
 
 | Action | Keyboard / mouse | Xbox standard mapping |
 |---|---|---|
-| Approach / retreat | W / S | RT / LT |
+| Approach / retreat | W / S | Left stick forward / back |
 | Thrust sideways while looking at a world | A / D | Left stick sideways |
-| Move above / below it | R / F | Left stick vertically |
+| Move above / below it | R / F | RT / LT |
 | Look / steer | Mouse / arrow keys | Right stick |
 | Roll | Q / E | LB / RB |
 | Brake against current drift | Hold Space | Hold B |
@@ -83,8 +99,14 @@ Esc or controller B returns one menu level. If you opened a tool directly from f
 | Continue the main voyage | N or Continue button | D-pad up |
 | Explore / journal | M / J | Tap View / pause menu |
 | Flight review / recent photograph | U / O | Pause menu / journal |
-| Pause / controls | Escape / ? | Menu |
-| Menu navigation | Tab or arrows; Enter; Esc | Left stick; A; B |
+| Quick controls during flight or passage | Hold / | Hold Menu |
+| Pause | Escape | Tap Menu |
+| Full controls reference | Tap / | Pause → Y |
+| Menu navigation | Tab or arrows; Enter; Esc | Left stick or D-pad; A; B |
+
+The table shows **Standard**. Choose **Menu → Settings → Flight → Controller layout → Classic** to put forward/back on RT/LT and rise/descent on the left stick. The departure instructions, maneuver cues and **Menu → Controls** diagram follow this saved choice. For a glance while flying, **hold Menu**. For every control and optional practice, **tap Menu**, then **Y**. Scroll that guide with the right stick; **B** returns one level.
+
+On a controller, ease the right stick over to frame a limb; push farther for a wide turn. Pitch is slower than yaw. Centring the stick lets the turn glide to a stop; steer back to catch it sooner, or centre the stick and hold **B** to brake both drift and spin. **Settings → Flight → Look sensitivity** adjusts the turn rate. In Earth’s optional bank maneuver the dot shows the angle you would reach by releasing the bumper now.
 
 Move the mouse over the flight view to steer without holding a button. Click the flight view once only if you want unlimited turning with the pointer locked. Escape releases it and pauses; resuming does not capture it again. On the lunar night side the ground can be black: use the limb against the stars and the HUD altitude for orientation.
 

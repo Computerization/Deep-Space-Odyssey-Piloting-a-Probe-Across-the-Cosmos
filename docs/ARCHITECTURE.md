@@ -13,12 +13,13 @@ Earth night detail uses the same camera-local tile selection as ground and weath
 | Area | Owner | Responsibility |
 |---|---|---|
 | Lifecycle | `src/main.js` | Startup, panels, saved sessions and coordination |
-| Opening spacecraft study | `src/rendering/spacecraft-plate.js` | Early model preview, independent studio camera, NASA model close-ups and derived reflector; `spacecraft-outline.js` holds the framing hull only |
+| Opening spacecraft study | `src/rendering/spacecraft-plate.js` | Five presenter-paced pages, inertial right-stick inspection, smoothly framed close-ups and the derived reflector; `spacecraft-outline.js` holds the framing hull only |
 | Route order | `src/mission.js` | `VOYAGE_STOPS` supplies the atlas rows, dated HUD captions and next destination. `voyageStop` resolves a saved `(chapter, study)` pair; detours use their parent stop, while Titan precedes Saturn within the same chapter. |
 | Encounter entry | `src/encounter-arrival.js` | Shared playable positions for chapter entry, passage endpoints and legacy departure recovery; shared horizon target for launch, chapter entry and dated passages. Body, epoch and study overrides come from `encounter-context.js`. |
 | Main story | `src/journey.js` | Launch film, contextual guidance, viewpoint dwell/feedback and departure prompts; observation timing, data and geometric eligibility in `src/encounter-trails.js` |
-| Local flight | `src/flight-controller.js` | Camera-relative thrust, kick–drift–kick gravity, counter-thrust, fast coasting and soft limits |
-| Interplanetary passage | `src/transit-controller.js`, `src/passage-flight.js` | One probe-centred shot from the displayed departure frame to the playable arrival, historical cruise vectors with reconstructed radial joins, transported camera bearings and spherical cubic pans. Steady fixes the sightline and lens on the same physical flight. |
+| Flight input | `src/input.js`, `src/gamepad-layout.js` | Standard/Classic axis assignment and shared directional labels; radial stick curves, lens-scaled turn demand, per-axis controller ownership and neutral rearming across menus |
+| Local flight | `src/flight-controller.js` | Analytic angular acceleration, release and counter-steer; camera-relative thrust, kick–drift–kick gravity, counter-thrust, fast coasting and soft limits |
+| Interplanetary passage | `src/transit-controller.js`, `src/passage-flight.js`, `src/passage-helm.js` | One probe-centred shot from the displayed departure frame to the playable arrival, historical cruise vectors with reconstructed radial joins, transported camera bearings and spherical cubic pans. Steady fixes the automatic sightline and lens. The helm layers pilot steering, bounded lateral drift and eased passage pace on the same track; it owns voluntary recentering and its optional v4 checkpoint fields. |
 | Gravity coast experiment | `src/gravity-coast.js`, `src/ui/gravity-coast.js` | Dimensionless velocity-Verlet integration with physical units at the boundary, a reference-surface crossing and a simultaneous straight-line control. Runs only in a paused panel. |
 | Historical context | `src/mission.js`, `src/encounter-context.js`, `src/trajectory.js` | Milestones, fixed encounter dates and the chronological Voyager track shared by flight and chart, including the measured Titan encounter between cruise samples |
 | Camera | `src/observation-camera.js` | Following, independent look, lens and camera changes |
@@ -27,7 +28,8 @@ Earth night detail uses the same camera-local tile selection as ground and weath
 | Deep-space instruments | `src/ui/deep-space.js` | Archival plate locator and a separate, reversible signal clock; neither modifies flight |
 | Rendering | `src/world.js`, `src/rendering/` | Physical scale, source imagery, lighting and bounded detail |
 | Audio | `src/audio.js`, `src/audio-automation.js`, `src/ui/score.js` | Streamed concert, suites or tab-local file; channel retirement, scene mix, feedback and archive ducking |
-| Flight coaching | `src/pilot-school.js` | One situational cue, optional control rehearsal, Earth bank/level, Jupiter drift capture, Titan’s daylit-to-backlit pass and Saturn ring-plane geometry. Completion never gates travel or science |
+| First flight and live controls | `src/ui/first-flight.js`, `src/ui/flight-hud.js` | Five input-gated controller lessons with visible acknowledgement; progress lives in `pilot.introStep`. The HUD renders one lesson or the player-opened live reference. `src/ui/controls.js` owns the full paused reference. |
+| Flight coaching | `src/pilot-school.js` | One situational cue, optional control rehearsal, Earth bank/level with projected inertial release, Earth twilight crossing using sub-probe solar elevation, Jupiter drift capture, Titan’s daylit-to-backlit pass and Saturn ring-plane geometry. Completion never gates travel or science |
 | Flyby contact sheet | `src/flyby.js` | Two shutter positions relative to one world, physical baseline, interactive print and coda reuse; the voyage stores references, not JPEGs |
 | Photos and review | `src/observations.js`, `src/flight-history.js`, `src/ui/` | Shared capture/storage, journal and local flight review |
 

@@ -18,15 +18,39 @@ const rotation=new THREE.Quaternion(),gravityVector=new THREE.Vector3();
 export function localGravity(position,centres,region,out){
  return encounterGravity(position,centres,region.body,out);
 }
+// Assisted attitude control, in real seconds (never fast-coast time). The
+// integral of a released pad rate is omega * PAD_GLIDE_SECONDS radians.
+export const PAD_GLIDE_SECONDS=.22;
+const PAD_DRIVE=9,PAD_COUNTER=20,PAD_BRAKE=25,DIRECT_RESPONSE=38;
+function turnAxis(game,axis,bit,target,dt,sample){
+ let speed=game.angular[axis];if(!target&&!speed)return 0;
+ // Keep the last actual steering source for this axis across release. A
+ // throttle press or a UI modality change must not change rotational drag.
+ if(target)game.padTurn=(game.padTurn&~bit)|(sample.padTurn&bit);
+ const pad=game.padTurn&bit;
+ let response=pad?(target?PAD_DRIVE:sample.brake?PAD_BRAKE:1/PAD_GLIDE_SECONDS):DIRECT_RESPONSE;
+ let angle=0;
+ if(pad&&target*speed<0){
+  // Counter-steering arrests the old spin first. Split at zero so even a
+  // long frame starts the opposite turn with the normal spool-up response.
+  const stop=Math.log1p(-speed/target)/PAD_COUNTER;
+  if(stop<dt){angle=target*stop+speed/PAD_COUNTER;speed=0;dt-=stop;}
+  else response=PAD_COUNTER;
+ }
+ const delta=(target-speed)*-Math.expm1(-response*dt);
+ game.angular[axis]=speed+delta;
+ // Drop the sub-pixel tail (under .002 degrees left at the ordinary lens).
+ if(!target&&Math.abs(game.angular[axis])<(pad ? .0001 : 1e-12))game.angular[axis]=0;
+ return angle+target*dt-delta/response;
+}
 export function stepAttitude(game,sample,dt){
  game.elapsed+=dt;game.chapterTime+=dt;game.idle+=dt;
- const demand=inputVector.set(sample.pitch/Math.max(dt,.001),sample.yaw/Math.max(dt,.001),sample.roll).multiplyScalar(game.precision?.35:1);
- // Integrate the response over the whole interval, rather than applying its
- // final angular speed for the whole frame. Mouse travel then retains its angle.
- const response=38,blend=1-Math.exp(-dt*response);
- const turn=turnVector.copy(demand).multiplyScalar(dt).addScaledVector(relativeVector.copy(game.angular).sub(demand),blend/response);
- game.angular.lerp(demand,blend);
- if(demand.lengthSq()===0&&game.angular.lengthSq()<1e-24)game.angular.set(0,0,0);
+ turnAttitude(game,sample,dt);
+}
+// Also used by the pilot during a time-compressed passage, on real seconds.
+export function turnAttitude(game,sample,dt){
+ const scale=game.precision?.35:1,inv=dt>0?scale/dt:0;
+ const turn=turnVector.set(turnAxis(game,'x',1,sample.pitch*inv,dt,sample),turnAxis(game,'y',2,sample.yaw*inv,dt,sample),turnAxis(game,'z',4,sample.roll*scale,dt,sample));
  game.stable=game.angular.length()<.13?game.stable+dt:0;
  const angle=turn.length();
  if(angle>1e-14){
@@ -132,8 +156,13 @@ function advanceManualFlight(game,world,sample,frameDt,region,spinMode){
  for(const id of worlds){
   const relative=relativeVector.copy(p.position).sub(world.bodyPositions[id]),range=relative.length(),minimum=BODY_DATA[id].radius*(CLOSE_PASS[id]||1.025);
   relative.normalize();const inward=-p.velocity.dot(relative),gap=Math.max(0,range-minimum);
-  if(game.thrust&&inward>0&&gap<BODY_DATA[id].radius*.25){const safe=Math.sqrt(2*acceleration*gap);if(inward>safe){p.velocity.addScaledVector(relative,(inward-safe)*(1-Math.exp(-dt*12)));game.proximityLimited=true;}}
+  if(inward>0&&gap<BODY_DATA[id].radius*.25){const safe=Math.min(Math.sqrt(2*acceleration*gap),gap*2);if(inward>safe){p.velocity.addScaledVector(relative,(inward-safe)*(1-Math.exp(-dt*12)));if(game.thrust)game.proximityLimited=true;}}
  }
+ // Anticipate the outer edge as well. Remove only outward velocity; a
+ // tangential coast and the first inward correction stay available.
+ const outwardRadial=relativeVector.copy(p.position).sub(world.bodyPositions[region.body]),r=outwardRadial.length();
+ if(r>region.radius*.9){outwardRadial.normalize();const outward=p.velocity.dot(outwardRadial),safe=Math.max(0,region.radius-r)*2;
+  if(outward>safe)p.velocity.addScaledVector(outwardRadial,(safe-outward)*-Math.expm1(-dt*12));}
  // Kick-drift-kick (velocity Verlet). Following a target is camera-only.
  p.position.addScaledVector(p.velocity,dt);
  p.velocity.addScaledVector(localGravity(p.position,world.bodyPositions,region,gravityVector),dt*.5);

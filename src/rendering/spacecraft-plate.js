@@ -29,20 +29,23 @@ function inspectionReflector(source){
 
 // Targets are in the unscaled NASA GLB's local coordinates, not flight space.
 const plates=[
- {name:'The spacecraft',text:'The dish points towards Earth. The long, thin boom holds magnetic sensors away from the spacecraft’s electronics.',at:[0,0,0],angle:-.40,tilt:.50,span:10},
- {name:'High-gain antenna',text:'The 3.7-metre dish sends science data home and receives commands from Earth.',at:[0,1.28,0],angle:-.92,tilt:.88,span:4.9},
- {name:'Imaging platform',text:'The wide-angle camera took in the planetary scene; the narrow-angle camera resolved finer detail. Both rode on a steerable platform.',at:[0,.45,-3.55],angle:-2.22,tilt:.27,span:2.9},
- {name:'Electrical power',text:'Three radioisotope generators turn heat from decaying plutonium into electricity, far beyond reliable sunlight.',at:[0,-.1,3.44],angle:-1.02,tilt:.24,span:3.5},
- {name:'Magnetometer boom',text:'Two sensors along this 13-metre boom help distinguish the surrounding magnetic field from the spacecraft’s own.',at:[0,8.4,11.95],angle:-1.08,tilt:.25,span:2.9}
+ {name:'Voyager 1',text:'In 1977, Voyager 1 left Earth for Jupiter and Saturn. It flew past both planets and kept going. In 2012 it crossed the boundary of the solar wind and entered interstellar space.',question:'Turn the spacecraft. Which part do you think still points towards Earth?',at:[0,0,0],angle:-.40,tilt:.50,span:10},
+ {name:'High-gain antenna',text:'The white dish is 3.7 metres across. It concentrates a faint radio signal into a narrow beam aimed at Earth. Pictures, measurements and commands all travel by radio, at the speed of light.',question:'Turn the dish edge-on. Notice how shallow the bowl is.',at:[0,1.28,0],angle:-.92,tilt:.88,span:4.9},
+ {name:'Imaging platform',text:'Two cameras shared this movable platform. The wide-angle camera could frame a planet; the narrow-angle camera picked out a storm inside its clouds. The platform could turn while the dish stayed aimed at Earth.',question:'Can you find the two camera openings?',at:[0,.45,-3.55],angle:-2.22,tilt:.27,span:2.9},
+ {name:'Electrical power',text:'Sunlight at Saturn is about a hundredth as intense as it is at Earth. Voyager carries three generators that turn heat from radioactive decay into electricity. No sunlight has to reach them.',question:'Look for the fins. They let excess heat escape into space.',at:[0,-.1,3.44],angle:-1.02,tilt:.24,span:3.5},
+ {name:'Magnetometer boom',text:'A boom about 13 metres long carries two magnetic sensors away from the electronics. Comparing their readings helps scientists separate the spacecraft’s own magnetic field from the field in the space around it.',question:'Follow the boom back towards the dish. Why put a sensor so far away?',at:[0,8.4,11.95],angle:-1.08,tilt:.25,span:2.9}
 ];
 export function createSpacecraftPlate(world,ui){
- const stage=ui('craft-stage'),buttons=[...ui('craft-views').querySelectorAll('button')],camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,120);
+ const stage=ui('craft-stage'),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,120);
  let selection=0,yaw,pitch,zoom,drag=null,dirty=true,scene=null,environment=null,refined=null,key=null;
- const target=new THREE.Vector3(),direction=new THREE.Vector3();
- function select(i){selection=i;const p=plates[i];yaw=p.angle;pitch=p.tilt;zoom=1;target.fromArray(p.at);dirty=true;
-  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));ui('craft-number').textContent=`FIG. 0${i+1} / 0${plates.length}`;ui('craft-title').textContent=p.name;ui('craft-caption').textContent=p.text;
+ const target=new THREE.Vector3(),direction=new THREE.Vector3();let pan=null,displayYaw,displayPitch,rateX=0,rateY=0,lastPad;
+ function select(i){
+  pan=scene&&Number.isFinite(displayYaw)&&!matchMedia('(prefers-reduced-motion:reduce)').matches?{at:performance.now(),yaw:displayYaw,pitch:displayPitch,target:target.clone(),half:camera.top}:null;
+  selection=i;const p=plates[i];yaw=p.angle;pitch=p.tilt;zoom=1;dirty=true;rateX=rateY=0;
+  ui('craft-number').textContent=`FIG. 0${i+1} / 0${plates.length}`;ui('craft-title').textContent=p.name;ui('craft-caption').textContent=p.text;ui('craft-question').textContent=p.question;
  }
- buttons.forEach((b,i)=>b.addEventListener('click',()=>select(i)));select(0);
+ const advance=n=>select((selection+n+plates.length)%plates.length);
+ ui('craft-prev').onclick=()=>advance(-1);ui('craft-next').onclick=()=>advance(1);select(0);
  const turn=(dx,dy)=>{yaw+=dx;pitch=THREE.MathUtils.clamp(pitch+dy,-1.45,1.45);dirty=true;};
  const magnify=f=>{zoom=THREE.MathUtils.clamp(zoom*f,.65,3);dirty=true;};
  stage.addEventListener('pointerdown',e=>{if(e.button!==0||drag)return;stage.focus();stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};});
@@ -51,7 +54,20 @@ export function createSpacecraftPlate(world,ui){
  stage.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-Math.sign(e.deltaY)*.12));},{passive:false});
  stage.addEventListener('keydown',e=>{switch(e.key){case 'ArrowLeft':turn(-.13,0);break;case 'ArrowRight':turn(.13,0);break;case 'ArrowUp':turn(0,.13);break;case 'ArrowDown':turn(0,-.13);break;case '+':case '=':magnify(1.15);break;case '-':magnify(1/1.15);break;case 'Home':select(selection);break;case 'Escape':ui('landing').querySelector('.launch-actions .primary').focus();break;default:return;}e.preventDefault();e.stopPropagation();});
  new ResizeObserver(()=>{dirty=true;}).observe(stage);ui('landing').addEventListener('scroll',()=>{dirty=true;},{passive:true});
- function release(){if(!scene)return;refined?.dispose();environment?.dispose();key.shadow.dispose();key=refined=environment=scene=null;drag=null;dirty=true;world.needsRender=true;}
+ function pilot(sample,dt,device,covered){
+  const pad=device==='gamepad';if(lastPad!==pad){lastPad=pad;
+   ui('craft-gesture').textContent=pad?'Right stick · Rotate model':'Right stick or drag to rotate';
+   ui('studio-controls').textContent=pad?'Menu · Controls':'Menu or ? · Controls';
+  }
+  if(covered){rateX=rateY=0;return;}
+  const x=(sample.menuOrbit||0)*1.65,y=-(sample.menuScroll||0)*1.3;
+  if(!dt||(!x&&!y&&!rateX&&!rateY))return;
+  const response=x||y?8:6,k=-Math.expm1(-dt*response),carry=k/response;
+  turn(x*dt+(rateX-x)*carry,y*dt+(rateY-y)*carry);
+  rateX+=(x-rateX)*k;rateY+=(y-rateY)*k;
+  if(!x&&!y&&Math.abs(rateX)+Math.abs(rateY)<.0005)rateX=rateY=0;
+ }
+ function release(){pan=null;rateX=rateY=0;if(!scene)return;refined?.dispose();environment?.dispose();key.shadow.dispose();key=refined=environment=scene=null;drag=null;dirty=true;world.needsRender=true;}
  world.canvas.addEventListener('webglcontextrestored',release);
  function prepare(){
   scene=new THREE.Scene();const model=world.ship.children[0].clone(true);model.position.set(0,0,0);model.scale.setScalar(1);
@@ -64,24 +80,27 @@ export function createSpacecraftPlate(world,ui){
   const edge=new THREE.DirectionalLight(0xc0d9ff,1.3);edge.position.set(4,3,-4);scene.add(edge);
  }
  function render(){
-  if(!dirty&&!world.needsRender)return;
+  if(!dirty&&!pan&&!world.needsRender)return;
   const box=stage.getBoundingClientRect();if(box.width<1||box.height<1)return;
   if(!scene)prepare();
   const aspect=box.width/box.height,span=plates[selection].span;
+  const tPan=pan?Math.min(1,(performance.now()-pan.at)/900):1,mix=tPan*tPan*(3-2*tPan);
+  displayYaw=pan?pan.yaw+Math.atan2(Math.sin(yaw-pan.yaw),Math.cos(yaw-pan.yaw))*mix:yaw;
+  displayPitch=pan?pan.pitch+(pitch-pan.pitch)*mix:pitch;target.fromArray(plates[selection].at);
   let half=span*.5/Math.min(aspect,1.65);
   if(selection===0){
-   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
+   const cy=Math.cos(displayYaw),sy=Math.sin(displayYaw),cp=Math.cos(displayPitch),sp=Math.sin(displayPitch);let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
    for(let i=0;i<outline.length;i+=3){const x=outline[i],y=outline[i+1],z=outline[i+2],u=cy*x-sy*z,v=cp*y-sp*(sy*x+cy*z);l=Math.min(l,u);r=Math.max(r,u);b=Math.min(b,v);t=Math.max(t,v);}
    const u=(l+r)*.5,v=(b+t)*.5;target.set(cy*u-sy*sp*v,cp*v,-sy*u-cy*sp*v);half=.56*Math.max((r-l)/aspect,t-b);
   }
-  half/=zoom;
+  half/=zoom;if(pan){target.lerp(pan.target,1-mix);half=pan.half*(half/pan.half)**mix;if(tPan===1)pan=null;}
   camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();
-  direction.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));camera.position.copy(target).addScaledVector(direction,42);camera.lookAt(target);
+  direction.set(Math.sin(displayYaw)*Math.cos(displayPitch),Math.sin(displayPitch),Math.cos(displayYaw)*Math.cos(displayPitch));camera.position.copy(target).addScaledVector(direction,42);camera.lookAt(target);
   const r=world.renderer,t=world.frameTarget,rx=t.width/innerWidth,ry=t.height/innerHeight;
   t.viewport.set(Math.round(box.left*rx),Math.round((innerHeight-box.bottom)*ry),Math.round(box.width*rx),Math.round(box.height*ry));
   try{r.setRenderTarget(t);r.clear();r.render(scene,camera);}finally{t.viewport.set(0,0,t.width,t.height);r.setRenderTarget(null);}
   const exposure=r.toneMappingExposure;r.toneMappingExposure=1;r.clear();r.render(world.resolveScene,world.resolveCamera);r.toneMappingExposure=exposure;
   dirty=false;world.needsRender=false;
  }
- return {render,release};
+ return {render,release,advance,pilot};
 }
