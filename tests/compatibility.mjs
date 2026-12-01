@@ -22,8 +22,11 @@ await press(9);assert.equal(await page.evaluate(()=>window.__cosmos.game.mode),'
 await press(13);assert.equal(await page.evaluate(()=>document.activeElement.dataset.action),'resume');await press(0);assert.equal(await page.evaluate(()=>window.__cosmos.game.mode),'play');
 // A wrong bearing must not record; a suggested observation region is optional.
 await page.evaluate(()=>{const a=window.__cosmos;a.startChapter(1);a.game.view='probe';a.game.player.quaternion.setFromAxisAngle(a.game.frame.y,Math.PI).multiply(a.game.player.quaternion);a.world.followReady=false;});await press(0,3400);assert.equal(await page.evaluate(()=>window.__cosmos.game.task),0);
-// Visibility loss pauses; reconnects never resume flight unexpectedly.
-await page.evaluate(()=>dispatchEvent(new GamepadEvent('gamepaddisconnected')));assert.equal(await page.evaluate(()=>window.__cosmos.game.mode),'panel');await page.click('[data-action=resume]');
+// Losing the pilot's controller pauses flight; reconnecting leaves Resume to the pilot.
+await page.evaluate(()=>{const pad=window.__virtualPad;pad.connected=false;dispatchEvent(Object.assign(new Event('gamepaddisconnected'),{gamepad:pad}));});
+assert.equal(await page.evaluate(()=>window.__cosmos.game.mode),'panel');
+await page.evaluate(()=>{const pad=window.__virtualPad;pad.connected=true;dispatchEvent(Object.assign(new Event('gamepadconnected'),{gamepad:pad}));});
+assert.equal(await page.evaluate(()=>window.__cosmos.game.mode),'panel');await page.click('[data-action=resume]');
 // Measure the actual audio graph, not merely the playing flag.
 await page.waitForTimeout(6000);
 const audio=await page.evaluate(async()=>{

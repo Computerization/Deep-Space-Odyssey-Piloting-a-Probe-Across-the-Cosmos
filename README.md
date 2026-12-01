@@ -33,7 +33,7 @@ Press **Menu** (keyboard **?**) for the controller reference; **B / Esc** return
 
 ### Flying together on a projector
 
-Start one voyage and keep it running as the controller changes hands. At Earth, demonstrate **left stick forward → release → hold B**: approach, coast, then brake. **Y** changes the camera without moving the probe. **Tap D-pad down** to bring the selected world back into view; move the left stick to circle it. While following Earth, **hold D-pad down** to fly across the sunset line. Steer sideways from daylit ground into twilight, then catch your drift on the dark side. The next pilot continues from the same position.
+Start one voyage and keep it running as the controller changes hands. At Earth, demonstrate **left stick forward → release → hold B**: approach, coast, then brake. **Y** changes the camera without moving the probe. **Tap D-pad down** to bring the selected world back into view; move the left stick to circle it. While following Earth, **hold D-pad down** to fly across the sunset line. Steer sideways from daylit ground into twilight, then catch your drift on the dark side. The next pilot continues from the same position. If the controller in use disconnects, flight pauses there; unplugging a spare leaves the voyage running.
 
 At Jupiter, Titan or Saturn, **hold D-pad down** for a guided flyby. Fly sideways and catch your drift at Jupiter; circle Titan until its orange disc narrows to a bright rim; approach Saturn’s ring plane until the rings look like a line. Each pass reads your actual flight and suggests the next control. Hold down again to leave the exercise, or press **D-pad up** to leave the encounter immediately. At one light-day, press **X** to work the radio clock together.
 

@@ -13,7 +13,7 @@ const HELP_HOLD_MS=380;
 const MENU_RELEASE=.34,MENU_ENGAGE=.58;
 export class FlightInput {
  constructor(canvas,action){
-  this.padLayout=gamepadLayout();this.coastPress=0;this.keys=new Set();this.mouse={x:0,y:0};this.drag=false;this.device='keyboard';this.action=action;this.canvas=canvas;this.previous=[];this.pad=null;this.sensitivity=.002;this.aimScale=1;this.pointerObserve=false;this.awaitNeutral=false;this.blockedSticks=new Set();this.blockedButtons=new Set();this.wheelDistance=0;this.wheelTime=0;this.pointerLocked=false;
+  this.padLayout=gamepadLayout();this.coastPress=0;this.keys=new Set();this.mouse={x:0,y:0};this.drag=false;this.device='keyboard';this.action=action;this.canvas=canvas;this.previous=[];this.pad=null;this.pilotPad=null;this.sensitivity=.002;this.aimScale=1;this.pointerObserve=false;this.awaitNeutral=false;this.blockedSticks=new Set();this.blockedButtons=new Set();this.wheelDistance=0;this.wheelTime=0;this.pointerLocked=false;
   // Input modality must update even when a panel consumes the key event.
   addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)this.setDevice('keyboard');},{capture:true});
   addEventListener('keydown',e=>{
@@ -67,7 +67,15 @@ export class FlightInput {
    this.cancelCapture=false;
   });
   addEventListener('gamepadconnected',()=>action('controllerConnected'));
-  addEventListener('gamepaddisconnected',()=>{this.pad=null;this.previous=[];action('controllerDisconnected');});
+  addEventListener('gamepaddisconnected',({gamepad})=>{
+   // Polling may see an empty slot before the disconnect event arrives. A
+   // spare controller leaving must not interrupt the pilot or rearm a held key.
+   const used=this.pilotPad;
+   if(!used||!gamepad||used.index!==gamepad.index||used.id!==gamepad.id)return;
+   this.pilotPad=null;
+   if(this.pad?.index===used.index&&this.pad?.id===used.id){this.pad=null;this.previous=[];}
+   if(this.device==='gamepad')this.action('controllerDisconnected');
+  });
  }
  setDevice(device){
   if(this.device===device)return;
@@ -133,7 +141,7 @@ export class FlightInput {
   const pad=[...(navigator.getGamepads?.()||[])].find(p=>p?.connected);
   if(pad){
    this.pad=pad;const b=i=>pad.buttons[i]?.value||0,now=performance.now();
-   if([0,2].some(i=>Math.hypot(pad.axes[i]||0,pad.axes[i+1]||0)>STICK_DEAD)||pad.buttons.some(v=>v.pressed||v.value>.05))this.setDevice('gamepad');
+   if([0,2].some(i=>Math.hypot(pad.axes[i]||0,pad.axes[i+1]||0)>STICK_DEAD)||pad.buttons.some(v=>v.pressed||v.value>.05)){this.pilotPad=pad;this.setDevice('gamepad');}
    // Menu actions can rearm flight during this sample. Resolve them before
    // reading flight controls, so the selection press never becomes thrust,
    // a photograph or a time hold in the newly entered scene.

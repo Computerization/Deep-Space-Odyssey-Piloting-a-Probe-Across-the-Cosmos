@@ -2,12 +2,24 @@ import test from 'node:test';import assert from 'node:assert/strict';import {gam
 function setup(){
  const events=new Map();globalThis.addEventListener=(type,fn)=>events.set(type,fn);
  globalThis.document={addEventListener:(type,fn)=>events.set(type,fn),pointerLockElement:null,body:{classList:{toggle(){}}}};
- const pad={connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+ const pad={id:'Test Xbox',index:0,connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{getGamepads:()=>[pad]}});
  const input=new FlightInput({addEventListener(){}},()=>{});
  const key=(code,repeat=false)=>events.get('keydown')({code,repeat,target:{matches:()=>false},preventDefault(){}});
- return {input,pad,key,lockChange:()=>events.get('pointerlockchange')(),move:e=>events.get('mousemove')(e),release:code=>events.get('keyup')({code})};
+ return {input,pad,key,disconnect:gamepad=>events.get('gamepaddisconnected')({gamepad}),lockChange:()=>events.get('pointerlockchange')(),move:e=>events.get('mousemove')(e),release:code=>events.get('keyup')({code})};
 }
+test('only the controller flying the probe can pause it on disconnect',()=>{
+ const {input,pad,disconnect,key}=setup(),actions=[];input.action=a=>actions.push(a);
+ pad.buttons[3]={pressed:true,value:1};input.sample();actions.length=0;
+ for(const spare of [{...pad,index:1},{...pad,id:'Other controller'}]){
+  disconnect(spare);assert.equal(input.pad,pad);input.sample();
+ }
+ assert.deepEqual(actions,[],'disconnecting a spare must not repeat the held view button');
+ pad.connected=false;input.sample();disconnect({...pad});disconnect({...pad});
+ assert.deepEqual(actions,['controllerDisconnected'],'the pilot gets one pause even when polling noticed the loss first');
+ pad.connected=true;input.sample();pad.buttons[3]={pressed:false,value:0};input.sample();key('KeyW');actions.length=0;
+ pad.connected=false;disconnect({...pad});assert.equal(input.sample().thrust,1);assert.deepEqual(actions,[],'the keyboard pilot keeps flying');
+});
 test('a fresh keyboard turn works on the very first sample after resuming',()=>{
  const {input,key}=setup();input.rearm();key('ArrowRight');assert.ok(input.sample().yaw<0);
 });

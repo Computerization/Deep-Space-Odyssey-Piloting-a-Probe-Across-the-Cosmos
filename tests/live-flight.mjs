@@ -8,7 +8,7 @@ try{
  if(dir)await mkdir(dir,{recursive:true});
  const page=await browser.newPage({viewport:{width:1280,height:800},locale:zh?'zh-CN':'en-US'}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>{window.pad={connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]});});
+ await page.addInitScript(()=>{window.pad={id:'Exhibit test controller',index:0,mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]});});
  const wait=(fn,arg)=>page.waitForFunction(fn,arg,{timeout:60000});
  const shot=async name=>{if(dir)await page.screenshot({path:`${dir}/${name}${zh?'-zh':''}.jpg`,quality:92});};
  const press=async (i,down)=>{await page.evaluate(([i,on])=>pad.buttons[i]={pressed:on,value:+on},[i,down]);await wait(([i,on])=>__cosmos.input.previous[i]===on,[i,down]);};
@@ -26,8 +26,13 @@ try{
  await wait(()=>__cosmos.game.chapterTime>7.2);assert.equal(await page.locator('#lesson-number').textContent(),'01 / 05');
  await axes([0,-.65,0,0]);await page.waitForTimeout(1000);await axes([0,0,0,0]);await wait(()=>document.querySelector('#lesson-done').checkVisibility());assert.equal(await page.locator('#lesson-number').textContent(),'01 / 05');
  await wait(()=>document.querySelector('#lesson-number').textContent==='02 / 05');await wait(()=>Number(document.querySelector('#first-flight').style.opacity)>.98);assert.ok(!await page.locator('#journey-action').isVisible());assert.ok(!await page.locator('#waypoint').isVisible());assert.ok(await page.locator('#depart').isVisible());await shot('sideways');
- // A new pilot can pick up the same movement after a checkpoint.
- await tap(9);await wait(()=>__cosmos.game.mode==='panel');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cosmos-voyager-save-v2')).pilot.introStep),1);
+ // A spare going to sleep leaves the lesson live. Losing the pilot's pad saves this step.
+ await page.evaluate(()=>dispatchEvent(Object.assign(new Event('gamepaddisconnected'),{gamepad:{...pad,index:1,connected:false}})));
+ assert.equal(await page.evaluate(()=>__cosmos.game.mode),'play');
+ await page.evaluate(()=>{pad.connected=false;dispatchEvent(Object.assign(new Event('gamepaddisconnected'),{gamepad:pad}));});
+ await wait(()=>document.querySelector('#panel[data-view=pause]')?.checkVisibility());
+ await page.evaluate(()=>{pad.connected=true;dispatchEvent(Object.assign(new Event('gamepadconnected'),{gamepad:pad}));});
+ assert.equal(await page.evaluate(()=>__cosmos.game.mode),'panel');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cosmos-voyager-save-v2')).pilot.introStep),1);
  await page.reload();await wait(()=>window.__cosmos);await tap(0);await stage('encounter');await wait(()=>document.querySelector('#lesson-number').textContent==='02 / 05'&&document.querySelector('#first-flight').checkVisibility());
  for(const [i,control] of [[2,'side'],[3,'lift'],[4,'turn'],[5,'roll']]){
   await wait(n=>document.querySelector('#lesson-number').textContent===`0${n} / 05`&&document.querySelector('#lesson-done').hidden,i);
