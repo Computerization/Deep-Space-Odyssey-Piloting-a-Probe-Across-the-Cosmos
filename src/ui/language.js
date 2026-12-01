@@ -15,13 +15,14 @@ function phrase(s){
  return s;
 }
 const patterns=[
+ [/^Brake & face (Earth|Moon|Jupiter|Io|Saturn|Titan)$/,x=>'刹车并面向'+phrase(x)],
  [/^Leaving (Earth|Moon|Jupiter|Io|Saturn|Titan)$/,x=>'飞离'+phrase(x)],
  [/^([\d.]+) Earth widths$/,x=>x+' 个地球直径'],
  [/^(\d+) days? (\d+) h$/,(d,h)=>`${d} 天 ${h} 小时`],[/^(\d+) h (\d+) min$/,(h,m)=>`${h} 小时 ${m} 分钟`],[/^(\d+) min (\d+) s$/,(m,s)=>`${m} 分 ${s} 秒`],[/^FIG\. (\d+) \/ (\d+)$/,(a,b)=>`图 ${a} / ${b}`],
  [/^Continue to (.+)$/,x=>'继续前往'+phrase(x)],[/^Return to (Earth|Jupiter|Saturn)$/,x=>'返回'+phrase(x)],[/^(\d+) years?, (\d+) days?$/,(y,d)=>`${y} 年 ${d} 天`],[/^(.+) from Sun$/,x=>'距太阳 '+phrase(x)],[/^(.+) from centre to edge\.$/,x=>'从中心到边缘 '+phrase(x)],
  [/^Towards (.+)$/,x=>'飞向'+phrase(x)],[/^Arriving at (.+)$/,x=>'即将抵达'+phrase(x)],[/^En route to (.+)$/,x=>'正在前往'+phrase(x)],[/^Start at (.+)$/,x=>'从'+phrase(x)+'开始'],
  [/^(.+) km across$/,x=>'直径 '+x+' 千米'],[/^(.+) km altitude$/,x=>'高度 '+x+' 千米'],[/^([\d.,]+) km$/,x=>x+' 千米'],[/^([\d.,]+) h$/,x=>x+' 小时'],[/^(\d+) hours since transmission$/,x=>'发射后 '+x+' 小时'],[/^(.+) remaining along the track$/,x=>'沿航迹剩余 '+phrase(x)],
- [/^(.+) field of view$/,x=>'视场角 '+x],[/^Look towards (.+)$/,x=>'望向'+phrase(x)],[/^(.+) · bearing$/,x=>phrase(x)+'方位'],[/^Hold (\S+) to slow your approach\.$/,x=>`按住 ${x} 减慢接近速度。`],[/^Release (\S+)\.$/,x=>`松开 ${x}。`],[/^Locate (.+)$/,x=>'定位'+phrase(x)],[/^Follow (.+) in the camera$/,x=>'用镜头跟随'+phrase(x)],[/^Stop following (.+) in the camera$/,x=>'停止跟随'+phrase(x)],[/^View (.+)$/,x=>'查看'+phrase(x)],[/^(.+) (years?|days?|hours?)$/,(n,u)=>n+({y:' 年',d:' 天',h:' 小时'}[u[0]])]
+ [/^(.+) field of view$/,x=>'视场角 '+x],[/^(\d+)° (north|south)$/,(d,dir)=>`偏${dir==='north'?'北':'南'} ${d}°`],[/^Look towards (.+)$/,x=>'望向'+phrase(x)],[/^(.+) · bearing$/,x=>phrase(x)+'方位'],[/^Hold (\S+) to slow your approach\.$/,x=>`按住 ${x} 减慢接近速度。`],[/^Release (\S+)\.$/,x=>`松开 ${x}。`],[/^Locate (.+)$/,x=>'定位'+phrase(x)],[/^Follow (.+) in the camera$/,x=>'用镜头跟随'+phrase(x)],[/^Stop following (.+) in the camera$/,x=>'停止跟随'+phrase(x)],[/^View (.+)$/,x=>'查看'+phrase(x)],[/^(.+) (years?|days?|hours?)$/,(n,u)=>n+({y:' 年',d:' 天',h:' 小时'}[u[0]])]
 ];
 export function translate(s,locale){return locale==='zh-CN'?String(s).replace(/\S[\s\S]*\S|\S/,phrase):String(s);}
 

@@ -24,28 +24,25 @@ try{
    return [img.width,wave.status,(await wave.arrayBuffer()).byteLength,navigator.onLine];
   });assert.deepEqual(archive,[550,206,1024,false]);
  }
- await at('#begin','New voyage');await page.click('#landing-language');await at('#begin','开始新航程');
+ await at('#begin','New voyage');await page.click('#studio-options summary');await page.click('#landing-language');await at('#begin','开始新航程');
  assert.equal(await page.getAttribute('html','lang'),'zh-CN');await shot('landing');
  await page.click('#chapter-select');await page.locator('[data-action=chapter][data-value="3"]').click();
  await at('#outer-station h3','最后的合影');await shot('pale');
  const bearing=await page.textContent('#outer-value');await page.keyboard.down('ArrowRight');
  try{await page.waitForFunction(b=>document.querySelector('#outer-value').textContent!==b,bearing,{timeout:12000});}finally{await page.keyboard.up('ArrowRight');}
  await shot('turn');
- await page.keyboard.press('x');const plate=page.locator('.archive-plate');await plate.waitFor();
- await plate.click({position:{x:10,y:10}});await at('#plate-reading','试试');assert.ok(!(await seen()).includes('3:0'));
- const box=await plate.boundingBox();await plate.click({position:{x:box.width*.5946,y:box.height*.5196}});
- await at('#plate-reading','找到了');assert.ok((await seen()).includes('3:0'));await shot('archive');
- await page.locator('#locate-earth').focus();await page.keyboard.press('Enter');assert.ok(await page.locator('#earth-locator').isHidden());
- await page.keyboard.press('Enter');await at('#locate-earth','隐藏标记');assert.ok(await page.locator('#earth-locator').isVisible());await back();
+ const plate=page.locator('.outer-portrait');await plate.waitFor();assert.ok(await page.locator('.outer-portrait .portrait-mark').isHidden());
+ await plate.click({position:{x:8,y:8}});await at('#outer-result','试试');assert.ok(!(await seen()).includes('3:0'));
+ await page.keyboard.press('x');await at('#outer-result','找到了');assert.ok((await seen()).includes('3:0'));await shot('archive');
+ await page.click('#outer-act');assert.ok(await page.locator('.outer-portrait .portrait-mark').isHidden());assert.ok(await page.locator('#panel').isHidden());
  await page.keyboard.press('n');await wait(()=>__cosmos.game.stage==='transit');await wait(()=>__cosmos.game.transit.progress>.30);assert.ok(await page.locator('#passage-chart').isHidden());
  await shot('passage');await page.keyboard.press('n');await at('#outer-station h3','星际空间的音高');
- await page.keyboard.press('x');await page.click('[data-band=early]');await at('.spectrum-caption','2.1');assert.ok(!(await seen()).includes('4:0'));
- await page.click('[data-band=late]');await at('.spectrum-caption','2.6');await at('#comparison-result','观测笔记');
- await wait(()=>document.querySelector('#historic-media').currentTime>=19&&document.querySelector('#historic-media').readyState>=2);
- await shot('plasma');await back();await page.keyboard.press('n');await wait(()=>__cosmos.game.stage==='transit');
+ await page.keyboard.press('x');await at('#outer-result','2.1');assert.ok(!(await seen()).includes('4:0'));
+ await page.click('#outer-act');await at('#outer-result','2.6');assert.ok((await seen()).includes('4:0'));await wait(()=>[...__cosmos.audio.recordings.keys()].some(m=>m.currentTime>=19&&m.readyState>=2));
+ await shot('plasma');await page.keyboard.press('n');await wait(()=>__cosmos.game.stage==='transit');
  await page.keyboard.press('n');await at('#outer-station h3','去程一天');await shot('lightday');
- await page.keyboard.press('x');await page.click('#radio-step');await page.click('#radio-step');assert.ok(!(await seen()).includes('5:0'));
- await page.click('#radio-step');await at('#radio-state','地球收到了');await back();
+ await page.keyboard.press('x');await page.click('#outer-act');await at('#outer-result','24');assert.ok(!(await seen()).includes('5:0'));
+ await page.click('#outer-act');await at('#outer-result','地球收到了');assert.ok(await page.locator('#panel').isHidden());
  await page.keyboard.press('n');await at('#panel-title','航行仍在继续');await page.locator('.end-last').click();await page.locator('[data-action=ending-notes]').click();await page.locator('.record-sleeve summary').focus();await page.keyboard.press('Enter');
  await wait(()=>document.querySelector('.record-sleeve').open);await page.keyboard.press('Escape');await wait(()=>document.querySelector('.end-film')?.dataset.state==='finished');await shot('ending');await back();
  const discoveries=await seen();for(const id of ['3:0','4:0','5:0'])assert.equal(discoveries.filter(x=>x===id).length,1,id);

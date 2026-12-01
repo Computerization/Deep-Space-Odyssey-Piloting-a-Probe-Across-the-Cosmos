@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp,http.server.ThreadingHTTPServer(('127.
             for _ in range(40):
                 if opener.with_name('opened').exists() and len(opener.with_name('opened').read_text().splitlines())==2:break
                 time.sleep(.05)
-            assert opener.with_name('opened').read_text().splitlines()==[f'-a Google Chrome http://127.0.0.1:{actual}']*2
+            assert opener.with_name('opened').read_text().splitlines()==[f'-b com.google.Chrome http://127.0.0.1:{actual}']*2
         # Abort a full transfer just as a browser reload would; keep serving.
         with socket.create_connection(('127.0.0.1',actual)) as sock:
             sock.sendall(b'GET /assets/models/voyager-compact.glb HTTP/1.1\r\nHost: localhost\r\n\r\n');sock.recv(64)

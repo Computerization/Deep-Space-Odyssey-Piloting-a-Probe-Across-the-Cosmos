@@ -1,4 +1,6 @@
-# Cosmos — current delivery status
+# Cosmos — historical delivery and issue ledger
+
+For the current exhibition build, use the [release checks](DEVELOPMENT.md).
 
 Revision 0.121 adds optional reference-period rotation and a default 24× display pace during manual exploration. Moon and Io now rotate along with the other four visitable worlds.
 

@@ -2,7 +2,9 @@
 
 Cosmos is a local JavaScript application with no build step. `index.html` starts `src/main.js`; `sw.js` owns the offline file list. The desktop launchers use `launcher/server.py` for the local origin and `launcher/cosmos_browser.py` to open it in Chrome; `launcher/server.mjs` remains server-only.
 
-The outer-flight readouts belong to `src/ui/outer-station.js`; `src/ui/deep-space.js` owns the archive and radio interactions. `src/ui/language.js` translates rendered text and accessible labels without changing mission data or input IDs. Chinese UI and science copy live in `src/ui/zh-cn.js` and `src/ui/zh-science.js`. Language is part of the existing settings record.
+First-flight actions are evaluated in `src/ui/first-flight.js`; the HUD highlights the same controller geometry used by the reference guide. Encounter thrust and braking live in `src/flight-controller.js`. `Home` / brake + D-pad down explicitly brakes and acquires the encounter body without repositioning it.
+
+The outer-flight readouts and in-flight X experiments belong to `src/ui/outer-station.js`; `src/ui/deep-space.js` owns the archive and radio interactions. `src/ui/language.js` translates rendered text and accessible labels without changing mission data or input IDs. Chinese UI and science copy live in `src/ui/zh-cn.js` and `src/ui/zh-science.js`. Language is part of the existing settings record.
 
 `src/rendering/scene-factory.js` registers a fixed celestial background to the existing equatorial bright-star frame. `src/world.js` controls its gain against bright limbs and a model-only fill in the distant chase view. Glare sets the target gain; dark adaptation relaxes toward it over time. Catalogue stars with measured distances receive positional parallax in the point shader; the diffuse Milky Way stays at infinity. Neither is a screen-space effect or a simulation force. `src/input.js` owns canvas hover motion and opt-in pointer capture; menus, encounters and guidance do not request capture.
 

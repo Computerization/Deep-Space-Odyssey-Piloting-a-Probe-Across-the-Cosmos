@@ -9,6 +9,7 @@ try{
  const title=page.locator('#craft-title'),next=page.locator('#craft-next'),mark=page.locator('#briefing-locator'),ring=page.locator('.portrait-mark');
  const shot=async name=>{if(dir)await page.screenshot({path:`${dir}/intro-${name}.jpg`,quality:90});};
  const photos=async files=>{const images=page.locator('#craft-plate img:visible');assert.equal(await images.count(),files.length);await images.evaluateAll(ims=>Promise.all(ims.map(im=>im.decode())));assert.deepEqual(await images.evaluateAll(ims=>ims.map(im=>im.getAttribute('src').split('/').pop())),files);};
+ assert.equal(await page.locator('.launch-actions #begin').innerText(),'New voyage');assert.ok(await page.locator('#continue').isHidden());
  assert.equal(await title.innerText(),'Voyager 1');await photos(['voyager-launch.jpg']);await shot('model');
  const stage=page.locator('#craft-stage'),before=await stage.screenshot();await stage.focus();await page.keyboard.press('ArrowRight');await page.waitForTimeout(160);assert.ok(!before.equals(await stage.screenshot()));
  await next.click();await photos(['voyager-io-plume.jpg','end-saturn.webp']);assert.equal(await title.innerText(),'Two encounters');
@@ -19,5 +20,9 @@ try{
  await page.click('#craft-prev');assert.equal(await page.locator('.saturn-print').evaluate(el=>el.getAnimations().length),0);await shot('encounters-zh');await page.click('#craft-prev');await shot('model-zh');
  await page.click('#studio-options summary');await page.click('#exhibit-switch');assert.match(await page.locator('#craft-number').innerText(),/01 \/ 05/);await next.click();await page.click('#studio-options summary');await page.click('#exhibit-switch');assert.match(await page.locator('#craft-number').innerText(),/01 \/ 03/);
  assert.equal(await page.evaluate(()=>localStorage.getItem('cosmos-voyager-save-v2')),null);await page.click('#begin');await page.waitForFunction(()=>__cosmos.game.stage==='launch'&&__cosmos.game.mode==='play');assert.deepEqual(errors,[]);
+ await page.keyboard.press('n');await page.waitForFunction(()=>__cosmos.game.stage==='encounter');await page.reload();await page.waitForFunction(()=>window.__cosmos);
+ const save=()=>page.evaluate(()=>localStorage.getItem('cosmos-voyager-save-v2'));const checkpoint=await save();assert.ok(checkpoint);assert.ok(await page.locator('.launch-actions #continue').isVisible());await page.click('.launch-actions #begin');await page.locator('.replace-checkpoint').waitFor();await page.click('[data-action=resume]');assert.equal(await save(),checkpoint);await page.click('#continue');await page.waitForFunction(()=>__cosmos.game.stage==='encounter'&&__cosmos.game.mode==='play');
+ await page.evaluate(()=>{__cosmos.startChapter(1);__cosmos.game.player.velocity.set(500,200,-100);});await page.keyboard.press('Home');await page.waitForFunction(()=>__cosmos.game.tracking==='jupiter'&&__cosmos.game.player.velocity.length()<1);assert.ok(await page.locator('#return-cue').isVisible());
+ await page.evaluate(()=>__cosmos.startChapter(2,0,'titan'));await page.keyboard.press('2');await page.waitForFunction(()=>__cosmos.world.titanIR);assert.ok(await page.locator('#panel').isHidden());await page.keyboard.press('2');await page.waitForFunction(()=>!__cosmos.world.titanIR);assert.deepEqual(errors,[]);
  console.log('Three presenter-paced pages: four local photographs, model rotation, fade/hold, optional locator, keyboard, Chinese, reduced motion, optional study and launch verified.');
 }finally{await browser.close();}

@@ -1,6 +1,22 @@
 // UI copy only: localize presentation, never mission IDs, coordinates, save keys or photo records.
 import {scienceChinese} from './zh-science.js';
 export const chinese=new Map([...scienceChinese,...`
+You fly Voyager 1. Explore each world, then choose when to fly on.|你来驾驶旅行者 1 号。在每个天体附近自由飞行，由你决定何时前往下一站。
+Brake & face world|刹车并面向天体
+Cassini 938 nm · Show haze|卡西尼 938 纳米 · 切回雾霾
+Play 2012 band|播放 2012 年频段
+Play 2013 band|播放 2013 年频段
+B brakes · Right stick turns · LB / RB roll|B 刹车 · 右摇杆转向 · LB / RB 滚转
+Space brakes · Mouse turns · Q / E roll|空格刹车 · 鼠标转向 · Q / E 滚转
+Visible · Reveal surface|可见光 · 查看地表
+Push left stick forward to approach.|轻推左摇杆向前，靠近天体。
+Hold RT to approach.|按住 RT 靠近天体。
+Hold W to approach.|按住 W 靠近天体。
+Press W to approach and release to coast. S reverses; hold Space to brake.|按 W 接近，松开滑行。S 后退，按住空格刹车。
+Press A or D to slide left or right without turning.|按 A 或 D 向左或向右平移，朝向保持不变。
+Press R to rise or F to descend.|按 R 上升，按 F 下降。
+Move the mouse or hold an arrow key to turn towards the horizon.|移动鼠标或按住方向键，转向地平线。
+Hold Q or E to roll. Watch the horizon tilt.|按住 Q 或 E 滚转，观察地平线的倾斜。
 Voyager exhibit|旅行者 1 号展览
 Exhibit pages|展览翻页
 Mission briefing|航程导览
@@ -406,6 +422,7 @@ Coasting towards Earth. Keep the blue rim in sight.|正在向地球滑行。让�
 Approach slowing. Look along the blue rim.|接近速度正在下降。沿蓝色边缘观察。
 Aim at the diamond.|对准菱形标记。
 Approach the marker.|接近标记。
+Circle towards the marker.|向标记方向绕飞。
 Thrust towards the marker.|向标记方向推进。
 Face the world.|面向天体。
 Approach.|接近。
@@ -636,6 +653,7 @@ The film shows the launch on 5 September 1977. The orbital departure is a recons
 Planet sizes, separations and sunlight keep their physical scale. Local thrust and braking are exploration aids. You can leave any encounter when you choose.|天体大小、距离和日照遵循物理尺度。局部推进和制动是探索辅助，你可以随时离开任何一站。
 Surface maps combine imagery from several missions; clouds and haze are reconstructed. External views and camera views after 1990 are simulated. The lightning and plasma recordings come from Voyager’s instruments.|表面贴图结合多项任务的影像，云层与雾霭经过重建。外部视角及 1990 年之后的相机视野均为模拟。闪电与等离子体录音来自旅行者号的仪器。
 Replace the current flight?|替换当前航程？
+Saved flight|当前存档
 Your journal photographs and settings will stay.|你的日志照片和设置会保留。
 Keep current flight|保留当前航程
 Start a new voyage|开始新的航程

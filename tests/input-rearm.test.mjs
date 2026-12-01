@@ -43,15 +43,15 @@ test('WASD thrust, QE roll, RF vertical motion and Shift cruise remain distinct'
 test('hover steering excludes travel outside the canvas and ignores the warp on resume',()=>{
  const {input,move}=setup();input.lookEnabled=true;
  const at=(x,y,target=input.canvas)=>move({target,clientX:x,clientY:y,movementX:800,movementY:-450});
- at(15,10);assert.equal(Math.abs(input.sample().yaw),0);at(35,10);assert.equal(input.sample().yaw,-.04);
- at(220,180,{});at(400,300);assert.equal(Math.abs(input.sample().yaw),0);at(396,300);assert.equal(input.sample().yaw,.008);
+ at(15,10);assert.equal(Math.abs(input.sample().yaw),0);at(35,10);assert.equal(input.sample().yaw,-.04*.64);
+ at(220,180,{});at(400,300);assert.equal(Math.abs(input.sample().yaw),0);at(396,300);assert.equal(input.sample().yaw,.008*.64);
  input.rearm();at(900,300);assert.equal(Math.abs(input.sample().yaw),0);
 });
 test('only a locked encounter consumes relative motion, including against a screen edge',()=>{
  const {input,move}=setup();document.pointerLockElement=input.canvas;
  const relative=()=>move({target:input.canvas,clientX:0,clientY:0,movementX:-7,movementY:0});
  input.lookEnabled=false;relative();assert.equal(Math.abs(input.sample().yaw),0);
- input.lookEnabled=true;relative();relative();assert.equal(input.sample().yaw,.028);
+ input.lookEnabled=true;relative();relative();assert.equal(input.sample().yaw,.028*.64);
 });
 
 test('a late browser lock grant after visiting a menu is released without pausing again',()=>{
@@ -88,8 +88,8 @@ test('the left stick gives thrust sooner; the right stick preserves fine, bounde
  assert.equal(read(.08,.08).padTurn,0);
  const fine=read(.2,0),half=read(.5,0),full=read(1,0),pitch=read(0,-1);
  assert.ok(Math.abs(fine.yaw)>.01&&Math.abs(fine.yaw)<.04);assert.ok(half.lateral>.4&&half.lateral<.5);
- assert.ok(Math.abs(half.yaw)<.36&&Math.abs(half.yaw)>.25);assert.ok(-full.yaw>1.48&&-full.yaw<1.58);
- assert.ok(pitch.pitch>1.2&&pitch.pitch<-full.yaw);assert.equal(full.padTurn,2);assert.equal(pitch.padTurn,1);
+ assert.ok(Math.abs(half.yaw)<.23&&Math.abs(half.yaw)>.16);assert.ok(-full.yaw>.94&&-full.yaw<1.01);
+ assert.ok(pitch.pitch>.79&&pitch.pitch<-full.yaw);assert.equal(full.padTurn,2);assert.equal(pitch.padTurn,1);
  input.aimScale=.2;assert.equal(read(1,0).yaw,full.yaw*.2);
 });
 test('a diagonal is rearmed as a stick, including near the corner of the dead zone',()=>{

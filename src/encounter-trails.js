@@ -39,7 +39,7 @@ export const ENCOUNTER_TRAILS={
  titan:[
   {id:'titan-haze',body:'titan',title:'Titan’s hidden surface',radius:2.3,phase:50,phaseTolerance:50,
    instruction:'Look beyond the orange disc for a thin blue-grey layer (0–100°).',
-   finding:'Titan has a solid icy surface beneath its haze. Voyager could not see through it. In Camera, compare visible light with Cassini’s 938 nm surface mosaic.'},
+   finding:'Titan has a solid icy surface beneath its haze. Voyager could not see through it. Compare the haze in visible light with Cassini’s 938 nm surface mosaic.'},
   {id:'titan-crescent',body:'titan',title:'Light through haze',limb:true,radius:2.5,phase:152,phaseTolerance:12,
    instruction:'Circle to 140–164° and watch sunlight trace the haze beyond the dark disc.',
    finding:'Seen from the night side, Titan’s haze scatters sunlight into a bright rim beyond the solid moon.'}

@@ -47,7 +47,7 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   preferred=layout.side;dom.toggle('waypoint','offscreen',false);dom.toggle('waypoint','align-left',false);
   dom.style('waypoint','left',`${layout.left}px`);dom.style('waypoint','top',`${layout.top}px`);dom.hidden('waypoint',false);
   dom.hidden('bearing-leader',!layout.leader);
-  if(layout.leader){const l=layout.leader,d=`M${l.x1.toFixed(1)} ${l.y1.toFixed(1)}${l.elbow?`L${l.elbow.x.toFixed(1)} ${l.elbow.y.toFixed(1)}`:''}L${l.x2.toFixed(1)} ${l.y2.toFixed(1)}`;const stem=$('bearing-stem');if(stem.getAttribute('d')!==d)stem.setAttribute('d',d);}
+  if(layout.leader){const l=layout.leader,d=`M${l.x1.toFixed(1)} ${l.y1.toFixed(1)}${l.elbow?`L${l.elbow.x.toFixed(1)} ${l.elbow.y.toFixed(1)}`:''}L${l.x2.toFixed(1)} ${l.y2.toFixed(1)}`;const stem=$('bearing-stem'),anchor=$('bearing-anchor');if(stem.getAttribute('d')!==d){stem.setAttribute('d',d);if(anchor){anchor.setAttribute('cx',l.x1.toFixed(1));anchor.setAttribute('cy',l.y1.toFixed(1));}}}
  }
  function placeMarker(id,projection){
   const el=$(id),{x,y,inView}=navigationAnchor(projection);
@@ -81,8 +81,8 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   dom.text('controls-button',pad?'Hold Menu · Controls':'Hold / · Controls');renderControls();
   const context=encounterContext(game),field=game.showHud&&game.stage==='encounter'&&context.region.worlds.length>0;
   dom.hidden('field-tools',!field);if(field){
-   dom.text('recover-key',pad?'B + ↓':'Home');dom.hidden('surface-band',game.study!=='titan');
-   if(game.study==='titan'){dom.text('band-key',pad?'B + Y':'2');dom.text('band-label',world.titanIR?'938 nm · Show haze':'Visible · Reveal surface');}
+   dom.text('recover-label',`Brake & face ${BODY_DATA[context.body].name}`);dom.text('recover-key',pad?'B + D-pad ↓':'Home');dom.hidden('surface-band',game.study!=='titan');
+   if(game.study==='titan'){dom.text('band-key',pad?'B + Y':'2');dom.text('band-label',world.titanIR?'Cassini 938 nm · Show haze':'Visible · Reveal surface');}
    const approaching=game.tracking===context.body;dom.hidden('return-cue',!approaching);
    if(approaching)dom.text('return-cue',pad?(input.padLayout.stickForward?'Push left stick forward to approach.':'Hold RT to approach.'):'Hold W to approach.');
   }
@@ -92,7 +92,7 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   if(step){const key=step.control;if(controlKey!==key){controlKey=key;const guide=$('lesson-control');guide.dataset.control=key;
     if(pad){guide.innerHTML=padDiagram(input.padLayout,true);const parts={fore:['left'],strafe:['left'],triggers:['LT','RT'],turn:['right'],roll:['LB','RB']}[key];for(const id of parts)guide.querySelector(`[data-pad="${id}"]`).classList.add('active-control');}
     else guide.textContent=key;
-   }dom.style('first-flight','opacity',String(Math.round(step.opacity*100)/100));dom.text('lesson-number',step.number);dom.text('lesson-title',step.title);dom.text('lesson-cue',step.cue);dom.hidden('lesson-done',!step.done);}
+   }dom.style('first-flight','opacity',String(Math.round(step.opacity*100)/100));dom.text('lesson-number',step.number);dom.text('lesson-title',step.title);dom.text('lesson-cue',step.cue);dom.text('lesson-orientation',pad?'B brakes · Right stick turns · LB / RB roll':'Space brakes · Mouse turns · Q / E roll');dom.hidden('lesson-done',!step.done);}
   const body=world.bodies[context.body];
   dom.hidden('world-scale',!body||context.body==='voyager');
   if(!game.quietHud&&body&&context.body!=='voyager'&&(lastScaleBody!==body||performance.now()>=nextScaleAt)){

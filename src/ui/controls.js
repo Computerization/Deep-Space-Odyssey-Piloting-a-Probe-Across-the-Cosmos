@@ -19,7 +19,8 @@ export function padDiagram(layout,lesson=false){
   <path data-pad="LB" d="M169 32 Q175 23 209 27"/><path data-pad="RB" d="M283 27 Q316 23 323 32"/><circle data-pad="left" cx="183" cy="56" r="13"/><circle data-pad="right" cx="266" cy="88" r="13"/>
   <path data-pad="D-pad" d="M208 71h7v8h8v7h-8v8h-7v-8h-8v-7h8z"/><rect x="228" y="54" width="9" height="7" rx="2"/><rect data-pad="Menu" x="249" y="54" width="9" height="7" rx="2"/>
   ${face(301,44,'Y')}${face(317,59,'B')}${face(285,59,'X')}${face(301,74,'A')}</g>
-  ${lesson?'':`<g class="pad-type"><text x="190" y="19" text-anchor="middle">LT</text><text x="301" y="19" text-anchor="middle">RT</text>
+  ${lesson?`<g class="lesson-arrows" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+   <path class="axis-fore" d="M183 47v18m-4-14 4-4 4 4m-8 10 4 4 4-4"/><path class="axis-strafe" d="M174 56h18m-14-4-4 4 4 4m10-8 4 4-4 4"/><path class="axis-turn" d="M257 88h18m-14-4-4 4 4 4m10-8 4 4-4 4m-5-13v18"/></g>`:`<g class="pad-type"><text x="190" y="19" text-anchor="middle">LT</text><text x="301" y="19" text-anchor="middle">RT</text>
   <path d="M165 15h-31 M166 56h-32 M197 83h-63 M325 15h31 M281 89h75 M168 31h-34 M323 31h33 M329 59h27 M232 65v45l-10 8 M254 65l-7 10v35l10 8"/>
   <g text-anchor="end"><text x="127" y="19">${layout.stickForward?'Descend':'Move back'}</text><text x="127" y="35">LB · Roll left</text><text x="127" y="60" class="stick-label">${layout.stickForward?'Left stick · Move':'Left stick · Strafe / lift'}</text><text x="127" y="87">↑ · Next stop</text></g>
   <text x="363" y="19">${layout.stickForward?'Rise':'Move forward'}</text><text x="363" y="35">RB · Roll right</text><text x="363" y="63">Hold B · Brake</text><text x="363" y="93" class="stick-label">Right stick · Steer</text><text x="220" y="131" text-anchor="end" translate="no">View</text><text x="259" y="131" translate="no">Menu</text></g>`}

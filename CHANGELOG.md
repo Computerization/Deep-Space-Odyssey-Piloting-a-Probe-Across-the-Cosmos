@@ -1,9 +1,13 @@
 # Changelog
 
+- 2026-12-01 · Codex — 0.130.0 integrates the shared waypoint and confirmation updates with the three-page opening, visible New voyage, highlighted flight controls, gentler piloting, recovery and an inline Titan band switch. Consolidated local launchers and removed superseded distribution and preview files.
+
 - 2026-12-01 · Codex — Moved the presenter’s notes to the project root, expanded the playable-stop cues and added a package check that leaves existing release archives untouched.
 
 - 2026-12-01 · Codex — Open with three speaker-paced pages: the rotatable Voyager, the Io/Saturn photographs and the Pale Blue Dot; retain the full spacecraft study and reflect NASA’s confirmed one-light-day crossing.
 
+- 2026-12-01 · Cosmos — 0.128.2: Refined exploration guidance and spatial waypoint cues with state-colored field anchors, wider observation meters, limb anchor dots, distinct camera-follow lock highlights, clean quiet-flight scrim dismissal, mid-observation quiet-HUD protection, and completed Chinese ring/waypoint guidance translations.
+- 2026-12-01 · Cosmos — 0.128.1: Refined UI transitions and button micro-animations across the exhibit, HUD, drawers, instruments, and epilogue, and redesigned the "New voyage" confirmation dialog as a centered archival checkpoint plate while preserving fullscreen launch, Earth night detail, deep-space sky, and Golden Record epilogue.
 - 2026-11-30 · Codex — Kept flight live when a spare controller disconnects; losing the pilot’s controller still pauses the voyage.
 - 2026-11-30 · Codex — Replaced the title menu with a five-part Voyager exhibit, taught first-flight movements one at a time, and kept the pilot at the controls while checking buttons or crossing between encounters.
 - 2026-11-30 · Codex — Made left-stick forward/back the default, preserved trigger drive as Classic, and tied flight prompts, the button diagram and maneuver coaching to the saved layout.

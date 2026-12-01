@@ -33,10 +33,11 @@ try{
  await wait(()=>document.querySelector('#panel[data-view=pause]')?.checkVisibility());
  await page.evaluate(()=>{pad.connected=true;dispatchEvent(Object.assign(new Event('gamepadconnected'),{gamepad:pad}));});
  assert.equal(await page.evaluate(()=>__cosmos.game.mode),'panel');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cosmos-voyager-save-v2')).pilot.introStep),1);
- await page.reload();await wait(()=>window.__cosmos);await tap(0);await stage('encounter');await wait(()=>document.querySelector('#lesson-number').textContent==='02 / 05'&&document.querySelector('#first-flight').checkVisibility());
+ await page.reload();await wait(()=>window.__cosmos);await tap(13);await tap(13);await tap(0);await stage('encounter');await wait(()=>document.querySelector('#lesson-number').textContent==='02 / 05'&&document.querySelector('#first-flight').checkVisibility());
  for(const [i,control] of [[2,'side'],[3,'lift'],[4,'turn'],[5,'roll']]){
   await wait(n=>document.querySelector('#lesson-number').textContent===`0${n} / 05`&&document.querySelector('#lesson-done').hidden,i);
   if(!zh){const cues={side:/left stick sideways/i,lift:/right trigger \(RT\).*left \(LT\)/i,turn:/right stick to turn/i,roll:/LB rolls left, RB rolls right/i};assert.match(await page.locator('#lesson-cue').innerText(),cues[control]);}
+  assert.equal(await page.locator('#lesson-control .active-control').count(),({side:1,lift:2,turn:1,roll:2})[control]);
   if(control==='turn'){await axes([0,0,.16,0]);await page.waitForTimeout(850);assert.ok(await page.locator('#lesson-done').isHidden());}
   if(control==='side')await axes([.7,0,0,0]);else if(control==='turn')await axes([0,0,.6,0]);else await press(control==='lift'?7:4,true);
   await wait(()=>document.querySelector('#lesson-done').checkVisibility());await axes([0,0,0,0]);if(control==='lift'||control==='roll')await press(control==='lift'?7:4,false);
@@ -58,5 +59,8 @@ try{
  const delta=sign=>Math.hypot(...restored.map((v,i)=>v-sign*saved.attitude[i]));assert.ok(Math.min(delta(1),delta(-1))<1e-12,'held passage restores the saved orientation');
  await tap(13);await wait(()=>!__cosmos.game.transit.helm.manual);await tap(1);await wait(()=>!__cosmos.game.timePaused);
  await axes([0,-.75,.7,0]);await wait(()=>__cosmos.game.transit.helm.manual);await tap(12);await stage('encounter');await wait(()=>__cosmos.game.drive.z<-.45&&__cosmos.game.angular.y<-.2);assert.equal(await page.evaluate(()=>__cosmos.game.chapter),1);await shot('arrival-turn');
+ await axes([0,0,0,0]);await press(1,true);await tap(13);await press(1,false);await wait(()=>__cosmos.game.tracking==='jupiter'&&__cosmos.game.player.velocity.length()<1);
+ const range=()=>page.evaluate(()=>__cosmos.game.player.position.distanceTo(__cosmos.world.bodyPositions.jupiter));const far=await range();await axes([0,-.6,0,0]);await wait(initial=>__cosmos.game.player.position.distanceTo(__cosmos.world.bodyPositions.jupiter)<initial-3,far);await axes([0,0,0,0]);
+ await tap(12);await stage('transit');await tap(12);await wait(()=>__cosmos.game.stage==='encounter'&&__cosmos.game.study==='titan'&&__cosmos.input.titanBandEnabled);const titanView=await page.evaluate(()=>__cosmos.game.view);await press(1,true);await tap(3);await press(1,false);await wait(()=>__cosmos.world.titanIR);assert.equal(await page.evaluate(()=>__cosmos.game.view),titanView);await shot('titan-ir-in-flight');await press(1,true);await tap(3);await press(1,false);await wait(()=>!__cosmos.world.titanIR);await shot('titan-visible-in-flight');
  assert.deepEqual(errors,[]);console.log(`${zh?'Chinese':'English'}, ${padOnly?'pad only':'pad plus keyboard/mouse and pointer lock'}: opening exhibit, five prompted actions, drift rejection, checkpointed lesson, live reference during flight and passage, steering, pace, strafe, recenter, held-stick arrival and reload passed.`);
 }finally{await browser.close();}

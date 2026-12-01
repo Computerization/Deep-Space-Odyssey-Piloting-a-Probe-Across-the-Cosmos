@@ -329,13 +329,18 @@ export const titanAtmosphereFragment=`
   if(occluder.w>0.){vec3 delta=occluder.xyz-q;float along=dot(delta,sun);if(along>0.)eclipse=smoothstep(occluder.w-along*sunAngle,occluder.w+along*sunAngle,length(delta-sun*along));}
   vec3 direct=visible*exp(-lower*column.x-upper*column.y);
   // Broad illumination from neighbouring sunlit haze fades across twilight.
-  float sky=.32*smoothstep(-.22,.58,mu0)*(.55+.45*max(mu0,0.));
+  float sunHeight=smoothstep(-.12,.92,mu0);
+  float sky=.25*smoothstep(-.22,.52,mu0)*(.30+.70*sunHeight);
   vec3 base=lower*density.x,detached=upper*density.y,coeff=base+detached;
   vec3 segment=exp(-coeff*stepSize*radius);
   // Voyager's northern hood absorbs more sunlight. Use planet-fixed latitude;
   // the detached, optically thin layer keeps its own colour and phase curve.
-  float lat=q.y/r,hood=.62*smoothstep(-.2,.48,lat)+.38*smoothstep(.70,.94,lat);
-  vec3 amber=mix(vec3(.98,.58,.245),vec3(.74,.40,.175),hood);
+  float lat=q.y/r,hood=.56*smoothstep(-.07,.18,lat)+.44*smoothstep(.64,.88,lat);
+  // Broad midlatitude absorption and the dark polar hood seen by Voyager.
+  // These are atmospheric brightness variations, not topographic relief.
+  float belt=exp(-((lat-.43)/.17)*((lat-.43)/.17));
+  vec3 amber=mix(vec3(1.,.63,.275),vec3(.68,.33,.125),hood)*(1.-.085*belt);
+  amber*=mix(.64,1.08,sunHeight);
   vec3 source=base*mix(amber,vec3(.65),titanBand)*(direct*phase+sky)+detached*direct*upperPhase;
   radiance+=through*(1.-segment)*source/max(coeff,vec3(.0000001))*eclipse*1.45;
   through*=segment;if(max(max(through.r,through.g),through.b)<.001)break;

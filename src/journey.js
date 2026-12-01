@@ -17,7 +17,7 @@ export function approachLeg(position,goal,center,radius){
  const rotation=new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(from.clone().normalize(),to.clone().normalize()),.26/angle);
  return from.normalize().applyQuaternion(rotation).multiplyScalar(Math.max(radius*1.5,position.distanceTo(center),to.length())).add(center);
 }
-export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,openStory,recordView,save,onDiscovery=()=>{}}){
+export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,openStory,stationAction,recordView,save,onDiscovery=()=>{}}){
  let step=0,visit='',launch=null,goal=null,ready=false,completed=false,recording=false,completedAge=0,storyHeard=false,heading=0,remaining=0,orbitKey=null,orbitAngle=0,rangeKey='W';
  const hold=new ObservationHold(),holdSeconds=2.4,driveForward=new V(),cameraInverse=new THREE.Quaternion();let reading='',departure=null,freshDeparture=false,subjectVisible=true;
  const dom=createDomWriter(ui),film=ui('launch-film');
@@ -178,7 +178,10 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
  async function interact(){
   if(game.stage!=='encounter'||recording)return;
   const stop=hint();
-  if(!stop){if(game.chapter>=3)openStory(['pale','plasma','signal'][game.chapter-3]);else if(game.study)transfer({chapter:game.chapter,study:null,name:BODY_DATA[CHAPTERS[game.chapter].body].name});return;}
+  if(!stop){
+   if(game.chapter>=3){if(!stationAction())openStory(['pale','plasma','signal'][game.chapter-3]);}
+   else if(game.study)transfer({chapter:game.chapter,study:null,name:BODY_DATA[CHAPTERS[game.chapter].body].name});return;
+  }
   if(completed&&!stop.story&&game.study&&nextDiscovery(trail(),game.experience.seen,step)===trail().length){transfer({chapter:game.chapter,study:null,name:BODY_DATA[CHAPTERS[game.chapter].body].name});return;}
   if(completed){if(stop.story&&!storyHeard){storyHeard=true;openStory(stop.story);return;}select(nextDiscovery(trail(),game.experience.seen,step));save();return;}
   if(stop.study){transfer({chapter:game.chapter,study:stop.study,name:BODY_DATA[stop.study].name});return;}
@@ -201,15 +204,16 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
   const opening=(!freshDeparture||departure==='thrust')&&!game.tracking&&!game.destination&&game.chapter===0&&!game.study&&step===0&&!completed&&game.chapterTime<7&&!game.experience.seen.some(id=>id.startsWith('trail-earth-'));
   dom.toggle('hud','arrival-flight',opening);
   const lost=!!stop&&!stop.study&&!completed&&!subjectVisible&&!game.tracking&&!game.destination;
-  const cue=`${pad}:${layout.id}:${step}:${completed}:${departure}:${game.guidance}:${game.tracking}:${lost}:${game.tracking?orbitKey:''}:${game.experience.seen.length}`;
+  const observing=!!stop&&!completed&&hold.subject===step&&hold.seconds>.15;
+  const cue=`${pad}:${layout.id}:${step}:${completed}:${departure}:${game.guidance}:${game.tracking}:${lost}:${game.journeyNear}:${game.tracking?orbitKey:''}:${game.experience.seen.length}`;
   if(cue!==lastCue){lastCue=cue;glance();}
-  const quiet=game.chapterTime>=readUntil&&!game.practice&&!game.proximityLimited&&!game.observing;
+  const quiet=game.chapterTime>=readUntil&&!game.practice&&!game.proximityLimited&&!game.observing&&!observing;
   game.quietHud=quiet;dom.toggle('hud','quiet-flight',quiet);dom.toggle('hud','first-approach',!!departure&&!completed);
   dom.toggle('hud','quiet-novice',!game.pilot?.skills.roll&&game.chapter===0&&!game.study);
 
   let title=stop?.title||['','','','Look back at Earth','Interstellar space','One light-day'][game.chapter];
   const framing=!!stop&&!completed&&hold.subject===step&&(hold.seconds>0||game.journeyNear);
-  let copy=stop?(completed?stop.finding:framing?'':game.journeyNear?`${key('L')} · Face the world.`:stop.instruction):game.chapter===3?'Earth filled less than a pixel. Open Voyager’s original photograph.':game.chapter===4?'Listen to the pitch of the plasma waves.':game.chapter===5?'Send a command from Earth. How long until its reply arrives?':'';
+  let copy=stop?(completed?stop.finding:framing?'':game.journeyNear?`${key('L')} · Face the world.`:stop.instruction):game.chapter===3?'Look along the narrow band of light.':game.chapter===4?'Listen to the pitch of the plasma waves.':game.chapter===5?'Send a command from Earth. How long until its reply arrives?':'';
   if(!stop&&game.chapter>=3&&game.experience.seen.includes(`${game.chapter}:0`))copy=['You found Earth in the beam of sunlight.','You heard the pitch rise in denser plasma.','Two days passed on Earth before the reply came home.'][game.chapter-3];
   if(stop&&!stop.study&&!completed&&!framing&&!game.journeyNear){
    const following=game.tracking===stop.body;
@@ -226,15 +230,17 @@ export function createJourney({game,world,ui,input,depart,transfer,finishLaunch,
    else if(departure==='braking')copy='Approach slowing. Look along the blue rim.';
    else copy='Hold the thin blue rim in view.';
   }
+  if(quiet&&stop&&!completed&&!lost&&!departure&&!framing)copy=stop.instruction;
   dom.text('journey-marker',title);dom.hidden('journey-marker',!title);dom.text('journey-caption',copy);dom.hidden('journey-caption',!copy);
   dom.text('journey-reading',reading);dom.hidden('journey-reading',opening||completed||!reading);
-  const observing=!!stop&&!completed&&hold.subject===step&&hold.seconds>.15;
+  const guideState=completed?'complete':observing?(hold.steady?'observing':'reframing'):game.journeyNear?'near':'seeking';
+  dom.dataset('journey-direction','state',guideState);
   dom.hidden('field-feedback',opening||(!observing&&!completed));dom.text('field-status',completed?'In your journal':hold.steady?'Observing':'Reframing');
   dom.childStyle('field-feedback-meter','transform',`scaleX(${completed?1:Math.min(1,hold.seconds/holdSeconds).toFixed(2)})`);
   const exhausted=completed&&nextDiscovery(trail(),game.experience.seen,step)>=trail().length;
   const actionLabel=recording?'Saving…':stop?completed?(stop.story&&!storyHeard?'X · Listen':exhausted&&game.study?'X · Return':'X · Next'):stop.study?`X · ${BODY_DATA[stop.study].name} →`:'X · Photograph':game.chapter>=3?`X · ${['Open photograph','Listen','Send a signal'][game.chapter-3]}`:game.study?'X · Return':'';
   dom.text('journey-action',actionLabel);
-  dom.hidden('journey-action',!actionLabel||opening||(exhausted&&!game.study&&!(stop.story&&!storyHeard))||!!stop&&!completed&&!ready&&!stop.study);
+  dom.hidden('journey-action',(!stop&&game.chapter>=3)||!actionLabel||opening||(exhausted&&!game.study&&!(stop.story&&!storyHeard))||!!stop&&!completed&&!ready&&!stop.study);
   dom.hidden('depart',false);dom.text('depart',`${pad?'D-pad ↑':'N'} · ${next?next.name:'Future outlook'}`);
   dom.text('chapter-date',voyageStop(game).captionDate);
   dom.hidden('chapter-date',game.chapterTime>15);

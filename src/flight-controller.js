@@ -112,7 +112,7 @@ function advanceManualFlight(game,world,sample,frameDt,region,spinMode){
  // Sublinear scaling makes a giant take longer to traverse than a moon.
  // Shift remains a deliberate faster cruise; local flight is still assisted.
  const scale=.72*Math.min(1.35,Math.sqrt(BODY_DATA.earth.radius/radius));
- const speed=(worlds.length?.60:1)*scale*Math.min(80000,Math.max(radius*.025,clearance*.32))*(game.precision?.25:1)*game.cruise;
+ const speed=(worlds.length ? .60:1)*scale*Math.min(80000,Math.max(radius*.025,clearance*.32))*(game.precision?.25:1)*game.cruise;
  game.boosting=!!sample.boost&&game.thrust>0;
  const camera=rotation.copy(p.quaternion).multiply(game.look);
  const demand=inputVector.set(sample.lateral,sample.vertical,-sample.thrust);
@@ -133,7 +133,7 @@ function advanceManualFlight(game,world,sample,frameDt,region,spinMode){
  }else demand.copy(game.drive).applyQuaternion(camera);
  // Thrust changes momentum; letting go leaves a coast. The local exploration
  // speed envelope is assisted, while Space supplies an explicit braking force.
- const acceleration=speed*(worlds.length?.34:.64);game.braking=!!sample.brake;
+ const acceleration=speed*(worlds.length ? .34:.64);game.braking=!!sample.brake;
  // Real gravitational acceleration per simulation second, independent of
  // the deliberately assisted engine. Braking actively counters the drift.
  p.velocity.addScaledVector(localGravity(p.position,world.bodyPositions,region,gravityVector),dt*.5);

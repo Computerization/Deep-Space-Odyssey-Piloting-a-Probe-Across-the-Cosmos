@@ -222,6 +222,8 @@ The green channel of `earth-water-lights.webp` uses the [NASA Earth Observatory 
 
 The cloud atlas has a visible source discontinuity at ±180°. A 48-texel-wide overlap at the global 8K scale joins the two observed swaths; the same coordinates apply to regional detail, inferred height and cast shadows. Cloud shapes in this narrow strip are a reconstruction, not additional observations.
 
+Titan’s visible-light renderer uses [Voyager 1’s hemispheric contrast](https://science.nasa.gov/photojournal/titans-brighter-southern-hemisphere/) and polar hood as qualitative guides. The simulated contrast varies with solar elevation and latitude; it is not a measured local weather map. The switch to 938 nm keeps the viewpoint fixed and uses the Cassini surface mosaic described below.
+
 ### Depth, Earth air and Titan’s surface (0.119)
 
 The discrete stellar layer uses parallaxes in milliarcseconds from [ESA’s Hipparcos Catalogue, I/239](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239). Of the 5,044 displayed stars, 4,297 have an unambiguous positional match within 15 arcseconds, a magnitude difference below 0.6, and positive parallax with fractional error below 20%. The rest retain their catalogue direction. The diffuse plate is not a 3D map of the Galaxy. Dark adaptation is a presentation response, not a calibrated human-eye exposure.

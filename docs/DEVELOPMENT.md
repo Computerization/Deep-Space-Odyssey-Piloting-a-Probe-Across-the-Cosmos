@@ -1,3 +1,9 @@
+# Development and verification
+
+## Exhibition rehearsal
+
+Run `npm test`, `python3 docs/package-demo.py --check-only` and `python3 tests/launcher-reuse.py`. With the local server running, use `node tests/mission-briefing.mjs` for the title and save choices, `node tests/live-flight.mjs --pad-only` for controller lessons, `node tests/outer-voyage.mjs --offline` for the three in-flight instruments, and `node tests/continuous-flight.mjs --offline` for the voyage. `COSMOS_TEST_URL` selects a different local server. Run `node tests/encounter-realism.mjs` to inspect Titan at a fixed pose in both bands.
+
 ## Controller flight and projection
 
 `node tests/live-flight.mjs --pad-only` is the English exhibition check: it uses only simulated Xbox axes and buttons from title to arrival. It exercises the opening exhibit, right-stick rotation, all five action-gated steps, reading time, drift rejection, spare versus active controller disconnection, resuming a partially completed lesson, the press-and-hold reference without pausing, and manual flight through a transfer, reload and arrival. Omit `--pad-only` to also exercise the keyboard, pointer lock and clickable controls. `--zh` is an optional translation check. Set `COSMOS_REVIEW_DIR` for ordinary-lens captures at 1280 × 800 and 1024 × 640. `node tests/mission-briefing.mjs` checks three manual pages, real local image decoding, keyboard rotation, Earth locator, reduced motion, language, compact layout and launch. Set `COSMOS_REVIEW_DIR` for its projector captures. `node tests/studio-loading.mjs` holds the ephemeris request to test early inspection; `node tests/spacecraft-plate.mjs` checks all five frames, held-frame reuse and geometry disposal. The latter also accepts `COSMOS_REVIEW_DIR` for images and its report.
@@ -91,7 +97,7 @@ For an individual change, choose the checks that exercise its effects. For relea
 
 Cosmos runs directly from its editable source. Start it with `npm start` or `python3 launcher/server.py`; open `http://127.0.0.1:4173`. `npm test` runs the dependency-free unit suite. The game needs no package installation or external assets.
 
-The [architecture](ARCHITECTURE.md) identifies each system's owner. The [repair list](REPAIR-STATUS.md) records current findings. Full revision measurements remain in `docs/revisions/experience-audit-v13.md` in the development workspace. Historical evidence describes its recorded source, not every later release.
+The [architecture](ARCHITECTURE.md) identifies each system's owner. The [repair list](REPAIR-STATUS.md) records historical findings at their stated revisions. Full revision measurements remain in `docs/revisions/experience-audit-v13.md` in the development workspace. Historical evidence describes its recorded source, not every later release.
 
 The development checkout includes `python -m unittest discover -s tests -p test_launcher.py` to check Chrome preference and fallback without opening a personal profile.
 

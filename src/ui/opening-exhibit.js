@@ -3,7 +3,7 @@ import {briefing} from './mission-briefing.js';
 
 export function createOpeningExhibit(world,ui){
  const model=createSpacecraftPlate(world,ui),stage=ui('briefing-stage'),landing=ui('landing'),mark=ui('briefing-locator');
- let study=false,page=0,part=0,figure=false,pad;
+ let study=false,page=0,part=0,figure=false,pad,legendMotion;
  const current=()=>study?plates[part]:briefing[page];
  function locatorLabel(){
   const marked=mark.getAttribute('aria-pressed')==='true';mark.textContent=`${pad?'Y':'C'} · ${marked?'Hide marker':'Mark Earth'}`;
@@ -16,7 +16,10 @@ export function createOpeningExhibit(world,ui){
   const gamepad=device==='gamepad';if(pad!==gamepad){pad=gamepad;ui('craft-next').textContent=pad?'D-pad → · Next part':'Next part →';locatorLabel();}
   model.pilot(sample,dt,device,covered||figure);
  }
- function show(){
+ function show(animate=true){
+  const legend=ui('craft-title').parentElement;
+  if(animate&&legend.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){legendMotion?.cancel();legendMotion=legend.animate([{opacity:.28,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});}
+
   const p=current();figure=!!p.draw;
   landing.classList.toggle('showing-figure',figure);ui('craft-stage').hidden=figure;ui('craft-gesture').hidden=figure;
   stage.hidden=!figure;ui('briefing-credit').hidden=!figure;ui('launch-print').hidden=study||page!==0;
@@ -31,6 +34,6 @@ export function createOpeningExhibit(world,ui){
  function advance(n){if(study)part=(part+n+plates.length)%plates.length;else {const target=Math.max(0,Math.min(briefing.length-1,page+n));if(target===page)return;page=target;}show();}
  ui('craft-prev').onclick=()=>advance(-1);ui('craft-next').onclick=()=>advance(1);mark.onclick=toggleLocator;
  ui('exhibit-switch').onclick=()=>{study=!study;ui('studio-options').open=false;show();(ui('craft-next').hidden?mark:ui('craft-next')).focus();};
- show();
+ show(false);
  return {advance,toggleLocator,release:model.release,render:()=>{if(!figure)model.render();},pilot};
 }

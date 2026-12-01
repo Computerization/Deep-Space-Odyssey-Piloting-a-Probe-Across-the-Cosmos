@@ -56,7 +56,10 @@ if(settings.spinMode!=='reference')settings.spinMode='exploration';
 settings.padLayout=gamepadLayout(settings.padLayout).id;
 settings.language=chooseLanguage(settings.language,navigator.language);
 const language=installLanguage(document,settings.language);
-const outerStation=createOuterStation($);
+let stationAudio=null;
+const outerStation=createOuterStation($,{onFind:outerFinding,stopBand(){if(stationAudio){audio.stopRecordings();stationAudio=null;}},playBand(seconds){
+ audio.stopRecordings();const clip=new Audio('assets/archive/interstellar-plasma-compact.mp4');stationAudio=clip;audio.attachRecording(clip);clip.currentTime=seconds;clip.play().catch(()=>{});
+}});
 function changeLanguage(value){settings.language=value;language.set(value);persistSettings();}
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
 let steadyPassages=false;
@@ -140,13 +143,15 @@ function syncSoundButtons(){
 function taskPoint(){const t=CHAPTERS[game.chapter].tasks[game.task];if(!t?.point)return null;return t.frameBody?world.fromFrame(world.getFrame(t.frameBody),t.point,BODY_DATA[t.frameBody].radius):world.fromFrame(game.frame,t.point,game.radius);}
 function observationRadius(){const t=CHAPTERS[game.chapter].tasks[game.task];return t?t.zone*(t.frameBody?BODY_DATA[t.frameBody].radius:game.radius):0;}
 function targetPosition(){const t=CHAPTERS[game.chapter].tasks[game.task];return t?(t.aim?world.fromFrame(world.getFrame(t.target),t.aim,BODY_DATA[t.target].radius):world.bodyPositions[t.target]):null;}
+function savedSummary(state){
+ return state.stage==='launch'?'Launch · Earth':state.stage==='transit'&&state.transit?.name?`En route to ${state.transit.name}`:CHAPTERS[state.chapter]?encounterContext(state).title:'Your voyage';
+}
 function refreshLanding(){
  const state=safeReadStorage('cosmos-voyager-save-v2'),hasSave=!!state?.position;
  $('continue').hidden=!hasSave;$('resume-context').hidden=!hasSave;
  $('begin').textContent='New voyage';
  if(hasSave){
-  const chapter=state.stage==='launch'?'Launch · Earth':state.stage==='transit'&&state.transit?.name?`En route to ${state.transit.name}`:CHAPTERS[state.chapter]?encounterContext(state).title:'Your voyage';
-  $('resume-context').textContent=chapter;
+  $('resume-context').textContent=savedSummary(state);
  }
 }
 function openStudioControls(){
@@ -161,9 +166,13 @@ function menuScene(){game.look.identity();world.setEpoch(0);const f=world.getFra
 // A title-screen visit is read-only until the player chooses to replace an
 // existing checkpoint. Journal photographs and preferences live separately.
 function requestVoyage(stop=null){
- if(!$('landing').hidden&&safeReadStorage('cosmos-voyager-save-v2')?.position){
+ const state=safeReadStorage('cosmos-voyager-save-v2');
+ if(!$('landing').hidden&&state?.position){
+  $('studio-options').open=false;
   const label=!stop?'Start a new voyage':`Start at ${stop.name}`;
-  openPanel('replace-voyage','Replace the current flight?',`<p class="lead">${label} and replace your saved ${stop?'position':'position and fieldwork progress'}.</p><p>Your journal photographs and settings will stay.</p><div class="panel-actions"><button class="primary" data-action="resume">Keep current flight</button><button data-action="replace-voyage" data-value="${stop?.id??'launch'}">${label}</button></div>`);
+  const current=savedSummary(state);
+  const date=state.stage==='launch'?'5 September 1977':state.study==='titan'?'12 November 1980':state.stage==='encounter'&&CHAPTERS[state.chapter]?.date||'';
+  openPanel('replace-voyage','Replace the current flight?',`<div class="replace-checkpoint"><span class="eyebrow">Saved flight</span><div><strong>${current}</strong>${date?`<small>${date}</small>`:''}</div></div><p class="lead">${label} and replace your saved ${stop?'position':'position and fieldwork progress'}.</p><p class="replace-preserve">Your journal photographs and settings will stay.</p><div class="panel-actions replace-actions"><button class="primary" data-action="resume">Keep current flight</button><button class="replace-confirm" data-action="replace-voyage" data-value="${stop?.id??'launch'}">${label}</button></div>`);
   $('panel-content').querySelector('[data-action=resume]').focus();return;
  }
  enterVoyage(stop);
@@ -294,8 +303,10 @@ function openPanel(type,title,content){
  if(game.mode==='play')save();
  clearToast();
  if(game.mode!=='panel'){wasMode=game.mode;previousFocus=document.activeElement;panelParents.length=0;}
+ const switching=!$('panel').hidden&&panelType!==type;
  audio.stopRecordings();$('panel').querySelectorAll('audio,video').forEach(m=>m.pause());game.mode='panel';input.inMenu=true;panelRevision++;$('panel').dataset.view=type;game.angular.set(0,0,0);panelType=type;input.releasePointer();input?.clear();audio.setPaused(type!=='flight-record');
  $('panel-title').textContent=title;$('panel-content').innerHTML=content;$('panel').hidden=false;
+ if(switching&&!motionPreference.matches&&$('panel-title').animate){$('panel-title').animate([{opacity:.32,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.22,1,.36,1)'});}
  $('panel').scrollTop=0;$('panel-close').focus();
  bindPanelActions();if(type==='pause')$('panel-content').querySelector('[data-action=resume]')?.focus();
 }
@@ -676,7 +687,7 @@ function frame(now){
  }
  const passage=$('passage'),hidePassage=game.mode==='landing'||(game.stage!=='launch'&&game.stage!=='transit');
  if(passage.hidden!==hidePassage)passage.hidden=hidePassage;
- if(game.mode==='play'){updateHud(dt,sample);experienceGuide.render();journey.render();school.draw();flyby.update();outerStation(game,world);}
+ if(game.mode==='play'){updateHud(dt,sample);experienceGuide.render();journey.render();school.draw();flyby.update();outerStation.render(game,world);}
  if(game.mode==='play'){audio.updateFlight({passage:game.stage==='launch'?'opening':game.chapter>=3?'outer':'encounter',altitudeRatio:game.flightReadout?game.flightReadout.range/BODY_DATA[game.flightReadout.id].radius:100,observing:game.observing>0,progress:game.observing/(game.observation?.duration||2.8),transit:game.stage==='transit',risk:game.flightReadout?.risk,sunlight:world.sunlightFraction},dt);}
  fpsFrames++;fpsTimer+=rawDt;if(fpsTimer>1){game.fps=fpsFrames/fpsTimer;fpsFrames=0;fpsTimer=0;}
  game.frameCount++;
@@ -751,7 +762,7 @@ async function init(){
   flightReview=createFlightReview({game,world,history:flightHistory,ui:$,openPanel,closePanel,save});
   transitController=createTransitController({game,world,input,ui:$,isSteady:()=>steadyPassages,arrive:(index,study,arrival)=>{startChapter(index,0,study,{arrival});}});
   experienceGuide=createExperienceGuide({game,world,ui:$});
-  journey=createJourney({game,world,ui:$,input,depart:()=>beginTransit(),transfer:target=>beginTransit(0,target),finishLaunch:()=>{seedEncounterCoast(game,world);flightHistory.reset(game);world.followReady=false;input.rearm();save();},openStory,recordView:recordExploration,save,onDiscovery:()=>audio.cue('observe')});
+  journey=createJourney({game,world,ui:$,input,depart:()=>beginTransit(),transfer:target=>beginTransit(0,target),finishLaunch:()=>{seedEncounterCoast(game,world);flightHistory.reset(game);world.followReady=false;input.rearm();save();},openStory,stationAction:()=>outerStation.act(),recordView:recordExploration,save,onDiscovery:()=>audio.cue('observe')});
   wire();input.bindObserve($('observe-action'));
   world.setQuality(settings.quality);spacecraftPlate=createOpeningExhibit(world,$);
   let previewTime=performance.now();const previewModel=()=>{

@@ -88,7 +88,7 @@ test('close-pass assistance removes inward drift while retaining escape and side
  const s=setup(),r=BODY_DATA.earth.radius;s.game.player.position.set(0,0,r*(CLOSE_PASS.earth+.02));s.game.player.velocity.set(500,0,-600);
  advance(s,{thrust:1},4);
  assert.ok(s.game.player.position.length()>=r*CLOSE_PASS.earth-1e-6);
- assert.ok(s.game.player.position.x>1000,'the boundary permits a sideways pass');
+ assert.ok(s.game.player.position.x>500,'the boundary preserves at least one second of the initial sideways drift');
  const before=s.game.player.position.length();advance(s,{thrust:-1},2);
  assert.ok(s.game.player.position.length()>before,'retreat works immediately');
 });
@@ -172,5 +172,15 @@ test('an unpowered approach eases before either exploration limit without stoppi
   s.game.player.position.set(0,0,edge+(outer?-240:240));s.game.player.velocity.set(80,0,outer?900:-900);
   advance(s,{},.15);assert.ok(Math.abs(s.game.player.velocity.z)<800);assert.ok(Math.abs(s.game.player.velocity.z)>50);assert.ok(s.game.player.velocity.x>75);
   assert.ok(outer?s.game.player.position.length()<edge:s.game.player.position.length()>edge);
+ }
+});
+
+test('two seconds retreating from the arrival view stay within five percent of starting range',()=>{
+ for(const [chapter,id,other,distance] of [[0,'earth','moon',1.8],[1,'jupiter','io',1.67]]){
+  const state=setup(),{game,world}=state,r=BODY_DATA[id].radius;
+  game.chapter=chapter;world.bodyPositions={[id]:new Vector3(),[other]:new Vector3(1e6,0,0)};
+  game.player.position.set(0,0,r*distance);game.tracking=id;const start=game.player.position.length();advance(state,{thrust:-1},2);
+  const change=game.player.position.length()/start-1;assert.ok(change>0&&change<.05,`${id}: ${(change*100).toFixed(2)}%`);
+  advance(state,{brake:true},3);assert.ok(game.player.velocity.length()<1);
  }
 });
