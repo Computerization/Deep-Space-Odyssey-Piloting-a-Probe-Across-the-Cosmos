@@ -6,7 +6,7 @@ const groups = layout => ({
  ],
  gamepad: [
   ['Fly', [['Turn', 'Right stick'], ['Forward / backward flight', layout.forward.pair], ['Strafe left / right', layout.keys['A / D']], ['Rise or descend', layout.rise.pair], ['Roll', 'LB / RB'], ['Faster flight', 'Hold LB + RB']]],
-  ['Flight & camera', [['Brake', 'Hold B'], ['Take photograph', 'Left-stick click'], ['Flight maneuvers', 'Hold D-pad ↓'], ['Coast in fast local time (120×)', 'Hold View'], ['Flyby contact sheet', 'Pause menu'], ['Lens', 'D-pad ← / →'], ['First / third person; free look', 'Y / right-stick click'], ['Follow / release subject', 'Tap D-pad ↓']]],
+  ['Flight & camera', [['Brake', 'Hold B'], ['Take photograph', 'Left-stick click'], ['Flight maneuvers', 'Hold D-pad ↓'], ['Coast in fast local time (120×)', 'Hold View'], ['Flyby contact sheet', 'View → Encounter'], ['Lens', 'D-pad ← / →'], ['First / third person; free look', 'Y / right-stick click'], ['Follow / release subject', 'Tap D-pad ↓']]],
   ['More controls', [['Fieldwork / discovery', 'X'], ['Continue voyage', 'D-pad ↑'], ['Record another view', 'Hold A'], ['Voyage', 'Tap View'], ['Fine control & interface', 'Menu → Settings'], ['Flight instruments', 'Menu → Settings'], ['Pause', 'Menu'], ['Select / back in menus', 'A / B']]]
  ]
 });

@@ -24,7 +24,7 @@ export const CHAPTERS = [
   {id:'pale',title:'A pale blue dot',eyebrow:'THE FAMILY PORTRAIT',date:'14 February 1990',epoch:4,body:'voyager',music:'distance',au:40.5,
    intro:'Turn around. Home is somewhere in this darkness.',
    tasks:[
-    {name:'Find Earth’s bearing',target:'earth',point:null,zone:Infinity,fact:'Our distant home',text:'From billions of kilometres away, Earth occupied less than a pixel in Voyager’s narrow-angle image.',detail:'The historic Pale Blue Dot is shown in the archive after you observe. It was made with the narrow-angle camera and coloured filters. The simulated camera does not enlarge Earth into a visible globe.',archive:true}
+    {name:'Find Earth’s bearing',target:'earth',point:null,zone:Infinity,fact:'Our distant home',text:'From billions of kilometres away, Earth occupied less than a pixel in Voyager’s narrow-angle image.',detail:'The opening exhibit shows the original observation. Here a tiny blue-white point marks Earth’s direction in the simulated sky; its brightness is chosen for visibility.',pointSource:true,archive:true}
    ]},
   {id:'interstellar',title:'Beyond the solar wind',eyebrow:'INTERSTELLAR SPACE',date:'25 August 2012',epoch:5,body:'voyager',music:'distance',au:121.7,
    intro:'The boundary is measured, rather than seen.',

@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-01 · Codex — 0.131.0 labels the Sun at its visible sightline through local flight and cruise, puts the seven-stop route on the title and flight views, reduces Pause to three routine choices plus personally taken photos and moves physical encounter tasks and science prompts to the lower margin. At the 1990 stop pilots identify Earth in the simulated sky; the opening keeps the archival photograph.
+
 - 2026-12-01 · Codex — 0.130.0 integrates the shared waypoint and confirmation updates with the three-page opening, visible New voyage, highlighted flight controls, gentler piloting, recovery and an inline Titan band switch. Consolidated local launchers and removed superseded distribution and preview files.
 
 - 2026-12-01 · Codex — Moved the presenter’s notes to the project root, expanded the playable-stop cues and added a package check that leaves existing release archives untouched.

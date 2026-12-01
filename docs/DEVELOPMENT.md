@@ -2,7 +2,7 @@
 
 ## Exhibition rehearsal
 
-Run `npm test`, `python3 docs/package-demo.py --check-only` and `python3 tests/launcher-reuse.py`. With the local server running, use `node tests/mission-briefing.mjs` for the title and save choices, `node tests/live-flight.mjs --pad-only` for controller lessons, `node tests/outer-voyage.mjs --offline` for the three in-flight instruments, and `node tests/continuous-flight.mjs --offline` for the voyage. `COSMOS_TEST_URL` selects a different local server. Run `node tests/encounter-realism.mjs` to inspect Titan at a fixed pose in both bands.
+Run `npm test`, `python3 docs/package-demo.py --check-only` and `python3 tests/launcher-reuse.py`. With the local server running, use `node tests/mission-briefing.mjs` for the title and save choices, `node tests/live-flight.mjs --pad-only` for controller lessons, `node tests/outer-voyage.mjs --offline` for the in-sky Earth and Sun bearings, plasma and radio instruments, and `node tests/continuous-flight.mjs --offline` for the voyage. `COSMOS_TEST_URL` selects a different local server. Run `node tests/encounter-realism.mjs` to inspect Titan at a fixed pose in both bands.
 
 ## Controller flight and projection
 

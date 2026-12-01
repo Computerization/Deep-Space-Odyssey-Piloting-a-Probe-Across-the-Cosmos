@@ -124,8 +124,9 @@ Centre the left stick.|松开左摇杆，让它回中。
 Controller guide|手柄按键图
 Menu → Y|菜单键 → Y
 Strafe / lift|平移 / 升降
-Menu → Flyby contact sheet|菜单 → 飞掠双照
-Move the left stick sideways. At 12°, open Menu → Flyby contact sheet again.|左右推动左摇杆。达到 12° 后，再次打开菜单中的「飞掠双照」。
+View → Encounter|视图键 → 近飞
+View → Encounter → Flyby contact sheet|视图键 → 近飞 → 飞掠双照
+Move the left stick sideways. At 12°, open View → Encounter → Flyby contact sheet again.|左右推动左摇杆。达到 12° 后，按视图键，在近飞页再次选择「飞掠双照」。
 Keep the world in view. Move the left stick sideways to open the angle.|让天体留在视野中，左右推动左摇杆拉开角度。
 Fly from daylight into haze|绕过土卫六：从向阳面飞向逆光薄雾
 You circled from Titan’s orange disc into a backlit crescent. Sunlight scattered through the haze along its rim.|你绕过土卫六，看着橙色圆盘变成逆光的细弧。阳光穿过边缘的雾层，散射出一圈亮光。
@@ -349,6 +350,17 @@ Earth|地球
 Moon|月球
 The Moon|月球
 Sun|太阳
+Identify Earth|辨认地球
+Face Earth.|转向地球。
+Face the world to begin your pass.|先把天体转进视野，开始这次近飞任务。
+Flight task|驾驶任务
+Flight route|航线
+Blue dot|蓝点
+Heliopause|日球层顶
+1 light-day|一光日
+Centre the blue-white speck beside the Sun.|将太阳旁的蓝白色微光点移到视野中央。
+Look beside the Sun. Which point is Earth?|看太阳旁边。哪个光点是地球？
+Earth identified. From here, home is a point of light.|找到了。从这里回望，地球只剩一个光点。
 Jupiter|木星
 Io|木卫一
 Saturn|土星

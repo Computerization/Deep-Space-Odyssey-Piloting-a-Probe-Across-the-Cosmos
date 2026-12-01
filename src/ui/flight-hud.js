@@ -1,3 +1,4 @@
+import {createFlightRoute} from './flight-route.js';
 import {padDiagram} from './controls.js';
 import {createFirstFlight} from './first-flight.js';
 import {BODY_DATA} from '../mission.js';
@@ -12,10 +13,9 @@ import {discFraming} from '../view-framing.js';
 export function createFlightHud({game,world,input,exploration,ui}) {
  const dom=createDomWriter(ui),$=dom.node;
  const kilometres=new Intl.NumberFormat('en-US');let lastScaleBody=null,lastAltitude=-1,nextScaleAt=0;
+ createFlightRoute($('route-overview'),true);const updateRoute=createFlightRoute($('route-flight'));
  const label=$('waypoint');
  const overlays=[document.querySelector('.chapter-heading'),document.querySelector('.flight-nav'),document.querySelector('.telemetry'),document.querySelector('.log-shortcut'),$('scene-reading'),$('flight-brief'),$('live-controls'),$('pilot-window'),$('depart'),$('photo-receipt'),$('cruise-scale'),$('flight-hint'),$('thrust-feedback'),$('surface-ruler'),$('safety')];
- const compact=matchMedia('(max-width:850px) and (min-height:520px)');
- let upper=false,nextDockCheck=0;
  let labelSize={width:150,height:38},avoid=[],preferred=null,lastSubject=null;
  const measure=()=>{
   const r=label.getBoundingClientRect();if(r.width&&r.height)labelSize={width:r.width,height:r.height};
@@ -59,6 +59,27 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   el.style.left=`${(x*.5+.5)*100}%`;el.style.top=`${(-y*.5+.5)*100}%`;el.hidden=false;
   return inView;
  }
+ // Labels are anchored only to sources inside the actual rendered camera.
+ function skyLabel(id,p,left){
+  dom.style(id,'left',`${((1+p.x)*50).toFixed(2)}%`);dom.style(id,'top',`${((1-p.y)*50).toFixed(2)}%`);
+  dom.toggle(id,'toward-left',left);
+ }
+ const inside=v=>v.front&&Math.abs(v.x)<=1&&Math.abs(v.y)<=1;
+ const labelLeft=(v,other)=>Math.abs(v.x)>.78?v.x>0:!!other&&inside(other)&&v.x<other.x;
+ function skyBearings(){
+  const active=game.showHud&&game.guidance&&(game.stage==='encounter'||game.stage==='transit');
+  const portrait=game.chapter===3&&game.stage==='encounter';dom.toggle('hud','portrait-flight',portrait);
+  const sunVisible=active&&world.sunlightFraction>.001;
+  const identified=active&&portrait&&game.experience.seen.includes('3:0');
+  if(!sunVisible&&!identified){dom.hidden('sun-bearing',true);dom.hidden('earth-bearing',true);return;}
+  const p=game.player,sun=world.project(world.bodyPositions.sun,p),earth=portrait&&world.project(world.bodyPositions.earth,p);
+  const sunInFrame=sunVisible&&inside(sun);dom.hidden('sun-bearing',!sunInFrame);
+  if(sunInFrame)skyLabel('sun-bearing',sun,labelLeft(sun,earth));
+  const earthVisible=identified&&inside(earth);dom.hidden('earth-bearing',!earthVisible);
+  if(earthVisible){const left=labelLeft(earth,sun);skyLabel('earth-bearing',earth,left);
+   dom.toggle('earth-bearing','stagger',sunVisible&&inside(sun)&&left===labelLeft(sun,earth));
+  }
+ }
  let lesson=createFirstFlight(),deckKey='',controlKey='';
  function resetFlightLesson(){lesson=createFirstFlight();setLiveControls(false);}
  function setLiveControls(open){
@@ -79,6 +100,7 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   const p=game.player,pad=input.device==='gamepad';
   dom.text('pause-button',pad?'Menu · Pause':'Esc · Pause');
   dom.text('controls-button',pad?'Hold Menu · Controls':'Hold / · Controls');renderControls();
+  updateRoute(game);skyBearings();
   const context=encounterContext(game),field=game.showHud&&game.stage==='encounter'&&context.region.worlds.length>0;
   dom.hidden('field-tools',!field);if(field){
    dom.text('recover-label',`Brake & face ${BODY_DATA[context.body].name}`);dom.text('recover-key',pad?'B + D-pad ↓':'Home');dom.hidden('surface-band',game.study!=='titan');
@@ -115,14 +137,6 @@ export function createFlightHud({game,world,input,exploration,ui}) {
    dom.hidden('span-context',!giant);
    if(giant)dom.text('span-context',span.kind==='rings'?'Ring plane':`${(span.km/(2*BODY_DATA.earth.radius)).toFixed(2)} Earth widths`);
   }
-  // On compact displays use the sky on the opposite side of the globe.
-  // A dead band keeps the guide still when the planet crosses mid-frame.
-  if(!game.quietHud&&compact.matches&&game.guidance&&game.stage==='encounter'&&body&&context.body!=='voyager'){
-   const now=performance.now();if(now>=nextDockCheck){nextDockCheck=now+160;
-    const aim=world.project(world.bodyPositions[context.body],p),next=aim.front&&aim.y<(upper ? .08 : -.16);
-    if(next!==upper){upper=next;dom.toggle('hud','upper-field-guide',upper);requestAnimationFrame(measure);}
-   }
-  }else if(upper){upper=false;dom.toggle('hud','upper-field-guide',false);requestAnimationFrame(measure);}
   const drive=game.timePaused?'':game.braking?'Braking':game.thrust>.01?(game.boosting?'Fast thrust':'Thrust'):p.velocity.length()>2?'Coasting':'';
   dom.hidden('thrust-feedback',!drive);if(drive)dom.text('thrust-state',drive);
   // The journey owns X; its action is the only discovery control on screen.
@@ -131,7 +145,8 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   dom.property('photo-button','title',pad?'Take photograph · Left-stick click':'Take photograph · P');
   dom.hidden('capture-frame',!(game.observing>0));
   const destination=step||(game.quietHud&&!game.destination)?null:exploration.destination();
-  if(game.guidance&&destination){
+  const outerSky=game.chapter>=3&&(!game.destination||destination?.id==='sun'||game.chapter===3&&destination?.id==='earth');
+  if(game.guidance&&destination&&!outerSky){
    const projection=world.project(destination.point,p);
    const follows=!destination.marker&&game.tracking===destination.id,canFollow=!destination.marker&&(context.region?.worlds.includes(destination.id)||context.body==='voyager');
    dom.text('waypoint-name',(follows||canFollow)?BODY_DATA[destination.id].name:destination.title);dom.text('waypoint-distance',formatDistance(destination.remaining??projection.distance));dom.hidden('waypoint-distance',!destination.marker&&context.body!=='voyager');

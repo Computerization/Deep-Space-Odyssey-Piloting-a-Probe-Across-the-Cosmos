@@ -1,14 +1,4 @@
-// Two optional observing instruments. Neither advances the encounter clock.
-export function openArchivePlate(openPanel, ui,onFind=()=>{}){
- openPanel('archive','Find Earth',`<div class="archive-layout"><figure class="archive-plate"><img class="historic-earth" width="1440" height="1425" src="assets/archive/pale-blue-dot-display.jpg" alt="Voyager’s Pale Blue Dot photograph. Earth is a tiny point in the narrow sunlit band just right of centre."><i id="earth-locator" hidden aria-hidden="true"></i></figure><div><p class="eyebrow">CAMERA ARCHIVE · 14 FEBRUARY 1990</p><p class="lead">Look along the narrow band of light.</p><p>The band is sunlight scattered inside Voyager’s camera. Earth occupies less than a pixel in the original exposure.</p><button id="locate-earth" aria-pressed="false" aria-controls="earth-locator">Mark Earth</button><p id="plate-reading" role="status">Select the point in the plate or use the locator.</p><p class="small-note">NASA/JPL-Caltech · 2020 reprocessing by Kevin M. Gill. <a href="assets/archive/pale-blue-dot.jpg" download>Save full-resolution plate</a></p><button class="text-button" data-action="resume">Return to flight →</button></div></div>`);
- const mark=ui('earth-locator'),button=ui('locate-earth');
- function locate(found){mark.hidden=!found;button.setAttribute('aria-pressed',String(found));button.textContent=found?'Hide marker':'Mark Earth';ui('plate-reading').textContent=found?'There is Earth, inside the sunlit band.':'Select the point in the plate or use the locator.';if(found)onFind();}
- button.onclick=()=>locate(mark.hidden);
- const plate=mark.parentElement;plate.onclick=e=>{const r=plate.getBoundingClientRect();const dx=(e.clientX-r.left)/r.width-.5946,dy=(e.clientY-r.top)/r.height-.5196;
-  if(Math.hypot(dx,dy)<.034)locate(true);else {locate(false);ui('plate-reading').textContent='Try the narrow sunlit band just right of centre.';}
- };
-}
-
+// Optional radio clock and archive instruments.
 export function signalAt(hour){
  const h=Math.max(0,Math.min(48,hour));
  return {fraction:1-Math.abs(h-24)/24,caption:h===0?'Earth transmits a command.':h<24?'The command is still on its way to Voyager.':h===24?'Voyager receives the command and sends a reply.':h<48?'The reply is on its way back to Earth.':'Earth receives Voyager’s reply.'};

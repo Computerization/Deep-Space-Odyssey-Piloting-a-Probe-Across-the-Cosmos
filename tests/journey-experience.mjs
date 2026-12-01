@@ -144,8 +144,9 @@ try{
   await page.waitForTimeout(500);assert.ok(await page.locator('#journey-marker').isVisible());assert.ok(await page.locator('#depart').isVisible());
   await page.screenshot({path:`tests/screenshots/journey-${name}-${label}.png`});results.checks.push(label);console.log('Arrived',label);
   if(label==='pale'){
-   const mark=page.locator('.outer-portrait .portrait-mark');await page.locator('.outer-portrait img').evaluate(img=>img.decode());assert.ok(await mark.isHidden());await page.keyboard.press('x');assert.ok(await mark.isVisible());
-   await page.keyboard.press('x');assert.ok(await mark.isHidden());results.checks.push('locate-earth-on-archive');
+   assert.ok(await page.locator('#outer-station').isHidden());await page.keyboard.press('l');
+   await page.waitForFunction(()=>__cosmos.world.earthInFinder(__cosmos.game.player));await page.keyboard.press('x');
+   await page.waitForFunction(()=>__cosmos.game.experience.seen.includes('3:0'));assert.ok(await page.locator('#panel').isHidden());results.checks.push('identify-earth-in-flight');
   }
   if(label==='lightday'){
    for(const h of [0,24,48]){await page.keyboard.press('x');await page.waitForFunction(h=>document.querySelector('#outer-result').textContent.startsWith(h+' h'),h);}

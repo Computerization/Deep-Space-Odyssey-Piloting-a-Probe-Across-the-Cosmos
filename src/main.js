@@ -28,7 +28,7 @@ import {solarChartState,extentForSelection,distanceToEarth} from './solar-chart-
 import {fitAtlasLabels} from './ui/atlas-layout.js';
 import {createOuterStation} from './ui/outer-station.js';
 import {installLanguage,chooseLanguage} from './ui/language.js';
-import {openArchivePlate,openSignalDesk,bindPlasmaComparison,futurePlate} from './ui/deep-space.js';
+import {openSignalDesk,bindPlasmaComparison,futurePlate} from './ui/deep-space.js';
 import {endingFilm,endingSources,runEnding} from './ui/epilogue.js';
 import {createPhotoViewer} from './ui/photo-viewer.js';
 import {createPhotoReceipt} from './ui/photo-receipt.js';
@@ -199,7 +199,7 @@ async function startJourney(resume=false){
  try{await audioReady;await audio.select(CHAPTERS[game.chapter].music);}catch{toast('Press B to enable music when ready.');}
 }
 function startChapter(index,task=0,studyId=null,{restoring=false,arrival=null}={}){
- school?.reset();if(game.flyby)delete game.flyby.first;
+ school?.newVisit();if(game.flyby)delete game.flyby.first;
  photoReceipt.clear();
  clearToast();if(!arrival)input?.rearm();else input?.rearmPassageActions();
  world.titanIR=false;
@@ -252,7 +252,7 @@ function recordObservation(index=game.observation?.index??game.task){
   if(!game.discovered.includes(id))game.discovered.push(id);
   game.task=nextObservation(game.chapter,game.discovered,index);game.observing=0;game.observation=null;save();
   if(t.recording)openRecording(t.recording);
-  if(t.archive)openStory('pale');
+  if(t.pointSource)outerFinding('3:0');
  });
 }
 function recordExploration(observation){
@@ -265,7 +265,6 @@ function recordExploration(observation){
 function outerFinding(id){if(!game.experience.seen.includes(id)){game.experience.seen.push(id);save();}}
 function openStory(kind){
  if(kind==='future'){openFuture();return;}
- if(kind==='pale'){openArchivePlate(openPanel,$,()=>outerFinding('3:0'));return;}
  if(kind==='signal'){openSignalDesk(openPanel,$,()=>outerFinding('5:0'));return;}
  openRecording(kind);
 }
@@ -329,9 +328,9 @@ function closePanel(){
  if(game.mode==='play'){journey?.setPaused(false);journey?.glance();}
 }
 function panelAction(name,value){
- if(panelType==='pause'&&['review','map','camera','journal','guide','settings','gravity-coast'].includes(name))panelParents.push({open:openPause,action:name});
+ if(panelType==='pause'&&['guide','settings','saved-photos'].includes(name))panelParents.push({open:openPause,action:name});
  else if(panelType==='instruments'&&name==='gravity-coast')panelParents.push({open:()=>openInstruments(instrumentsFromSettings),action:name});
- else if(panelType==='map'&&['review','recording'].includes(name))panelParents.push({open:openMap,action:name});
+ else if(panelType==='map'&&['review','recording','journal'].includes(name))panelParents.push({open:openMap,action:name});
  if(name==='view-photo'){journalScroll=$('journal-body')?.scrollTop||0;journalPhoto=value;photoViewer.show(value);}
  else if(name==='previous-photo')photoViewer.move(-1);
  else if(name==='next-photo')photoViewer.move(1);
@@ -340,6 +339,7 @@ function panelAction(name,value){
  else if(name==='flyby'){closePanel();flyby.act();}
  else if(name==='ending-notes'){panelParents.push({open:()=>openFuture(true),action:name});openEndingNotes();}
  else if(name==='flight-record'){panelParents.push({open:openEndingNotes,action:name});openFlightRecord();}
+ else if(name==='saved-photos'){journalTab='photos';openJournal(false,true);}
  else if(name==='resume')closePanel();
  else if(name==='back')backFromPanel();
  else if(name==='review')flightReview.open();
@@ -374,7 +374,8 @@ function panelAction(name,value){
 }
 function openPause(){
  const recovering=world.renderer.getContext().isContextLost();
- openPanel('pause',recovering?'Restoring view · flight paused':'Paused',`<p class="pad-menu-hint"><kbd>Y</kbd> <span>Controller guide</span></p><div class="pause-menu"><button data-action="resume" ${recovering?'disabled':''}>${recovering?'Waiting for picture…':'Resume flight'}</button>${game.stage==='encounter'?'<button data-action="review">Flight review</button>':''}${school.available()?'<button data-action="maneuver">Flight maneuvers</button>':''}${game.stage==='encounter'&&game.chapter<3?'<button data-action="gravity-coast">Fall around a world</button><button data-action="flyby">Flyby contact sheet</button>':''}<button data-action="map">Voyage</button><button data-action="camera">Camera</button><button data-action="journal">Journal</button>${game.stage==='encounter'?'<button data-action="photo">Take photograph</button>':''}<button data-action="guide">Controls</button><button data-action="settings">Settings</button><button data-action="home">Title screen</button></div>`);
+ openPanel('pause',recovering?'Restoring view · flight paused':'Paused',`<nav class="pause-menu" aria-label="Paused"><button data-action="resume" ${recovering?'disabled':''}>${recovering?'Waiting for picture…':'Resume flight'}</button><button data-action="guide">Controls</button><button data-action="settings">Settings</button></nav><button class="pause-photos" data-action="saved-photos" hidden>Your photographs</button>`);
+ const photos=$('panel-content').querySelector('.pause-photos');archive.hasPilotPhoto().then(found=>{if(photos.isConnected)photos.hidden=!found;});
 }
 function openSettings(initialTab=settingsTab){
  openSettingsView({settings,flight:game,fromPause:panelParents.at(-1)?.open===openPause,initialTab,ui:$,openPanel,onTabChange:tab=>{settingsTab=tab;},onFlightChange:(id,value)=>{
@@ -424,7 +425,7 @@ function openMap(){
  const recovery=encounter?`<button class="text-button" data-action="review">Flight review</button><button class="text-button" data-action="${game.study?'main-encounter':'restart'}">${game.study?'Return to '+BODY_DATA[CHAPTERS[game.chapter].body].name:'Revisit encounter'}</button>${recording}`:'';
  const next=encounter&&nextStop(game);
  const onward=next?`<button class="primary" data-action="depart">Continue to ${next.name} <span aria-hidden="true">→</span></button>`:`<button class="primary" data-action="resume">${active?'Return to flight':'Return to title'} <span aria-hidden="true">→</span></button>`;
- const show=(title,content)=>{openPanel('map',title,`${tabs}<div class="atlas-body" data-map-view="${mapTab}">${content}</div><footer class="atlas-footer"><div class="atlas-secondary">${recovery}</div>${onward}</footer>`);releaseAtlas=fitAtlasLabels($('panel-content'));};
+ const show=(title,content)=>{openPanel('map',title,`${tabs}<div class="atlas-body" data-map-view="${mapTab}">${content}</div><footer class="atlas-footer"><div class="atlas-secondary">${encounter&&game.chapter<3&&mapTab==='local'?'<button class="text-button" data-action="flyby">Flyby contact sheet</button>':''}${recovery}</div>${onward}</footer>`);releaseAtlas=fitAtlasLabels($('panel-content'));};
  if(mapTab==='solar'){if(!chartManualScale)fitChartSelection();show('Solar system',solarChart(world,game,chartExtent,chartSelected,active));
   return;}
  if(mapTab==='local'&&local){show(encounterContext(game).region.title,local);return;}
@@ -447,7 +448,7 @@ async function savePhotograph(makeFrame,onCaptured=()=>{},{receipt=true}={}){
    toast('The view is recovering. Try the photograph again in a moment.');
    return;
   }
-  const photo=world.capture(game.player,{view:game.view,exposure:settings.exposure,look:game.look,transit:stage==='transit',time:stage==='transit'?0:game.localSeconds,...(stage==='encounter'?rotationClocks(game,game.localSeconds):{})});
+  const photo=world.capture(game.player,{view:game.view,exposure:settings.exposure,look:game.look,transit:stage==='transit',pale:stage==='encounter'&&game.chapter===3,time:stage==='transit'?0:game.localSeconds,...(stage==='encounter'?rotationClocks(game,game.localSeconds):{})});
   const frame={...makeFrame(photo),createdAt:Date.now()};
   if(world.titanIR&&study==='titan'){frame.title+=' · 938 nm';frame.band='938 nm';}
   const pending=archive.put(frame);
@@ -612,7 +613,7 @@ function handleAction(name){
  else if(name==='zoomIn'||name==='zoomOut')observationCamera.zoom(name==='zoomIn'?1:-1);
  else if(name==='track'){
   clearToast();const body=encounterContext(game).body;
-  observationCamera.toggleFollowing(game.tracking||school.subject||exploration.destination()?.id||(body==='voyager'?'earth':body));journey.glance();save();
+  observationCamera.toggleFollowing(school.subject||game.tracking||exploration.destination()?.id||(body==='voyager'?'earth':body));journey.glance();save();
  }
  else if(name==='exposureUp'||name==='exposureDown'){settings.exposure=clamp(settings.exposure+(name==='exposureUp'?.15:-.15),.35,2.5);persistSettings();toast(`Exposure ${settings.exposure.toFixed(2)}`);}
  else if(name==='precision'){game.precision=!game.precision;save();audio.cue('mode');toast(game.precision?'Fine exploration control':'Standard exploration control');}
@@ -676,7 +677,7 @@ function frame(now){
  // Full-resolution clouds do not depend on a stopped simulation clock.
  const settled=!viewChanged&&!world.needsRender;
  if(!covered&&framePolicy.needsFrame(game.mode,settings.exposure,world.needsRender,document.hidden,viewChanged)){
-  world.update(rendered,renderDt,{view,exposure:settings.exposure,look,transit,time,...clocks,settled});
+  world.update(rendered,renderDt,{view,exposure:settings.exposure,look,transit,pale:game.stage==='encounter'&&game.chapter===3,time,...clocks,settled});
   framePolicy.didRender(game.mode,settings.exposure,rendered,look,view,transit,time);
  }else framePolicy.didSkip();
  // Record after drawing: the chase base can still be easing toward attitude.
@@ -687,7 +688,7 @@ function frame(now){
  }
  const passage=$('passage'),hidePassage=game.mode==='landing'||(game.stage!=='launch'&&game.stage!=='transit');
  if(passage.hidden!==hidePassage)passage.hidden=hidePassage;
- if(game.mode==='play'){updateHud(dt,sample);experienceGuide.render();journey.render();school.draw();flyby.update();outerStation.render(game,world);}
+ if(game.mode==='play'){updateHud(dt,sample);experienceGuide.render();journey.render();school.draw();flyby.update();outerStation.render(game);}
  if(game.mode==='play'){audio.updateFlight({passage:game.stage==='launch'?'opening':game.chapter>=3?'outer':'encounter',altitudeRatio:game.flightReadout?game.flightReadout.range/BODY_DATA[game.flightReadout.id].radius:100,observing:game.observing>0,progress:game.observing/(game.observation?.duration||2.8),transit:game.stage==='transit',risk:game.flightReadout?.risk,sunlight:world.sunlightFraction},dt);}
  fpsFrames++;fpsTimer+=rawDt;if(fpsTimer>1){game.fps=fpsFrames/fpsTimer;fpsFrames=0;fpsTimer=0;}
  game.frameCount++;
@@ -762,7 +763,7 @@ async function init(){
   flightReview=createFlightReview({game,world,history:flightHistory,ui:$,openPanel,closePanel,save});
   transitController=createTransitController({game,world,input,ui:$,isSteady:()=>steadyPassages,arrive:(index,study,arrival)=>{startChapter(index,0,study,{arrival});}});
   experienceGuide=createExperienceGuide({game,world,ui:$});
-  journey=createJourney({game,world,ui:$,input,depart:()=>beginTransit(),transfer:target=>beginTransit(0,target),finishLaunch:()=>{seedEncounterCoast(game,world);flightHistory.reset(game);world.followReady=false;input.rearm();save();},openStory,stationAction:()=>outerStation.act(),recordView:recordExploration,save,onDiscovery:()=>audio.cue('observe')});
+  journey=createJourney({game,world,ui:$,input,depart:()=>beginTransit(),transfer:target=>beginTransit(0,target),finishLaunch:()=>{seedEncounterCoast(game,world);flightHistory.reset(game);world.followReady=false;input.rearm();save();},openStory,stationAction:()=>outerStation.act(),identifyEarth:()=>outerFinding('3:0'),recordView:recordExploration,save,onDiscovery:()=>audio.cue('observe')});
   wire();input.bindObserve($('observe-action'));
   world.setQuality(settings.quality);spacecraftPlate=createOpeningExhibit(world,$);
   let previewTime=performance.now();const previewModel=()=>{

@@ -32,7 +32,7 @@ export class ExplorationController {
       const t=c.tasks[i]; if(!t || g.discovered.includes(`${c.id}-${i}`)) continue;
       const aim=t.aim?w.fromFrame(w.getFrame(t.target),t.aim,BODY_DATA[t.target].radius):w.bodyPositions[t.target];
       const m=measure(t.target,aim);
-      if(m.aligned && (m.visible || t.mode==='signal' || t.archive) && observationAvailable(g.chapter,i,m.range,m.phase)) {
+      if((t.pointSource ? w.earthInFinder(p) : m.aligned && (m.visible || t.mode==='signal')) && observationAvailable(g.chapter,i,m.range,m.phase)) {
         const candidate={kind:'mission',body:t.target,aim,index:i,id:`${c.id}-${i}`,title:t.name,duration:t.mode==='signal'?4:2.8,...m};
         if(!held||candidate.id===held)return this.candidate=candidate;best??=candidate;
       }

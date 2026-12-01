@@ -194,4 +194,10 @@ export function createSunGlare(world){
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0],3));
   const mat=new THREE.ShaderMaterial({uniforms:{size:{value:12},intensity:{value:1}},vertexShader:`uniform float size;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=size;}`,fragmentShader:`uniform float intensity;void main(){float r=length(gl_PointCoord-.5)*2.;float a=exp(-r*r*14.)+.04*exp(-r*r*3.);gl_FragColor=vec4(vec3(1.,.94,.82)*intensity,a*smoothstep(1.,.8,r));}`,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending});
   world.sunGlare=new THREE.Points(geo,mat);world.sunGlare.frustumCulled=false;world.scene.add(world.sunGlare);world.sunGlare.renderOrder=10;
+  // Camera response to an unresolved Earth, drawn behind the solid worlds.
+  // The source follows the ephemeris; only its display brightness is illustrative.
+  const dot=new THREE.ShaderMaterial({uniforms:{size:{value:5},gain:{value:1}},vertexShader:mat.vertexShader,
+   fragmentShader:`uniform float gain;void main(){vec2 d=gl_PointCoord-.5;float light=exp(-22.*dot(d,d));gl_FragColor=vec4(vec3(.48,.76,1.)*gain,light);}`,
+   transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending});
+  world.earthPoint=new THREE.Points(geo,dot);world.earthPoint.visible=false;world.earthPoint.renderOrder=2;world.sky.add(world.earthPoint);
  }

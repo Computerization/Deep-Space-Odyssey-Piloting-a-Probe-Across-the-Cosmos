@@ -207,7 +207,7 @@ Local gravity uses the individual **body-centre** gravitational parameters in [J
 
 ### Outer-flight instrument plates
 
-`assets/archive/plasma-spectrum.jpg` is a reduced still from approximately 12.8 seconds into the bundled University of Iowa / NASA / JPL-Caltech Voyager PWS presentation credited above. Its highlighted 2012 and 2013 intervals are archival, not a live feed at the heliopause. The Pale Blue Dot flight inset crops the existing reprocessed photograph; its locator uses the full plate. The radio clock assumes a fixed one-light-day path and an immediate reply, not historical network traffic. The Golden Record groove graphic is schematic, not a replica: https://science.nasa.gov/mission/voyager/golden-record-cover/ .
+`assets/archive/plasma-spectrum.jpg` is a reduced still from approximately 12.8 seconds into the bundled University of Iowa / NASA / JPL-Caltech Voyager PWS presentation credited above. Its highlighted 2012 and 2013 intervals are archival, not a live feed at the heliopause. The opening exhibit displays the reprocessed Pale Blue Dot photograph. In flight, Earth is a simulated unresolved point at its ephemeris bearing. Its screen brightness is set for legibility; the original camera’s scattered-light streak is not a structure in space. The radio clock assumes a fixed one-light-day path and an immediate reply, not historical network traffic. The Golden Record groove graphic is schematic, not a replica: https://science.nasa.gov/mission/voyager/golden-record-cover/ .
 
 
 ### Flight scale and the closing record (0.119)

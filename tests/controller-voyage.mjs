@@ -61,7 +61,7 @@ try{
   pad.axes[2]=.8;await fly(.6);const ship=game.player.quaternion.clone(),cam=world.camera.quaternion.clone(),driven=game.angular.y;
   pad.axes[2]=0;await fly(.2);const released=game.angular.y,glide=ship.angleTo(game.player.quaternion),picture=cam.angleTo(world.camera.quaternion);
   pad.buttons[1]={pressed:true,value:1};await fly(.3);pad.buttons[1]={pressed:false,value:0};return {driven,released,glide,picture,stopped:game.angular.y};
- });assert.ok(motion.driven<-.85&&motion.released<-.18&&motion.released>motion.driven&&motion.glide>.085&&motion.picture>.085&&Math.abs(motion.stopped)<.002,JSON.stringify(motion));
+ });assert.ok(motion.driven<-.50&&motion.driven>-.78&&motion.released<-.15&&motion.released>motion.driven&&motion.glide>.064&&motion.glide<.15&&motion.picture>.055&&Math.abs(motion.stopped)<.002,JSON.stringify(motion));
  await tap(13);await wait(()=>__cosmos.game.tracking==='earth');
  await button(13,true);await wait(()=>!document.querySelector('#pilot-window').hidden);await button(13,false);
  const dusk=await circle();assert.ok(dusk.sunlit&&dusk.finished.includes('earthDusk')&&dusk.elevation>=-13&&dusk.elevation<=-5,JSON.stringify(dusk));
@@ -70,7 +70,7 @@ try{
  await tap(9);await wait(()=>__cosmos.game.mode==='panel');await page.evaluate(()=>pad.axes[1]=1);
  await wait(()=>document.activeElement!==document.querySelector('[data-action=resume]'));await tap(1);await wait(()=>__cosmos.game.mode==='play');assert.equal(await page.evaluate(()=>__cosmos.game.thrust),0);await page.evaluate(()=>pad.axes[1]=0);
  await leg();await wait(()=>__cosmos.game.chapter===1);await leg();await wait(()=>__cosmos.game.study==='titan');
- await button(13,true);await wait(()=>!document.querySelector('#pilot-window').hidden);await button(13,false);
+ await wait(()=>document.querySelector('#pilot-command').textContent==='Tap D-pad ↓');await tap(13);
  assert.equal(await page.textContent('#pilot-call-title'),'Fly from daylight into haze');
  assert.equal(await page.evaluate(()=>__cosmos.game.tracking),'titan');
  const titan=await circle();assert.ok(titan.labels.some(s=>s.startsWith('Daylit'))&&titan.labels.some(s=>s.startsWith('Backlit'))&&titan.finished.includes('titan'),JSON.stringify(titan));

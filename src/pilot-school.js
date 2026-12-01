@@ -23,7 +23,7 @@ export function flightTip(game,pad,layout=gamepadLayout()){
  const s=game.pilot?.skills||{},outer=game.chapter>=3,cue=id=>pad&&id==='rise'?`${layout.rise.pair} · Rise or descend`:controlCues[id][pad?1:0];
  if(game.practice)return cue(game.practice);
  if(game.practiceCompleteUntil>performance.now())return 'Control practised';
- if(!game.guidance)return '';
+ if(!game.guidance||game.chapter===3)return ''; // The portrait already has its own sighting cue.
  if(outer&&!s.interact)return cue('interact');
  if(game.tracking&&!s.circle)return cue('circle');
  if(!s.brake&&!game.thrust&&game.player.velocity.lengthSq()>40000)return cue('brake');
@@ -36,6 +36,7 @@ export function flightTip(game,pad,layout=gamepadLayout()){
 }
 export function createPilotSchool({game,world,ui,input,follow,release,save,cue}){
  const dom=createDomWriter(ui),radial=new Vector3(),start=new Vector3(),normal=new Vector3(),tangent=new Vector3(),orientation=new Quaternion(),reference=new Quaternion(),inv=new Quaternion();
+ let newTask=true,autoRun=false,completeTime=0,brakedInWindow=false;
  let releaseBank=null,run=null,lastDraw=-Infinity,readout=0,progress=0,target=0,span=0,msg='',control='',readyTime=0,phase=0,cleared=false;
  const subject=()=>run==='earthDusk'?'earth':run;
  function offered(){
@@ -45,12 +46,14 @@ export function createPilotSchool({game,world,ui,input,follow,release,save,cue})
   return Object.hasOwn(names,body)?body:null;
  }
  const available=()=>names[offered()];
- function reset(){game.practice=null;run=null;lastDraw=-Infinity;dom.toggle('hud','flying-call',false);dom.hidden('pilot-window',true);dom.text('pilot-command','');dom.text('pilot-target','');}
- function toggle(){
-  if(run){reset();return;}const title=available();if(!title)return;
+ function reset(){newTask=false;game.practice=null;run=null;lastDraw=-Infinity;dom.toggle('hud','flying-call',false);dom.hidden('pilot-window',true);dom.text('pilot-command','');dom.text('pilot-target','');}
+ function newVisit(){reset();newTask=true;}
+ function toggle(){if(run){reset();return;}begin(false);}
+ function begin(automatic){
+  const title=available();if(!title)return;newTask=false;autoRun=automatic;completeTime=0;brakedInWindow=false;
   run=offered();const id=subject();phase=0;releaseBank=null;readyTime=0;cleared=false;msg=control='';lastDraw=-Infinity;
   start.copy(game.player.position).sub(world.bodyPositions[id]).normalize();reference.copy(game.player.quaternion).invert();
-  if(run!=='earth')follow(id);else if(game.tracking)release();
+  if(!automatic){if(run!=='earth')follow(id);else if(game.tracking)release();}
   dom.text('pilot-call-title',title);dom.toggle('hud','flying-call',true);
  }
  function moveKey(dir){tangent.copy(dir).applyQuaternion(inv.copy(world.camera.quaternion).invert());return Math.abs(tangent.x)>Math.abs(tangent.y)?(tangent.x>0?'D':'A'):(tangent.y>0?'R':'F');}
@@ -63,6 +66,9 @@ export function createPilotSchool({game,world,ui,input,follow,release,save,cue})
  }
  function tick(dt,sample){
   if(sample.brake)noteControl(game,'brake');if(sample.roll)noteControl(game,'roll');if(sample.vertical)noteControl(game,'rise');if(sample.lateral&&game.tracking)noteControl(game,'circle');if(sample.boost&&(sample.lateral||sample.vertical||sample.thrust))noteControl(game,'boost');
+  if(newTask&&game.guidance&&game.showHud&&!game.practice&&game.chapterTime>=1&&['jupiter','titan','saturn'].includes(offered())&&!game.pilot.finished.includes(offered()))begin(true);
+  if(run&&autoRun&&!game.guidance){reset();return;}
+  if(cleared&&run&&autoRun&&(completeTime+=dt)>5){reset();return;}
   if(!run||game.timePaused||cleared)return;if(!available()||subject()!==encounterContext(game).body){reset();return;}
   control='';const center=world.bodyPositions[subject()];radial.copy(game.player.position).sub(center);const range=radial.length();radial.normalize();
   const rate=game.player.velocity.length()/range*RAD;let inside=false;
@@ -95,7 +101,9 @@ export function createPilotSchool({game,world,ui,input,follow,release,save,cue})
    else if(inside){if(phase&&rate>=1.4)inside=false;control='Space';msg=phase?'Catch your drift over the dark side of the line.':'Hold the daylit ground in view.';}
    else{control=sunwardKey(readout<target);msg=!phase?'Circle back over sunlit ground first.':readout<target-span?'Turn back towards the last light.':'Fly sideways. Watch the day-night line move beneath you.';}
   }else if(run==='jupiter'){
-   readout=radial.angleTo(start)*RAD;target=26;span=5;progress=52;inside=Math.abs(readout-target)<=span&&rate<1.4;
+   readout=radial.angleTo(start)*RAD;target=26;span=5;progress=52;
+   const inWindow=Math.abs(readout-target)<=span;
+   brakedInWindow=inWindow&&(brakedInWindow||sample.brake);inside=brakedInWindow&&rate<1.4;
    if(readout<target-span){msg='Build sideways speed. Release to coast into the band.';control=readout<1?'A / D':moveKey(normal.copy(start).addScaledVector(radial,-start.dot(radial)).negate());}
    else if(readout>target+span){msg='Past the window. Reverse the arc and try again.';control=moveKey(normal.copy(start).addScaledVector(radial,-start.dot(radial)));}
    else{msg='Brake inside the band; hold the view steady.';control='Space';}
@@ -121,12 +129,12 @@ export function createPilotSchool({game,world,ui,input,follow,release,save,cue})
    else if(!phase||Math.abs(readout)>span){msg=phase?'Move towards the ring plane until the ellipse becomes a line.':'Climb to open the rings, then approach their edge.';control=moveKey(tangent.copy(normal).addScaledVector(radial,-normal.dot(radial)).multiplyScalar((readout>=0?1:-1)*(phase?-1:1)));}
    else{msg='Brake with the rings edge-on.';control='Space';}
   }
-  if(run!=='earth'&&game.tracking!==subject()){control='L';msg='Follow the world to recover the flight bearing.';inside=false;}
+  if(run!=='earth'&&game.tracking!==subject()){control='L';msg='Face the world to begin your pass.';inside=false;}
   readyTime=inside?readyTime+dt:0;
   if(readyTime>.6){readyTime=0;if((run==='earth'||run==='titan'||run==='earthDusk')&&!phase){phase=1;cue('mode');}else{cleared=true;const done=game.pilot.finished;game.pilot.finished=[...done.filter(x=>x!==run),run];cue('complete');save();}}
  }
  function draw(){
-  const supported=available(),visible=!!supported&&(!!run||game.guidance&&!game.quietHud&&game.chapterTime>3&&!game.pilot.finished.includes(offered()));
+  const supported=available(),visible=game.showHud&&!!supported&&(!!run||game.guidance&&!game.quietHud&&game.chapterTime>3&&!game.pilot.finished.includes(offered()));
   const pad=input.device==='gamepad';
   dom.hidden('pilot-offer',!visible||!!run||!ui('journey-action').hidden);dom.hidden('pilot-window',!visible||!run);if(!visible)return;
   const key=pad?'Hold D-pad ↓':'Tap Y';dom.text('pilot-offer-key',key);dom.text('pilot-offer-label',supported);
@@ -138,5 +146,5 @@ export function createPilotSchool({game,world,ui,input,follow,release,save,cue})
   if(cleared){dom.text('pilot-instruction',endings[run]);dom.text('pilot-command','Pass complete');}else{dom.text('pilot-instruction',msg);dom.text('pilot-command',command);}
   dom.text('pilot-close-key',key);dom.text('pilot-close-label',cleared?'Back to exploring':'Leave maneuver');
  }
- return {reset,toggle,tick,draw,available,get subject(){return subject();},get active(){return !!run;}};
+ return {reset,newVisit,toggle,tick,draw,available,get subject(){return subject();},get active(){return !!run;}};
 }

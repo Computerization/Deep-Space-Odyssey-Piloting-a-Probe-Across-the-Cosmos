@@ -248,10 +248,10 @@ export class CosmosWorld {
   this.followReady=!!follow;if(follow)this.follow.fromArray(follow);
   this.needsRender=true;
  }
- update(player,dt,{view='probe',exposure=1,time=0,spinTime=time,moonTime=spinTime,menu=false,look=null,transit=false,settled=false}={}){
+ update(player,dt,{view='probe',exposure=1,time=0,spinTime=time,moonTime=spinTime,menu=false,look=null,transit=false,pale=false,settled=false}={}){
   if(this.restoreSettledView){settled=true;this.restoreSettledView=false;}
   this.renderCount++;this.needsRender=false;
-  this.lastRender={player,options:{view,exposure,time,spinTime,moonTime,menu,look,transit,settled}};
+  this.lastRender={player,options:{view,exposure,time,spinTime,moonTime,menu,look,transit,pale,settled}};
   this.camera.position.set(0,0,0);if(!this.followReady){this.follow.copy(player.quaternion);this.followReady=true;}this.follow.slerp(player.quaternion,followBlend(dt));this.camera.quaternion.copy(view==='chase'?this.follow:player.quaternion);
   if(look)this.camera.quaternion.multiply(look);
   this.camera.updateMatrixWorld();
@@ -302,6 +302,8 @@ export class CosmosWorld {
   this.sunlightFraction=sunlightFraction;
   this.sunGlare.position.copy(this.bodies.sun.group.position);this.sunGlare.visible=sunlightFraction>.001;
   const renderRatio=Math.min(devicePixelRatio,this.ratio);
+  this.earthPoint.visible=pale;
+  if(pale){this.earthPoint.position.copy(this.bodies.earth.group.position);this.earthPoint.material.uniforms.size.value=5*renderRatio;this.earthPoint.material.uniforms.gain.value=1.65*exposure;}
   const solarPixels=angularDiameter(695700,sunDistance)/(this.camera.fov*Math.PI/180)*innerHeight*renderRatio;
   this.sunGlare.material.uniforms.size.value=Math.max(8*renderRatio,solarPixels*3);
   this.sunGlare.material.uniforms.intensity.value=exposure*sunlightFraction;
@@ -374,6 +376,14 @@ export class CosmosWorld {
   return {...envelope,range:projection.distance,feature:'rings',
    penetration:Math.min(envelope.penetration,ring.depth*b.data.radius/projection.distance),
    prominence:envelope.prominence*ring.tilt*(1-innerRadius*innerRadius/(outerRadius*outerRadius))};
+ }
+ // Test the displayed camera, including independent look and the current lens.
+ // With Earth and Sun close together, aiming straight at the Sun must not count.
+ earthInFinder(player){
+  const e=this.project(this.bodyPositions.earth,player);if(!e.front)return false;
+  const sun=this.project(this.bodyPositions.sun,player),aspect=this.camera.aspect;
+  const gap=Math.hypot((e.x-sun.x)*aspect,e.y-sun.y);
+  return Math.hypot(e.x*aspect,e.y)<Math.min(.085,gap*.70);
  }
  project(target,player){
   const delta=this.scratch.project.copy(target).sub(player.position);const distance=delta.length();

@@ -19,7 +19,7 @@ export function createFlyby({game,world,input,ui,archive,capture,save,toast,foll
    if(proofId){const id=proofId;archive.get(id).then(frame=>{if(id===proofId&&frame?.photo){proof.src=frame.photo;proof.hidden=false;}});}
   }
   const arc=first?baseline(first.position,relative(key)).angle:0;
-  const shortcut=input.device==='gamepad'?'Menu → Flyby contact sheet':'Shift + P';
+  const shortcut=input.device==='gamepad'?'View → Encounter → Flyby contact sheet':'Shift + P';
   const text=first?(arc>=MIN_ARC?'Take exposure II':'Circle for exposure II'):pair?.body===key?'Compare your flyby':'Make a flyby pair';
   const value=first?` · ${Math.min(MIN_ARC,Math.floor(arc))}° / ${MIN_ARC}°`:'';
   if(last!==shortcut+text+value){button.querySelector('kbd').textContent=shortcut;label.textContent=text;meter.textContent=value;last=shortcut+text+value;}
@@ -40,7 +40,7 @@ export function createFlyby({game,world,input,ui,archive,capture,save,toast,foll
    save();update(true);
   },{receipt:false});
   if(!photo||game.mode!=='play'||game.stage!=='encounter'||ctx!==encounterContext(game)||state!==game.flyby)return;
-  if(first)toast(input.device==='gamepad'?'Both exposures saved. Compare them in the Flyby contact sheet.':'Both exposures saved. Press Shift + P to compare.');else toast(input.device==='gamepad'?'Move the left stick sideways. At 12°, open Menu → Flyby contact sheet again.':'Exposure I recorded. Hold Shift + A or D to circle; press Shift + P at 12°.');
+  if(first)toast(input.device==='gamepad'?'Both exposures saved. Compare them in the Flyby contact sheet.':'Both exposures saved. Press Shift + P to compare.');else toast(input.device==='gamepad'?'Move the left stick sideways. At 12°, open View → Encounter → Flyby contact sheet again.':'Exposure I recorded. Hold Shift + A or D to circle; press Shift + P at 12°.');
  }
  function compare(pair){openPanel('flyby','Two places, one world',`<p class="eyebrow">FLYBY CONTACT SHEET</p><div id="flyby-print"></div><div class="panel-actions"><button class="primary" data-action="resume">Return to flight</button></div>`);mountPair(ui('flyby-print'),pair,archive);}
  return {update,act};

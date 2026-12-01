@@ -32,6 +32,11 @@ export class ObservationArchive {
   await this.ready;if(!this.db)return null;
   try{return await new Promise(resolve=>{const req=this.db.transaction('frames').objectStore('frames').get(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null);});}catch{return null;}
  }
+ async hasPilotPhoto(){
+  for(const id of this.memory.keys())if(id.startsWith('field-'))return true;
+  await this.ready;if(!this.db)return false;
+  try{return await new Promise(resolve=>{const r=this.db.transaction('frames').objectStore('frames').getKey(IDBKeyRange.bound('field-','field-\uffff'));r.onsuccess=()=>resolve(r.result!==undefined);r.onerror=()=>resolve(false);});}catch{return false;}
+ }
  async all(){
   await this.ready;
   if(!this.db)return [...this.memory.values()];

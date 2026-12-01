@@ -7,6 +7,8 @@ An English and Simplified Chinese exploration experience following Voyager 1 fro
 
 The sky is mostly dark. Individual catalogue stars stand out; the Milky Way is a faint band of unresolved starlight in its actual sky direction, not a nearby cloud to fly towards. It stays fixed when the probe translates, and loses contrast near bright bodies. This is a display approximation, not Voyager camera footage.
 
+Pause offers **Resume flight**, **Controls** and **Settings**. Hand the controller over in flight. A route line on the title and in flight shows the seven milestones in order; the filled node is the current stop and the open gold ring marks the next. If the pilot takes a photograph, Pause also offers **Your photographs**. With guidance on, Jupiter, Titan and Saturn each give the pilot a flight task in the lower margin. Face the world (**L** / tap **D-pad ↓**), then follow the current movement cue. Completing a pass saves it; **N** / **D-pad ↑** still continues the voyage at the presenter’s pace.
+
 **For the exhibition:** Open **Start Cosmos.command** and keep [notes.md](notes.md) beside the projector.
 
 **Continuing development:** The [architecture map](docs/ARCHITECTURE.md) identifies the module responsible for each part of the voyage. Use the [development guide](docs/DEVELOPMENT.md) to choose checks for your change, and the [project rules](AGENTS.md) for decisions about flight, scientific accuracy and existing saves.
@@ -39,7 +41,7 @@ You pilot Voyager 1. At Earth the on-screen controller lights the input for each
 
 Start one voyage and keep it running as the controller changes hands. At Earth, demonstrate **left stick forward → release → hold B**: approach, coast, then brake. **Y** changes the camera without moving the probe. **Tap D-pad down** to bring the selected world back into view; move the left stick to circle it. While following Earth, **hold D-pad down** to fly across the sunset line. Steer sideways from daylit ground into twilight, then catch your drift on the dark side. The next pilot continues from the same position. If the controller in use disconnects, flight pauses there; unplugging a spare leaves the voyage running.
 
-At Jupiter, Titan or Saturn, **hold D-pad down** for a guided flyby. Fly sideways and catch your drift at Jupiter; circle Titan until its orange disc narrows to a bright rim; approach Saturn’s ring plane until the rings look like a line. Each pass reads your actual flight and suggests the next control. Hold down again to leave the exercise, or press **D-pad up** to leave the encounter immediately. At one light-day, press **X** to work the radio clock together.
+At Jupiter, Titan and Saturn, the guided flyby appears on arrival. **Tap D-pad down** to face the world. Fly sideways and catch your drift at Jupiter; circle Titan until its orange disc narrows to a bright rim; approach Saturn’s ring plane until the rings look like a line. Each pass reads your actual flight and suggests the next control. Hold down again to leave the exercise, or press **D-pad up** to leave the encounter immediately. At one light-day, press **X** to work the radio clock together.
 
 ## The voyage
 
@@ -55,13 +57,13 @@ Approach Earth’s horizon, follow city lights across its night side (a 2016 sat
 
 In **Pause → Settings → Picture**, **Steady** holds the sightline and lens throughout each transfer. **Follow system** uses it for reduced motion. The solar-system chart stays in Explore, available on demand.
 
-At a planet or moon, open **Pause → Fall around a world**, or press **I** and select it. Release a test probe from your actual height. Advance ten seconds to measure the gap between a straight coast and a fall, then try circular speed for one full turn. At higher speeds the same time window may show only the outward leg. Only the experiment clock advances; returning to flight restores your view and drift.
+At a planet or moon, press **I** (or **Settings → Flight → Flight instruments**) and choose **Fall around a world**. Release a test probe from your actual height. Advance ten seconds to measure the gap between a straight coast and a fall, then try circular speed for one full turn. At higher speeds the same time window may show only the outward leg. Only the experiment clock advances; returning to flight restores your view and drift.
 
 During fieldwork the meter counts time spent on the feature. A brief correction holds the meter until you find the same view again; a finished note goes straight to the Journal. Follow the Moon’s terminator to see long crater shadows, or frame Earth just clear of the lunar limb from either side. At Saturn the ring-opening angle changes as you fly. **G** hides the guide for an unobstructed flight.
 
-In the Pale Blue Dot archive, try finding Earth before choosing **Mark Earth**. At one light-day, **X** transmits from the flight view; press it again for Voyager’s reception at 24 hours and Earth’s at 48 hours. The experiment models an immediate reply at fixed separation, independently of the flight clock. **N** opens the closing poem, *Still travelling*. Its seven verses rise through real launch footage, the blue-filter Jupiter approach, Saturn’s departing crescent, the Pale Blue Dot and plasma-wave observations. Left/right step through verses; pause, replay or jump to the open final question. Steady passages (including system reduced motion) start with a stationary verse. Escape returns to the same flight. By default the poem plays a local excerpt of the Voyager Golden Record’s spoken greetings from Earth, at their original pace and with no background score. From **Archive notes → Turn the record over**, you can revisit your flight’s discoveries and your last flyby pair. No download or file selection is needed during play. **Local audio…** optionally plays a file from your device for this session only; **Use Golden Record** restores the archive without restarting the poem.
+At the Pale Blue Dot stop, look for a faint blue-white speck beside the **Sun**. **L** (tap **D-pad ↓**) brings Earth into view; **X** identifies it when centred. The Sun label follows the projected solar position only while the Sun is in the frame and visible from the probe. At one light-day, **X** transmits from the flight view; press it again for Voyager’s reception at 24 hours and Earth’s at 48 hours. The experiment models an immediate reply at fixed separation, independently of the flight clock. **N** opens the closing poem, *Still travelling*. Its seven verses rise through real launch footage, the blue-filter Jupiter approach, Saturn’s departing crescent, the Pale Blue Dot and plasma-wave observations. Left/right step through verses; pause, replay or jump to the open final question. Steady passages (including system reduced motion) start with a stationary verse. Escape returns to the same flight. By default the poem plays a local excerpt of the Voyager Golden Record’s spoken greetings from Earth, at their original pace and with no background score. From **Archive notes → Turn the record over**, you can revisit your flight’s discoveries and your last flyby pair. No download or file selection is needed during play. **Local audio…** optionally plays a file from your device for this session only; **Use Golden Record** restores the archive without restarting the poem.
 
-Beyond Saturn the instrument beside the sky changes at each stop. Find Earth in the archived plate, compare the two recorded plasma-wave bands, and run a 48-hour radio round trip. Use **X** to investigate and **N** to leave without completing a task; **G** hides the instrument for a clear view. The heliopause itself is not painted onto the sky.
+Beyond Saturn, find Earth in the simulated sky. The next two stops have instruments for comparing the recorded plasma-wave bands and timing a 48-hour radio round trip. Use **X** to investigate and **N** to leave without completing a task; **G** hides the instrument for a clear view. The heliopause itself is not painted onto the sky.
 
 **Surface distance ruler:** On arrival at Jupiter or Saturn with guidance on, a bracket briefly appears just below the centre of the view. Press **Z** (fine control) or follow the current world with **L** to see it again. It measures the straight-line span between the two sightlines on the reference globe, not your altitude or the distance along its surface. Giant-world spans also show Earth diameters. On Saturn’s rings it measures the ring plane; pointing at sky or placing one end on the rings and the other on the globe hides the ruler.
 
@@ -94,15 +96,15 @@ Esc or controller B returns one menu level. If you opened a tool directly from f
 | Fast-forward unpowered coasting near a world | Hold Y | Hold View |
 | Faster assisted flight | Hold Shift | Hold LB + RB |
 | Record / advance a discovery or open its recording | X | X |
-| First / third person; camera menu | C / K | Y / pause menu |
+| First / third person; camera menu | C / K | Y to switch view |
 | Follow / release a world | L or its bearing | Tap D-pad down |
 | Photograph | P | Left-stick click |
 | Fly / leave a local maneuver | Tap Y | Hold D-pad down |
-| Take / compare a flyby pair | Shift + P | Pause → Flyby contact sheet |
+| Take / compare a flyby pair | Shift + P | View → Encounter → Flyby contact sheet |
 | Magnification | Scroll | D-pad left / right |
 | Continue the main voyage | N or Continue button | D-pad up |
-| Explore / journal | M / J | Tap View / pause menu |
-| Flight review / recent photograph | U / O | Pause menu / journal |
+| Explore / journal | M / J | Tap View / Your photographs in Pause after taking a photo |
+| Flight review / recent photograph | U / O | View → Flight review / Your photographs |
 | Quick controls during flight or passage | Hold / | Hold Menu |
 | Pause | Escape | Tap Menu |
 | Full controls reference | Tap / | Pause → Y |
