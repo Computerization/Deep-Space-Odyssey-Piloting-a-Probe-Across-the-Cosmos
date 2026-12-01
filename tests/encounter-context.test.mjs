@@ -33,5 +33,5 @@ test('exploration preserves historical milestone dates rather than advancing an 
  assert.equal(encounterDate({chapter:1,localSeconds:3690.9},epochs),'5 March 1979 · 12:05:26 UTC');
  assert.equal(encounterDate({chapter:3,localSeconds:90},epochs),'14 February 1990 · 04:48 UTC');
  assert.equal(encounterDate({chapter:4,localSeconds:90},epochs),'25 August 2012 · UTC');
- assert.equal(encounterDate({chapter:5,localSeconds:3600},epochs),'18 November 2026 · 10:16:07 UTC · predicted');
+ assert.equal(encounterDate({chapter:5,localSeconds:3600},epochs),'18 November 2026 · 10:16 UTC');
 });

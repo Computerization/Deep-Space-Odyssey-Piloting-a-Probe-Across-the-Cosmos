@@ -1,6 +1,6 @@
 # Runtime architecture
 
-Cosmos is a local JavaScript application with no build step. `index.html` starts `src/main.js`; `sw.js` owns the offline file list. The desktop launchers use `server.py` for the local origin and `cosmos_browser.py` to open it in Chrome; `server.mjs` remains server-only.
+Cosmos is a local JavaScript application with no build step. `index.html` starts `src/main.js`; `sw.js` owns the offline file list. The desktop launchers use `launcher/server.py` for the local origin and `launcher/cosmos_browser.py` to open it in Chrome; `launcher/server.mjs` remains server-only.
 
 The outer-flight readouts belong to `src/ui/outer-station.js`; `src/ui/deep-space.js` owns the archive and radio interactions. `src/ui/language.js` translates rendered text and accessible labels without changing mission data or input IDs. Chinese UI and science copy live in `src/ui/zh-cn.js` and `src/ui/zh-science.js`. Language is part of the existing settings record.
 
@@ -13,6 +13,7 @@ Earth night detail uses the same camera-local tile selection as ground and weath
 | Area | Owner | Responsibility |
 |---|---|---|
 | Lifecycle | `src/main.js` | Startup, panels, saved sessions and coordination |
+| Opening mission briefing | `src/ui/opening-exhibit.js`, `src/ui/mission-briefing.js`, `src/ui/mission-briefing.css` | Three manual pages, local archival prints and the optional Earth locator; owns navigation between the briefing and the component study |
 | Opening spacecraft study | `src/rendering/spacecraft-plate.js` | Five presenter-paced pages, inertial right-stick inspection, smoothly framed close-ups and the derived reflector; `spacecraft-outline.js` holds the framing hull only |
 | Route order | `src/mission.js` | `VOYAGE_STOPS` supplies the atlas rows, dated HUD captions and next destination. `voyageStop` resolves a saved `(chapter, study)` pair; detours use their parent stop, while Titan precedes Saturn within the same chapter. |
 | Encounter entry | `src/encounter-arrival.js` | Shared playable positions for chapter entry, passage endpoints and legacy departure recovery; shared horizon target for launch, chapter entry and dated passages. Body, epoch and study overrides come from `encounter-context.js`. |

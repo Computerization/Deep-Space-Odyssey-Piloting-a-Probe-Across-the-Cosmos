@@ -5,7 +5,7 @@ import {AU,LIGHT_SPEED} from '../flight.js';
 const stations={
  3:{channel:'ISS / 01',title:'The last portrait',kind:'Camera archive · 1990',image:'assets/archive/pale-blue-dot-display.jpg',alt:'Pale Blue Dot archive plate',caption:'NASA / JPL-Caltech · reprocessed plate'},
  4:{channel:'PWS / 02',title:'The pitch of space',kind:'Plasma-wave archive · 2012–13',image:'assets/archive/plasma-spectrum.jpg',alt:'Plasma frequencies recorded in 2012 and 2013',caption:'NASA / JPL-Caltech / University of Iowa'},
- 5:{channel:'DSN / 03',title:'A day each way',kind:'Radio link · projected milestone',caption:'Signal clock · fixed-distance model'}
+ 5:{channel:'DSN / 03',title:'A day each way',kind:'Radio link · one light-day',caption:'Signal clock · fixed-distance model'}
 };
 const radio=`<svg viewBox="0 0 240 94" role="img" aria-label="Schematic of the outbound command and returning reply"><g fill="none" stroke="currentColor"><path d="M18 69Q118 -31 222 69"/><path stroke-dasharray="3 4" d="M18 69Q119 25 222 69"/><circle cx="17" cy="69" r="7"/><circle cx="222" cy="69" r="3"/></g><text x="8" y="89">Earth</text><text x="178" y="89">Voyager 1</text></svg>`;
 export function createOuterStation(ui){

@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-01 · Codex — Moved the presenter’s notes to the project root, expanded the playable-stop cues and added a package check that leaves existing release archives untouched.
+
+- 2026-12-01 · Codex — Open with three speaker-paced pages: the rotatable Voyager, the Io/Saturn photographs and the Pale Blue Dot; retain the full spacecraft study and reflect NASA’s confirmed one-light-day crossing.
+
 - 2026-11-30 · Codex — Kept flight live when a spare controller disconnects; losing the pilot’s controller still pauses the voyage.
 - 2026-11-30 · Codex — Replaced the title menu with a five-part Voyager exhibit, taught first-flight movements one at a time, and kept the pilot at the controls while checking buttons or crossing between encounters.
 - 2026-11-30 · Codex — Made left-stick forward/back the default, preserved trigger drive as Classic, and tied flight prompts, the button diagram and maneuver coaching to the saved layout.

@@ -1,0 +1,8 @@
+// The three speaking cues follow the presenter's introduction. The optional
+// locator is a separate overlay: never crop, recolour or enlarge Earth in the plate.
+const A='assets/archive/';
+export const briefing=[
+ {name:'Voyager 1',text:'One light-day from Earth. A radio command sent across that distance today arrives tomorrow.',question:'18 November 2026 · 25.9 billion km',model:0},
+ {name:'Two encounters',text:'Voyager 1 flew past Jupiter in 1979 and Saturn in 1980. The route chosen to study Titan carried it out of the planetary plane.',draw:()=>`<div class="encounter-prints"><figure class="io-print"><img src="${A}voyager-io-plume.jpg" width="684" height="803" alt="A blue volcanic plume rises above Io’s bright left limb."><figcaption><span>1979</span>Io’s volcanic plume</figcaption></figure><figure class="saturn-print"><img src="${A}end-saturn.webp" width="468" height="351" alt="Voyager’s departing view of Saturn: the crescent and its rings."><figcaption><span>1980</span>Saturn’s rings</figcaption></figure></div>`,credit:'Voyager 1 photographs · NASA / JPL'},
+ {name:'Pale Blue Dot',text:'From six billion kilometres away, Earth takes up less than a pixel in Voyager’s family portrait.',question:'14 February 1990',draw:()=>`<div class="portrait-mount"><img src="${A}pale-blue-dot-display.jpg" width="1440" height="1425" alt="Voyager’s Pale Blue Dot photograph. Earth is a tiny point in the narrow sunlit band just right of centre."><span class="portrait-mark" hidden aria-hidden="true"></span></div>`,locator:true,credit:'NASA / JPL-Caltech · 1990 photograph, reprocessed 2020'}
+];

@@ -5,7 +5,7 @@ import {createReadStream} from 'node:fs';
 import {byteRange} from './server-range.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-const root = path.dirname(fileURLToPath(import.meta.url));
+const root = fileURLToPath(new URL('../', import.meta.url)).replace(/[\\/]$/, '');
 const projectId=createHash('sha256').update(await realpath(root)).digest('hex');
 const port = Number(process.env.PORT || 4173);
 const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.glb':'model/gltf-binary','.ogg':'audio/ogg','.mp4':'video/mp4','.webm':'audio/webm','.avif':'image/avif','.mp3':'audio/mpeg','.m4a':'audio/mp4','.wav':'audio/wav','.svg':'image/svg+xml','.ttf':'font/ttf','.woff2':'font/woff2','.ico':'image/x-icon'};

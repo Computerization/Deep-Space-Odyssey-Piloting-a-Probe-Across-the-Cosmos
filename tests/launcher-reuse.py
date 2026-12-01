@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as tmp,http.server.ThreadingHTTPServer(('127.
     port=other.server_port;threading.Thread(target=other.serve_forever,daemon=True).start();env=os.environ.copy()
     env.update(PATH=tmp+os.pathsep+env['PATH'],PYTHONUNBUFFERED='1',BROWSER='true',COSMOS_OPEN_LOG=tmp+'/opened')
     opener=pathlib.Path(tmp)/'open';opener.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$COSMOS_OPEN_LOG"\n');opener.chmod(0o755)
-    cmd=[str(root/'Start Cosmos.command'),'--port',str(port)] if sys.platform=='darwin' else [sys.executable,str(root/'server.py'),'--port',str(port)]
+    cmd=[str(root/'Start Cosmos.command'),'--port',str(port)] if sys.platform=='darwin' else [sys.executable,str(root/'launcher/server.py'),'--port',str(port)]
     with process(cmd,env,tmp) as proc:
         line=proc.stdout.readline();assert 'ready at' in line,line
         actual=int(line.rstrip().rsplit(':',1)[1]);assert actual!=port;wait_ready(actual,proc)
@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as tmp,http.server.ThreadingHTTPServer(('127.
             sock.setsockopt(socket.SOL_SOCKET,socket.SO_LINGER,struct.pack('ii',1,0))
         wait_ready(actual,proc);time.sleep(.15)
     assert 'Traceback' not in proc.stdout.read()
-    with process(['node',str(root/'server.mjs')],{**env,'PORT':str(actual)},tmp) as proc:
-        wait_ready(actual,proc);reused=subprocess.run([sys.executable,str(root/'server.py'),'--port',str(actual)],capture_output=True,text=True,timeout=5,check=True);assert 'already running' in reused.stdout
+    with process(['node',str(root/'launcher/server.mjs')],{**env,'PORT':str(actual)},tmp) as proc:
+        wait_ready(actual,proc);reused=subprocess.run([sys.executable,str(root/'launcher/server.py'),'--port',str(actual)],capture_output=True,text=True,timeout=5,check=True);assert 'already running' in reused.stdout
     other.shutdown()
 print('Launcher passed: root command from another directory; unrelated port skipped; Python and Node origins reused.')

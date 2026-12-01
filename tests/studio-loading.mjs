@@ -8,8 +8,8 @@ try{
  await page.goto(BASE_URL+'/?test=1',{waitUntil:'domcontentloaded'});
  const stage=page.locator('#craft-stage');await stage.waitFor();assert.ok(await page.locator('#begin').isDisabled());assert.ok(await page.locator('#chapter-select').isDisabled());
  await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'craft-stage');
- const before=await stage.screenshot();await page.click('#craft-next');await page.waitForFunction(()=>document.querySelector('#craft-title').textContent==='High-gain antenna');
- await page.waitForTimeout(1050);assert.ok(!before.equals(await stage.screenshot()),'model can be inspected while flight data remains unavailable');
+ const before=await stage.screenshot();await page.keyboard.press('ArrowRight');assert.ok(!before.equals(await stage.screenshot()),'model can be inspected before flight data');
+ await page.click('#craft-next');await page.click('#craft-next');assert.ok(await page.locator('.portrait-mount img').isVisible());
  release();await page.waitForFunction(()=>window.__cosmos,null,{timeout:90000});assert.ok(await page.locator('#begin').isEnabled());
- assert.equal(await page.locator('#craft-title').textContent(),'High-gain antenna');assert.deepEqual(errors,[]);console.log('Interactive spacecraft precedes flight data; selection retained at handover.');
+ assert.equal(await page.locator('#craft-title').textContent(),'Pale Blue Dot');assert.deepEqual(errors,[]);console.log('Interactive spacecraft precedes flight data; selection retained at handover.');
 }finally{await browser.close();}

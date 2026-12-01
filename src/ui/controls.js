@@ -11,19 +11,19 @@ const groups = layout => ({
  ]
 });
 // Physical positions stay fixed; the trigger callouts follow the selected layout.
-export function padDiagram(layout){
+export function padDiagram(layout,lesson=false){
  const face=(x,y,label)=>`<circle data-pad="${label}" class="face-${label}" cx="${x}" cy="${y}" r="9"/><text x="${x}" y="${y+4}" text-anchor="middle">${label}</text>`;
- return `<figure class="pad-diagram"><svg viewBox="0 0 490 140" role="img" aria-label="Xbox control positions">
+ return `<figure class="pad-diagram"><svg viewBox="${lesson?'132 0 228 136':'0 0 490 140'}" role="img" aria-label="Xbox control positions">
   <path class="pad-shell" d="M180 28 Q167 28 158 53 L141 109 Q136 134 154 130 L192 105 Q199 100 207 100 H284 Q292 100 300 105 L338 130 Q355 134 350 110 L334 53 Q327 28 314 28 Z"/>
   <g class="pad-hardware"><rect data-pad="LT" x="171" y="6" width="39" height="18" rx="6"/><rect data-pad="RT" x="282" y="6" width="39" height="18" rx="6"/>
   <path data-pad="LB" d="M169 32 Q175 23 209 27"/><path data-pad="RB" d="M283 27 Q316 23 323 32"/><circle data-pad="left" cx="183" cy="56" r="13"/><circle data-pad="right" cx="266" cy="88" r="13"/>
   <path data-pad="D-pad" d="M208 71h7v8h8v7h-8v8h-7v-8h-8v-7h8z"/><rect x="228" y="54" width="9" height="7" rx="2"/><rect data-pad="Menu" x="249" y="54" width="9" height="7" rx="2"/>
   ${face(301,44,'Y')}${face(317,59,'B')}${face(285,59,'X')}${face(301,74,'A')}</g>
-  <g class="pad-type"><text x="190" y="19" text-anchor="middle">LT</text><text x="301" y="19" text-anchor="middle">RT</text>
+  ${lesson?'':`<g class="pad-type"><text x="190" y="19" text-anchor="middle">LT</text><text x="301" y="19" text-anchor="middle">RT</text>
   <path d="M165 15h-31 M166 56h-32 M197 83h-63 M325 15h31 M281 89h75 M168 31h-34 M323 31h33 M329 59h27 M232 65v45l-10 8 M254 65l-7 10v35l10 8"/>
   <g text-anchor="end"><text x="127" y="19">${layout.stickForward?'Descend':'Move back'}</text><text x="127" y="35">LB · Roll left</text><text x="127" y="60" class="stick-label">${layout.stickForward?'Left stick · Move':'Left stick · Strafe / lift'}</text><text x="127" y="87">↑ · Next stop</text></g>
-  <text x="363" y="19">${layout.stickForward?'Rise':'Move forward'}</text><text x="363" y="35">RB · Roll right</text><text x="363" y="63">Hold B · Brake</text><text x="363" y="93" class="stick-label">Right stick · Steer</text><text x="220" y="131" text-anchor="end" translate="no">View</text><text x="259" y="131" translate="no">Menu</text></g>
- </svg><figcaption>LT / RT are the rear triggers. LB / RB are the bumpers above them.</figcaption></figure>`;
+  <text x="363" y="19">${layout.stickForward?'Rise':'Move forward'}</text><text x="363" y="35">RB · Roll right</text><text x="363" y="63">Hold B · Brake</text><text x="363" y="93" class="stick-label">Right stick · Steer</text><text x="220" y="131" text-anchor="end" translate="no">View</text><text x="259" y="131" translate="no">Menu</text></g>`}
+ </svg>${lesson?'':`<figcaption>LT / RT are the rear triggers. LB / RB are the bumpers above them.</figcaption>`}</figure>`;
 }
 export function openControlsView({device,layout,ui,openPanel,onPractice,skills={}}) {
  let selected=device==='gamepad'?'gamepad':'keyboard';

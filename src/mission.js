@@ -32,10 +32,10 @@ export const CHAPTERS = [
     {name:'Listen to the instruments',mode:'signal',recording:'plasma',target:'sun',point:null,zone:Infinity,fact:'A different environment',text:'Voyager 1 crossed the heliopause in 2012. Changes in particles and plasma revealed its arrival in interstellar space.',detail:'The heliopause is a plasma boundary, not a visible wall. This scene uses a historical position and an interpretive instrument display. Voyager’s imaging cameras had been switched off in 1990; this is an external simulated view.'},
     {name:'One last look toward home',mode:'signal',target:'earth',point:null,zone:Infinity,fact:'Beyond the heliopause',text:'The planets are behind you. The Sun’s gravitational domain extends much farther than the heliopause.',detail:'Entering interstellar space does not mean leaving every definition of the Solar System. The distant Oort Cloud lies far beyond this chapter. Signal delay here is calculated from the simulated distance to Earth.'}
    ]},
-  {id:'lightday',title:'One light-day from Earth',eyebrow:'THE LIGHT-DAY MILESTONE',date:'18 November 2026',epoch:6,body:'voyager',music:'distance',au:173,predicted:true,
+  {id:'lightday',title:'One light-day from Earth',eyebrow:'THE LIGHT-DAY MILESTONE',date:'18 November 2026',epoch:6,body:'voyager',music:'distance',au:173,
    intro:'A signal takes a day to cross the distance home.',
    tasks:[
-    {name:'Earth, one light-day away',mode:'signal',target:'earth',point:null,zone:Infinity,fact:'Twenty-four hours one way',text:'At the projected milestone, Voyager 1 is about 25.9 billion kilometres from Earth. A radio signal takes approximately 24 hours to travel one way.',detail:'NASA’s 10 November 2026 announcement places the one-light-day milestone on 18 November. Its mission-status page gives 10:16:07 UTC. This future node is a published prediction as of 14 November 2026, rather than a confirmed event. The distance is measured from Earth. The visible scene is simulated; Voyager’s cameras were powered off in 1990.'}
+    {name:'Earth, one light-day away',mode:'signal',target:'earth',point:null,zone:Infinity,fact:'Twenty-four hours one way',text:'At the milestone, Voyager 1 was about 25.9 billion kilometres from Earth. A radio signal takes approximately 24 hours to travel one way.',detail:'NASA confirmed the crossing at 10:16 UTC on 18 November 2026 using the carrier signal and trajectory calculations. The distance is measured from Earth. The visible scene is simulated; Voyager’s cameras were powered off in 1990.'}
    ]}
 
 ];
@@ -45,7 +45,7 @@ export const MILESTONES=[
  {name:'Saturn',label:'Closest approach',utc:'1980-11-12T23:46:30Z',precision:'second'},
  {name:'Pale Blue Dot',label:'Earth images',utc:'1990-02-14T04:48:00Z',precision:'minute'},
  {name:'Interstellar space',label:'Heliopause crossing',utc:'2012-08-25T00:00:00Z',precision:'day'},
- {name:'One light-day',label:'NASA projection',utc:'2026-11-18T10:16:07Z',precision:'second'}
+ {name:'One light-day',label:'Radio light time',utc:'2026-11-18T10:16:00Z',precision:'minute'}
 ];
 // Titan shares Saturn's chapter data but is a separate stop on the main flight.
 export const VOYAGE_STOPS=MILESTONES.flatMap((m,chapter)=>{
@@ -87,7 +87,7 @@ export const SOURCES=[
  ['Earth dimensions','NASA NSSDCA — equatorial and polar reference radii','https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html'],
  ['Planetary rotation','NASA NSSDCA fact sheets — Earth sidereal and giant-planet System III periods','https://nssdc.gsfc.nasa.gov/planetary/factsheet/'],
  ['Saturn by ringshine','NASA/JPL/Space Science Institute — Cassini night-side observations','https://science.nasa.gov/resource/saturn-by-ringshine/'],
- ['One-light-day forecast','NASA mission status and 10 November 2026 announcement; forecast retrieved 14 November 2026','https://www.nasa.gov/news-release/nasa-invites-media-public-to-join-voyager-1-one-light-day-activities/'],
+ ['One light-day from Earth','NASA · confirmed milestone','https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/'],
  ['Historical closest-approach times','NASA NSSDCA; spacecraft UTC','https://nssdc.gsfc.nasa.gov/planetary/voyager-periapse-old.html'],
  ['Voyager 1 launch photograph','NASA archive · 5 September 1977','https://www.nasa.gov/technology/45-years-ago-voyager-1-begins-its-epic-journey-to-the-outer-planets-and-beyond/'],
  ['Voyager mission history','NASA / JPL','https://science.nasa.gov/mission/voyager/voyager-1/'],

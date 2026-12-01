@@ -3,32 +3,34 @@
 <head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000">
  <meta name="description" content="Take the controls of Voyager 1. A voyage from Earth to the space between stars."><title>Cosmos — Voyager 1</title>
- <link rel="preload" href="assets/models/voyager-compact.glb" as="fetch" crossorigin><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="src/ui/flight.css"><link rel="stylesheet" href="src/ui/epilogue.css">
+ <link rel="preload" href="assets/models/voyager-compact.glb" as="fetch" crossorigin><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="src/ui/flight.css"><link rel="stylesheet" href="src/ui/epilogue.css"><link rel="stylesheet" href="src/ui/mission-briefing.css">
  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
 <body>
  <canvas id="universe" tabindex="-1" aria-label="Spacecraft view"></canvas>
  <main id="landing">
-  <div class="landing-copy"><div class="launch-actions"><button id="begin" class="primary" disabled>Preparing <span id="load-percent">0%</span></button><button id="continue" class="primary" hidden>Continue voyage</button></div><p id="resume-context" hidden></p></div>
-  <section id="craft-plate" aria-label="Voyager spacecraft model" hidden>
+  <div class="landing-copy"><p id="pilot-premise">You fly Voyager 1. Explore each world, then choose when to fly on.</p><div class="launch-actions"><button id="begin" class="primary" disabled>Preparing <span id="load-percent">0%</span></button><button id="continue" class="text-button" hidden>Continue voyage</button></div><p id="resume-context" hidden></p></div>
+  <section id="craft-plate" aria-label="Voyager exhibit" hidden>
    <div id="craft-stage" tabindex="0" role="group" aria-label="Rotate or magnify Voyager" aria-describedby="craft-gesture"></div>
+   <div id="briefing-stage" hidden></div>
    <div class="craft-legend"><p id="craft-number"></p><h1 id="craft-title" aria-live="polite">Voyager 1</h1><p id="craft-caption"></p><p id="craft-question"></p>
-    <nav id="craft-views" aria-label="Model views"><button id="craft-prev" title="D-pad ← · Previous part" aria-label="Previous part">←</button><button id="craft-next" aria-label="Next part">D-pad → · Next part</button></nav></div>
-   <p id="craft-gesture">Right stick or drag to rotate</p>
+    <figure id="launch-print"><img src="assets/archive/voyager-launch.jpg" width="703" height="994" alt="Voyager 1 lifts off in 1977."><figcaption>Launch, 1977 · NASA</figcaption></figure>
+    <nav id="craft-views" aria-label="Exhibit pages"><button id="craft-prev" title="D-pad ← · Previous part" aria-label="Previous part">←</button><button id="craft-next" aria-label="Next part">D-pad → · Next part</button><button id="briefing-locator" aria-keyshortcuts="C" aria-pressed="false" hidden>Mark Earth</button></nav></div>
+   <p id="briefing-credit" hidden></p><p id="craft-gesture">Right stick or drag to rotate</p>
   </section>
-  <header class="studio-mast"><span class="studio-mark" translate="no">COSMOS</span><span class="studio-credit">NASA / VTAD · Spacecraft model</span></header>
-  <nav class="studio-tools" aria-label="Title tools"><button id="studio-controls" aria-controls="live-controls" aria-expanded="false" aria-keyshortcuts="/">Menu or ? · Controls</button><details id="studio-options"><summary>Options</summary><div id="options-list"><button id="chapter-select" disabled>Encounters</button><button id="landing-score">Music selection</button><button id="landing-sound" aria-label="Enable or mute sound">Sound on</button><button id="landing-language" title="Switch language"><span lang="zh-CN" translate="no">简体中文</span><span lang="en" translate="no">English</span></button><button id="landing-notes" disabled>About</button></div></details></nav>
+  <header class="studio-mast"><span class="studio-mark" translate="no">COSMOS</span><span class="studio-credit">Voyager 1 · Mission briefing</span></header>
+  <nav class="studio-tools" aria-label="Title tools"><button id="studio-controls" aria-controls="live-controls" aria-expanded="false" aria-keyshortcuts="/">Menu or ? · Controls</button><details id="studio-options"><summary>Options</summary><div id="options-list"><button id="exhibit-switch">Spacecraft study</button><button id="chapter-select" disabled>Encounters</button><button id="landing-score">Music selection</button><button id="landing-sound" aria-label="Enable or mute sound">Sound on</button><button id="landing-language" title="Switch language"><span lang="zh-CN" translate="no">简体中文</span><span lang="en" translate="no">English</span></button><button id="landing-notes" disabled>About</button></div></details></nav>
   <div id="loading-bar"><i></i></div>
  </main>
  <section id="hud" hidden aria-label="Flight instruments">
   <header class="hud-top"><div class="chapter-heading"><h2 id="chapter-title"></h2><p id="chapter-date"></p><div class="flight-status"><p id="world-scale"></p><span id="thrust-feedback" hidden><span id="thrust-state"></span></span></div><button id="depart" aria-keyshortcuts="n" class="primary" hidden>Continue voyage</button></div>
-   <nav class="flight-nav" aria-label="Flight menu"><button id="controls-button" aria-keyshortcuts="/" aria-controls="live-controls" aria-expanded="false" title="Show flight controls">Hold / · Controls</button><button id="pause-button" aria-keyshortcuts="Escape" aria-label="Pause flight">Esc · Pause</button></nav>
+   <div id="field-tools" hidden><button id="recover-world" aria-keyshortcuts="Home"><kbd id="recover-key"></kbd> <span>Brake &amp; face world</span></button><button id="surface-band" aria-keyshortcuts="2" hidden><kbd id="band-key"></kbd> <span id="band-label"></span></button><small id="return-cue" hidden></small></div><nav class="flight-nav" aria-label="Flight menu"><button id="controls-button" aria-keyshortcuts="/" aria-controls="live-controls" aria-expanded="false" title="Show flight controls">Hold / · Controls</button><button id="pause-button" aria-keyshortcuts="Escape" aria-label="Pause flight">Esc · Pause</button></nav>
   </header>
   <section id="pilot-window" aria-label="Flight maneuvers" hidden><p class="call-tag">ASSISTED FLIGHT · PRACTICE</p><h3 id="pilot-call-title"></h3><div class="call-scale" aria-hidden="true"><i id="pilot-band"></i><b id="pilot-needle"></b><span id="pilot-release" hidden></span></div><div class="call-data"><span id="pilot-target"></span><output id="pilot-value"></output></div><p><kbd id="pilot-command"></kbd> <span id="pilot-instruction"></span></p><button id="pilot-close" aria-keyshortcuts="y"><kbd id="pilot-close-key">Y</kbd> · <span id="pilot-close-label"></span></button></section>
   <button id="flyby-button" aria-keyshortcuts="Shift+p" hidden><img id="flyby-proof" alt="First exposure" hidden><kbd>Shift + P</kbd> <span id="flyby-label">Make a flyby pair</span><small id="flyby-progress"></small></button>
   <aside id="outer-station" aria-label="Science station" hidden></aside>
   <div id="flight-brief">
-  <section id="first-flight" aria-labelledby="lesson-title" aria-live="polite" aria-atomic="true" hidden><div class="lesson-index"><span id="lesson-number"></span><span id="lesson-done" hidden>✓</span></div><h3 id="lesson-title"></h3><p id="lesson-cue"></p></section>
+  <section id="first-flight" aria-labelledby="lesson-title" aria-live="polite" aria-atomic="true" hidden><div id="lesson-control" aria-hidden="true"></div><div class="lesson-index"><span id="lesson-number"></span><span id="lesson-done" hidden>✓</span></div><h3 id="lesson-title"></h3><p id="lesson-cue"></p></section>
   <aside id="journey-direction"><p id="journey-reading" hidden></p><h3 id="journey-marker"></h3><p id="journey-caption"></p><div id="field-feedback" hidden><span id="field-status" role="status"></span><span class="field-meter" id="field-feedback-meter" aria-hidden="true"><i></i></span></div><button id="journey-action" aria-keyshortcuts="x" hidden></button><button id="pilot-offer" aria-keyshortcuts="y" hidden><kbd id="pilot-offer-key">Y</kbd> <span id="pilot-offer-label"></span></button></aside>
   <div id="flight-keys" aria-label="Flight hint"><span class="pilot-tip" id="flight-tip"></span></div>
   </div>
@@ -49,7 +51,7 @@
  </section>
  <section id="live-controls" aria-labelledby="live-controls-title" hidden>
   <h2 id="live-controls-title">Flight controls</h2><dl id="live-keys"></dl>
-  <button id="back-to-model" aria-keyshortcuts="Escape" hidden>B / Esc · Back to model</button>
+  <button id="back-to-model" aria-keyshortcuts="Escape" hidden>B / Esc · Back to exhibit</button>
   <nav id="live-tools" aria-label="Flight tools"><button id="view-button" aria-keyshortcuts="c">C · Switch view</button><button id="map-button" aria-keyshortcuts="m">M · Explore</button><button id="guide-button" aria-keyshortcuts="/">/ · Full guide</button></nav>
  </section>
  <section id="passage" hidden><video id="launch-film" src="assets/archive/voyager-launch.mp4" muted playsinline preload="auto" aria-label="NASA archival film of Voyager 1 lifting off on 5 September 1977" hidden></video><div id="passage-veil"></div><div id="passage-chart" hidden></div><div class="passage-copy"><p class="eyebrow">VOYAGER 1</p><h2 id="passage-title"></h2><p id="passage-caption"></p><p id="passage-detail"></p><p class="passage-link"><span>Signal time to Earth</span><span id="passage-signal"></span></p><div class="passage-track"><i id="passage-progress"></i></div></div><p id="passage-keys">N · skip introduction <span>Esc · pause</span></p></section>

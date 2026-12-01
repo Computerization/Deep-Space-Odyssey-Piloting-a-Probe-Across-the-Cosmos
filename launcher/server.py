@@ -6,7 +6,7 @@ from functools import partial
 from cosmos_browser import open_browser
 import argparse,threading,re,os,hashlib,errno
 parser=argparse.ArgumentParser();parser.add_argument('--open',action='store_true');parser.add_argument('--port',type=int,default=4173);args=parser.parse_args()
-root=str(Path(__file__).resolve().parent)
+root=str(Path(__file__).resolve().parents[1])
 project_id=hashlib.sha256(os.fsencode(root)).hexdigest()
 def same_project(port):
     # Browser saves belong to an origin, including its port. Reopen this copy

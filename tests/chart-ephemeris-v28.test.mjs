@@ -27,7 +27,7 @@ test('passage chart follows the same date and Voyager curve as historical playba
   assert.deepEqual(state.route.remaining.at(-1),trajectoryState(cruise.objects.voyager,cruise.ends[chapter+1]).position);
   const extent=extentForSelection(state,'voyager',2);
   assert.ok(state.route.remaining.every(p=>{const q=eclipticPoint(p);return Math.hypot(q[0],q[1])<=extent;}));
-  assert.equal(state.route.predicted,chapter===4);
+  assert.equal(state.route.predicted,false);
  }
 });
 test('a remaining track stops at its requested encounter and an arrived track has one point',()=>{

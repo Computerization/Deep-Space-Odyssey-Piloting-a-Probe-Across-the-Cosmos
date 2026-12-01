@@ -86,7 +86,7 @@ try{
  });
  assert.ok(passages.every((p,i)=>p.arrival===i+1&&p.held&&p.speed<45&&Math.abs(p.elapsed-500000)<.1));
  const milestone=await page.evaluate(()=>{const a=window.__cosmos;a.startChapter(5);a.game.timePaused=true;return {title:document.getElementById('chapter-title').textContent,date:document.getElementById('chapter-date').textContent,lightHours:a.game.player.position.distanceTo(a.world.bodyPositions.earth)/299792.458/3600};});
- assert.ok(Math.abs(milestone.lightHours-24)<.00001);assert.match(milestone.date,/predicted/);await page.waitForTimeout(500);await page.screenshot({path:'tests/screenshots/v12-light-day.png'});
+ assert.ok(Math.abs(milestone.lightHours-24)<.00001);assert.match(milestone.date,/18 November 2026 · 10:16 UTC/);await page.waitForTimeout(500);await page.screenshot({path:'tests/screenshots/v12-light-day.png'});
  // Save/reload a historical passage, including chosen time rate and hold state.
  await page.evaluate(()=>{const a=window.__cosmos;a.startChapter(1);a.beginTransit();a.game.rateIndex=6;a.game.mode='panel';a.updateFlight(.05,a.zeroInput);a.game.timePaused=true;a.game.mode='play';});
  await page.click('#pause-button');const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('cosmos-voyager-save-v2')));
@@ -203,7 +203,7 @@ try{
   [2,'titan',7200,'12 November 1980 · 07:41:00 UTC · observation study'],
   [3,null,90,'14 February 1990 · 04:49 UTC'],
   [4,null,90,'25 August 2012 · UTC'],
-  [5,null,3600,'18 November 2026 · 11:16:07 UTC · predicted']
+  [5,null,3600,'18 November 2026 · 10:16 UTC']
  ]){
   await page.evaluate(({chapter,study,seconds})=>{const a=window.__cosmos;a.startChapter(chapter,0,study);a.game.timePaused=true;a.game.localSeconds=seconds;},{chapter,study,seconds});
   await page.waitForFunction(expected=>document.getElementById('chapter-date').textContent===expected,expected);

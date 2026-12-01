@@ -24,7 +24,7 @@ try{
    return [img.width,wave.status,(await wave.arrayBuffer()).byteLength,navigator.onLine];
   });assert.deepEqual(archive,[550,206,1024,false]);
  }
- await at('#begin','Begin voyage');await page.click('#landing-language');await at('#begin','开始航行');
+ await at('#begin','New voyage');await page.click('#landing-language');await at('#begin','开始新航程');
  assert.equal(await page.getAttribute('html','lang'),'zh-CN');await shot('landing');
  await page.click('#chapter-select');await page.locator('[data-action=chapter][data-value="3"]').click();
  await at('#outer-station h3','最后的合影');await shot('pale');

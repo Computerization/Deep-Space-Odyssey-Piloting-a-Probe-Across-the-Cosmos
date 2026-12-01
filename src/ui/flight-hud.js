@@ -1,3 +1,4 @@
+import {padDiagram} from './controls.js';
 import {createFirstFlight} from './first-flight.js';
 import {BODY_DATA} from '../mission.js';
 import {formatDistance,navigationAnchor} from '../flight.js';
@@ -58,7 +59,7 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   el.style.left=`${(x*.5+.5)*100}%`;el.style.top=`${(-y*.5+.5)*100}%`;el.hidden=false;
   return inView;
  }
- let lesson=createFirstFlight(),deckKey='';
+ let lesson=createFirstFlight(),deckKey='',controlKey='';
  function resetFlightLesson(){lesson=createFirstFlight();setLiveControls(false);}
  function setLiveControls(open){
   dom.hidden('live-controls',!open);for(const id of ['controls-button','studio-controls'])dom.property(id,'ariaExpanded',String(open));
@@ -78,11 +79,20 @@ export function createFlightHud({game,world,input,exploration,ui}) {
   const p=game.player,pad=input.device==='gamepad';
   dom.text('pause-button',pad?'Menu · Pause':'Esc · Pause');
   dom.text('controls-button',pad?'Hold Menu · Controls':'Hold / · Controls');renderControls();
+  const context=encounterContext(game),field=game.showHud&&game.stage==='encounter'&&context.region.worlds.length>0;
+  dom.hidden('field-tools',!field);if(field){
+   dom.text('recover-key',pad?'B + ↓':'Home');dom.hidden('surface-band',game.study!=='titan');
+   if(game.study==='titan'){dom.text('band-key',pad?'B + Y':'2');dom.text('band-label',world.titanIR?'938 nm · Show haze':'Visible · Reveal surface');}
+   const approaching=game.tracking===context.body;dom.hidden('return-cue',!approaching);
+   if(approaching)dom.text('return-cue',pad?(input.padLayout.stickForward?'Push left stick forward to approach.':'Hold RT to approach.'):'Hold W to approach.');
+  }
   if(game.stage!=='encounter'||!game.showHud){dom.hidden('first-flight',true);dom.hidden('surface-ruler',true);dom.hidden('thrust-feedback',true);return;}
-  const teaching=pad&&game.chapter===0&&!game.study&&game.guidance&&!game.practice&&!game.tracking&&!game.destination&&!$('hud').classList.contains('flying-call')&&$('live-controls').hidden;
-  const step=teaching&&lesson(game.pilot,sample,input.padLayout,dt);dom.hidden('first-flight',!step);
-  if(step){dom.style('first-flight','opacity',String(Math.round(step.opacity*100)/100));dom.text('lesson-number',step.number);dom.text('lesson-title',step.title);dom.text('lesson-cue',step.cue);dom.hidden('lesson-done',!step.done);}
-  const context=encounterContext(game);
+  const teaching=game.chapter===0&&!game.study&&game.guidance&&!game.practice&&!game.destination&&!$('hud').classList.contains('flying-call')&&$('live-controls').hidden;
+  const step=teaching&&lesson(game.pilot,sample,input.padLayout,dt,pad);dom.hidden('first-flight',!step);
+  if(step){const key=step.control;if(controlKey!==key){controlKey=key;const guide=$('lesson-control');guide.dataset.control=key;
+    if(pad){guide.innerHTML=padDiagram(input.padLayout,true);const parts={fore:['left'],strafe:['left'],triggers:['LT','RT'],turn:['right'],roll:['LB','RB']}[key];for(const id of parts)guide.querySelector(`[data-pad="${id}"]`).classList.add('active-control');}
+    else guide.textContent=key;
+   }dom.style('first-flight','opacity',String(Math.round(step.opacity*100)/100));dom.text('lesson-number',step.number);dom.text('lesson-title',step.title);dom.text('lesson-cue',step.cue);dom.hidden('lesson-done',!step.done);}
   const body=world.bodies[context.body];
   dom.hidden('world-scale',!body||context.body==='voyager');
   if(!game.quietHud&&body&&context.body!=='voyager'&&(lastScaleBody!==body||performance.now()>=nextScaleAt)){

@@ -26,10 +26,10 @@ test('optional and stale study IDs resume the main route from their own chapter'
  }
 });
 
-test('stop captions preserve event precision and distinguish the projection',()=>{
+test('stop captions preserve event precision including the confirmed light-day crossing',()=>{
  const caption=(chapter,study)=>voyageStop({chapter,study}).captionDate;
  assert.equal(caption(2,'titan'),'12 November 1980 · 05:41 UTC');
  assert.equal(caption(2),'12 November 1980 · 23:46:30 UTC');
  assert.equal(caption(4),'25 August 2012');
- assert.equal(caption(5),'18 November 2026 · 10:16:07 UTC · predicted');
+ assert.equal(caption(5),'18 November 2026 · 10:16 UTC');
 });

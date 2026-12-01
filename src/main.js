@@ -3,7 +3,7 @@ import {createPilotSchool,noteControl,storedPilot,maneuverEcho} from './pilot-sc
 import {createFlyby,mountPair} from './flyby.js';
 import {bindScore} from './ui/score.js';
 import {openCoda} from './ui/coda.js';
-import {createSpacecraftPlate} from './rendering/spacecraft-plate.js';
+import {createOpeningExhibit} from './ui/opening-exhibit.js';
 import * as THREE from 'three';
 import {CosmosWorld,icrf} from './world.js';
 import {CHAPTERS,BODY_DATA,SOURCES,VOYAGE_STOPS,voyageStop,nextStop} from './mission.js';
@@ -143,10 +143,8 @@ function targetPosition(){const t=CHAPTERS[game.chapter].tasks[game.task];return
 function refreshLanding(){
  const state=safeReadStorage('cosmos-voyager-save-v2'),hasSave=!!state?.position;
  $('continue').hidden=!hasSave;$('resume-context').hidden=!hasSave;
- $('continue').className=hasSave?'primary':'text-button';$('begin').className=hasSave?'text-button':'primary';
- $('begin').textContent=hasSave?'New voyage':'Begin voyage';
+ $('begin').textContent='New voyage';
  if(hasSave){
-  $('options-list').prepend($('begin'));
   const chapter=state.stage==='launch'?'Launch · Earth':state.stage==='transit'&&state.transit?.name?`En route to ${state.transit.name}`:CHAPTERS[state.chapter]?encounterContext(state).title:'Your voyage';
   $('resume-context').textContent=chapter;
  }
@@ -156,7 +154,7 @@ function openStudioControls(){
 }
 function closeStudioControls(){
  setLiveControls(false);const primary=$('landing').querySelector('.launch-actions .primary:not([hidden]):enabled');
- (primary||$('craft-stage')).focus({preventScroll:true});
+ (primary||$('craft-next')).focus({preventScroll:true});
 }
 function menuScene(){game.look.identity();world.setEpoch(0);const f=world.getFrame('earth');game.player.position.copy(world.fromFrame(f,[.3,.25,2.65],BODY_DATA.earth.radius));game.player.quaternion.copy(lookAt(game.player.position,f.center,f.y));game.player.quaternion.multiply(new Q().setFromAxisAngle(new V(0,1,0),.53));game.view='probe';world.setFov(58);}
 
@@ -420,7 +418,7 @@ function openMap(){
   return;}
  if(mapTab==='local'&&local){show(encounterContext(game).region.title,local);return;}
  const current=active&&voyageStop(game);
- show('Voyage',`<p class="voyage-note">1977–2026 · Historical encounters and the projected light-day milestone.</p><div class="voyage-chapters">${VOYAGE_STOPS.map((s,i)=>`<button class="route-row" data-action="chapter" data-value="${s.id}" ${s===current?'aria-current="true"':''}><span class="route-number">${String(i+1).padStart(2,'0')}</span><span><strong>${s.name}</strong><span class="milestone-kind">${s.label}</span></span><small>${s.date}<br>${s.time}</small></button>`).join('')}</div>`);
+ show('Voyage',`<p class="voyage-note">1977–2026 · From launch to one light-day from Earth.</p><div class="voyage-chapters">${VOYAGE_STOPS.map((s,i)=>`<button class="route-row" data-action="chapter" data-value="${s.id}" ${s===current?'aria-current="true"':''}><span class="route-number">${String(i+1).padStart(2,'0')}</span><span><strong>${s.name}</strong><span class="milestone-kind">${s.label}</span></span><small>${s.date}<br>${s.time}</small></button>`).join('')}</div>`);
 }
 
 // One shutter/storage path for free photographs and optional observations.
@@ -524,7 +522,7 @@ async function restorePhotograph(){
 function openGuide(){openControlsView({device:input.device,layout:input.padLayout,ui:$,openPanel,skills:game.pilot.skills,onPractice:game.stage==='encounter'&&$('landing').hidden?id=>{closePanel();school.reset();game.practice=id;}:null});}
 
 function openNotes(){
- openPanel('notes','About the voyage',`<p class="lead">Deep Space Odyssey: Piloting a Probe Across the Cosmos</p><p>Information Technology Club × Astronomy Club</p><h3>The route</h3><p>The film shows the launch on 5 September 1977. The orbital departure is a reconstruction. Between encounters, the chart follows Voyager’s path in compressed time. The one-light-day endpoint uses NASA’s prediction for 18 November 2026.</p><h3>The view from the probe</h3><p>Planet sizes, separations and sunlight keep their physical scale. Local thrust and braking are exploration aids. You can leave any encounter when you choose.</p><p>Surface maps combine imagery from several missions; clouds and haze are reconstructed. External views and camera views after 1990 are simulated. The lightning and plasma recordings come from Voyager’s instruments.</p><p>The Milky Way is a star-catalogue reconstruction, not a Voyager photograph. The external view lifts the shadowed spacecraft for visibility.</p><h3>Sources and credits</h3><ul class="source-list">${SOURCES.map(([name,credit,url])=>`<li>${url?`<a href="${url}" target="_blank" rel="noopener">${name}</a>`:name}<br>${credit}</li>`).join('')}</ul><p class="small-note">All game assets are local. Source links are optional online reading.</p>`);
+ openPanel('notes','About the voyage',`<p class="lead">Deep Space Odyssey: Piloting a Probe Across the Cosmos</p><p>Information Technology Club × Astronomy Club</p><h3>The route</h3><p>The film shows the launch on 5 September 1977. The orbital departure is a reconstruction. Between encounters, the chart follows Voyager’s path in compressed time. NASA confirmed that Voyager 1 reached one light-day from Earth on 18 November 2026.</p><h3>The view from the probe</h3><p>Planet sizes, separations and sunlight keep their physical scale. Local thrust and braking are exploration aids. You can leave any encounter when you choose.</p><p>Surface maps combine imagery from several missions; clouds and haze are reconstructed. External views and camera views after 1990 are simulated. The lightning and plasma recordings come from Voyager’s instruments.</p><p>The Milky Way is a star-catalogue reconstruction, not a Voyager photograph. The external view lifts the shadowed spacecraft for visibility.</p><h3>Sources and credits</h3><ul class="source-list">${SOURCES.map(([name,credit,url])=>`<li>${url?`<a href="${url}" target="_blank" rel="noopener">${name}</a>`:name}<br>${credit}</li>`).join('')}</ul><p class="small-note">All game assets are local. Source links are optional online reading.</p>`);
 }
 
 function pDistance(){return game.player.position.length();}
@@ -547,10 +545,11 @@ function handleAction(name){
   }
   if(name==='guide'||(name==='pause'&&input.device==='gamepad')){openStudioControls();return;}
   if(options.open&&['pause','back'].includes(name)){options.open=false;options.querySelector('summary').focus();return;}
+  if(!options.open&&name==='view'){spacecraftPlate.toggleLocator();return;}
   if(!options.open&&$('live-controls').hidden&&(name==='zoomOut'||name==='zoomIn')){spacecraftPlate.advance(name==='zoomIn'?1:-1);return;}
  }
  if(name==='confirm'){
-  if(game.mode==='landing'&&!$('begin').disabled){const el=document.activeElement;if(el?.matches('button,summary')&&!el.disabled&&$('landing').contains(el)&&el.getClientRects().length)el.click();else startJourney(!$('continue').hidden);}
+  if(game.mode==='landing'||game.mode==='loading'){const el=document.activeElement;if(el?.matches('button,summary')&&!el.disabled&&$('landing').contains(el)&&el.getClientRects().length)el.click();else if(game.mode==='landing'&&!$('begin').disabled)$('begin').click();}
   else if(game.mode==='panel'){const active=document.activeElement;if(active?.matches('button,a,summary,[role="button"]'))active.click();}
   else if(game.mode==='play'&&input.device!=='gamepad'){const active=document.activeElement;if(active?.matches('#hud button')&&active.getClientRects().length)active.click();}
   // During flight, Xbox A observes; completed-flight choices require a new press.
@@ -581,6 +580,10 @@ function handleAction(name){
   if(name==='track'&&game.stage==='transit')transitController.recenter();
   if(name==='holdPressed'&&game.stage==='transit'){game.timePaused=!game.timePaused;save();}
   if(game.stage==='transit'){if(name==='map')openMap();else if(name==='guide')openGuide();}return;}
+ if(name==='recoverWorld'){
+  const visit=encounterContext(game);if(visit.region.worlds.length&&observationCamera.follow(visit.body)){game.recoveryBrake=true;game.timePaused=false;save();}return;
+ }
+ if(name==='surfaceBand'){if(game.study==='titan'){world.titanIR=!world.titanIR;world.needsRender=true;save();}return;}
  if(['look','view','precision','track'].includes(name)||name==='interact'&&game.chapter>=3)noteControl(game,name);
  if(name==='zoomIn'||name==='zoomOut')noteControl(game,'zoom');
  if(name==='maneuver')school.toggle();
@@ -611,6 +614,10 @@ function updateFlight(dt,sample,clockDt=dt){
  if(!sample.observe)game.observationLatched=false;
  if(game.stage==='launch'){journey.update(Math.min(clockDt,.2));return;}
  if(game.stage==='transit'){transitController.update(dt,sample);return;}
+ if(game.recoveryBrake){
+  if(Math.max(Math.abs(sample.thrust),Math.abs(sample.lateral),Math.abs(sample.vertical))>.16||game.player.velocity.length()<.05)game.recoveryBrake=false;
+  else sample.brake=true;
+ }
  observationCamera.beforeInput(sample);
  stepManualFlight(game,world,sample,dt,settings.spinMode);
  observationCamera.updateTracking(dt);
@@ -634,6 +641,7 @@ function frame(now){
  input.aimScale=Math.min(1,Math.tan(world.camera.fov*Math.PI/360)/Math.tan(58*Math.PI/360));
  input.lookEnabled=game.mode==='play'&&game.stage!=='launch';input.inMenu=game.mode!=='play';
  input.liveHelpEnabled=input.lookEnabled&&game.showHud;
+ input.fieldRecoveryEnabled=game.mode==='play'&&game.stage==='encounter'&&encounterContext(game).region.worlds.length>0;input.titanBandEnabled=input.fieldRecoveryEnabled&&game.study==='titan';
  const sample=input.sample(dt);
  if(sample.menuScroll&&game.mode==='panel'&&panelType==='guide'){
   const guide=$('control-reference');guide.scrollTop+=sample.menuScroll*dt*Math.max(360,guide.clientHeight)*1.7;
@@ -688,6 +696,7 @@ function wire(){
  $('studio-options').addEventListener('toggle',()=>{if($('studio-options').open)setLiveControls?.(false);});
  $('landing-score').onclick=()=>openSettings('sound');
  $('landing-language').onclick=()=>changeLanguage(settings.language==='en'?'zh-CN':'en');
+ $('recover-world').onclick=()=>handleAction('recoverWorld');$('surface-band').onclick=()=>handleAction('surfaceBand');
  $('begin').onclick=()=>requestVoyage();$('continue').onclick=()=>startJourney(true);
  $('chapter-select').onclick=()=>{mapTab='voyage';openMap();};$('landing-notes').onclick=openNotes;$('landing-sound').onclick=()=>handleAction('music');
  $('slower-time').onclick=()=>handleAction('timeDown');$('faster-time').onclick=()=>handleAction('timeUp');$('time-toggle').onclick=()=>handleAction('holdTime');
@@ -708,6 +717,7 @@ function wire(){
  document.addEventListener('visibilitychange',()=>{audio.setHidden(document.hidden);if(document.hidden){if(game.mode==='play')openPause();}if(document.hidden)$('panel').querySelectorAll('audio,video').forEach(m=>m.pause());});
  addEventListener('beforeunload',save);
  addEventListener('keydown',e=>{
+  if(e.target===document.body&&spacecraftPlate&&!$('landing').hidden&&!$('craft-plate').hidden&&$('panel').hidden&&!$('studio-options').open&&$('live-controls').hidden&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();spacecraftPlate.advance(e.key==='ArrowRight'?1:-1);return;}
   if(e.key!=='Tab'||e.metaKey||e.ctrlKey||e.altKey||!['panel','landing'].includes(game.mode))return;
   if(game.mode==='landing'&&!$('live-controls').hidden){e.preventDefault();$('back-to-model').focus();return;}
   const controls=panelControls(game.mode==='panel'?$('panel'):$('landing'));if(!controls.length)return;
@@ -743,7 +753,7 @@ async function init(){
   experienceGuide=createExperienceGuide({game,world,ui:$});
   journey=createJourney({game,world,ui:$,input,depart:()=>beginTransit(),transfer:target=>beginTransit(0,target),finishLaunch:()=>{seedEncounterCoast(game,world);flightHistory.reset(game);world.followReady=false;input.rearm();save();},openStory,recordView:recordExploration,save,onDiscovery:()=>audio.cue('observe')});
   wire();input.bindObserve($('observe-action'));
-  world.setQuality(settings.quality);spacecraftPlate=createSpacecraftPlate(world,$);
+  world.setQuality(settings.quality);spacecraftPlate=createOpeningExhibit(world,$);
   let previewTime=performance.now();const previewModel=()=>{
    const now=performance.now(),dt=Math.min(.1,(now-previewTime)/1000);previewTime=now;
    if(!document.hidden&&!world.renderer.getContext().isContextLost()){spacecraftPlate.pilot(input.sample(dt),dt,input.device,$('studio-options').open||!$('live-controls').hidden);spacecraftPlate.render();}

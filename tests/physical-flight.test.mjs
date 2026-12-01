@@ -68,7 +68,7 @@ test('science appears through exploration without a photograph or a control sequ
 test('mission milestones use published UTC times and end at one light-day from Earth',async()=>{
  const {MILESTONES,CHAPTERS}=await import('../src/mission.js');
  assert.equal(MILESTONES[1].utc,'1979-03-05T12:05:26Z');assert.equal(MILESTONES[2].utc,'1980-11-12T23:46:30Z');assert.equal(MILESTONES[3].utc,'1990-02-14T04:48:00Z');assert.equal(MILESTONES[4].precision,'day');
- assert.equal(MILESTONES[5].utc,'2026-11-18T10:16:07Z');assert.equal(CHAPTERS[5].predicted,true);
+ assert.equal(MILESTONES[5].utc,'2026-11-18T10:16:00Z');assert.equal(MILESTONES[5].precision,'minute');assert.ok(!CHAPTERS[5].predicted);
  const earth=ephem.objects.earth[6].position,voyager=ephem.objects.voyager[6].position;
  close(Math.hypot(...earth.map((v,i)=>v-voyager[i]))/299792.458/86400,1,1e-8);
  assert.equal(data.ends.length,CHAPTERS.length);assert.match(data.units,/UTC/);

@@ -10,18 +10,21 @@ import posixpath
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--baseline', type=Path, help='Previous package-verification JSON')
+parser.add_argument('--check-only', action='store_true', help='Verify input files and documentation links without writing a ZIP or a report')
 args = parser.parse_args()
+if args.check_only and args.baseline:
+    parser.error('--baseline compares built archives; omit it with --check-only')
 
 # The offline cache is the single source of truth for playable dependencies.
 cache_list = (root / 'sw.js').read_text(encoding='utf-8').split('const FILES=')[1].split(';')[0]
 runtime = [p for p in re.findall(r"'([^']+)'", cache_list) if p != './']
 essentials = [
-    'sw.js', 'README.md', 'AGENTS.md', 'package.json', 'server.py', 'cosmos_browser.py', 'server.mjs',
-    'server-range.mjs', 'Start Cosmos.command', 'Start Cosmos.bat',
+    'sw.js', 'README.md', 'AGENTS.md', 'package.json', 'launcher/server.py', 'launcher/cosmos_browser.py', 'launcher/server.mjs',
+    'launcher/server-range.mjs', 'Start Cosmos.command', 'Start Cosmos.bat',
     'vendor/three/LICENSE', 'vendor/three/addons/libs/basis/LICENSE', 'assets/STAR-CATALOGUE-LICENSE.txt',
     'assets/audio/VSCO-CC0-LICENSE.txt', 'assets/fonts/BARLOW-LICENSE.txt',
     'assets/fonts/Sometype-Mono-LICENSE.txt',
-    'docs/CREDITS.md', 'docs/ARCHITECTURE.md', 'docs/DEVELOPMENT.md',
+    'notes.md', 'docs/CREDITS.md', 'docs/ARCHITECTURE.md', 'docs/DEVELOPMENT.md',
     'docs/REPAIR-STATUS.md', 'docs/revisions/physical-v12.md',
     'tests/fixtures/chart-ephemeris-v28-checks.json',
 ]
@@ -39,6 +42,12 @@ for name in files:
         linked = posixpath.normpath(posixpath.join(posixpath.dirname(name), target.split('#')[0]))
         assert linked in files, f'Missing packaged documentation link: {name} -> {target}'
         documentation_links += 1
+if args.check_only:
+    missing = sorted(name for name in files if not (root / name).is_file())
+    if missing:
+        parser.exit(1, 'Missing package inputs: ' + ', '.join(missing) + '\n')
+    print(f'{len(files)} package inputs present; {documentation_links} documentation links verified. No archive written.')
+    parser.exit()
 manifest = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sorted(files)}
 out = root / 'dist'
 out.mkdir(exist_ok=True)

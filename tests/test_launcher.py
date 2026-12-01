@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-import cosmos_browser as launcher
+from launcher import cosmos_browser as launcher
 
 
 class LauncherTest(TestCase):

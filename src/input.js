@@ -27,7 +27,7 @@ export class FlightInput {
    this.keys.add(e.code);if(e.repeat)return;
    if(e.code==='KeyY'&&!this.inMenu){this.coastSince=performance.now();this.coastPress++;}
    if(e.code==='Slash'&&this.liveHelpEnabled&&!this.inMenu){e.preventDefault();this.startHelpPress('guide');return;}
-   const map={Escape:'pause',Space:'holdPressed',KeyX:'interact',KeyC:'view',KeyK:'camera',KeyU:'review',KeyO:'recentPhoto',KeyI:'instruments',KeyM:'map',KeyJ:'journal',KeyH:'hud',KeyG:'guidance',KeyZ:'precision',KeyP:e.shiftKey?'flyby':'photo',KeyT:'timeUp',BracketRight:'timeUp',BracketLeft:'timeDown',Equal:'exposureUp',Minus:'exposureDown',KeyN:'next',KeyB:'music',KeyV:'look',KeyL:'track',Enter:'confirm',Slash:'guide'};
+   const map={Home:'recoverWorld',Digit2:'surfaceBand',Escape:'pause',Space:'holdPressed',KeyX:'interact',KeyC:'view',KeyK:'camera',KeyU:'review',KeyO:'recentPhoto',KeyI:'instruments',KeyM:'map',KeyJ:'journal',KeyH:'hud',KeyG:'guidance',KeyZ:'precision',KeyP:e.shiftKey?'flyby':'photo',KeyT:'timeUp',BracketRight:'timeUp',BracketLeft:'timeDown',Equal:'exposureUp',Minus:'exposureDown',KeyN:'next',KeyB:'music',KeyV:'look',KeyL:'track',Enter:'confirm',Slash:'guide'};
    if(e.code==='Enter'&&e.target.matches('summary,a,[role="button"]'))return;
    if(map[e.code]){if(e.code==='Enter')e.preventDefault();action(map[e.code]);}
   });
@@ -147,7 +147,7 @@ export class FlightInput {
    // a photograph or a time hold in the newly entered scene.
    const previous=this.previous;this.previous=pad.buttons.map(v=>v.value>.5);
    if(this.inMenu)this.navigateStick(pad,now);
-   const commands={1:'back',2:this.inMenu?'timeUp':'interact',3:'view',10:'photo',11:'look',12:this.inMenu?'timeUp':'next',14:'zoomOut',15:'zoomIn'};
+   const commands={1:'back',2:this.inMenu?'timeUp':'interact',3:!this.inMenu&&this.titanBandEnabled&&b(1)>.5?'surfaceBand':'view',10:'photo',11:'look',12:this.inMenu?'timeUp':'next',14:'zoomOut',15:'zoomIn'};
    for(const [i,name]of Object.entries(commands))if(b(+i)>.5&&!previous[i])this.action(name);
    if(b(9)>.5&&!previous[9]){if(this.liveHelpEnabled&&!this.inMenu)this.startHelpPress('pause');else this.action('pause');}
    if(b(9)<=.5&&previous[9])this.endHelpPress('pause');
@@ -158,7 +158,7 @@ export class FlightInput {
    if(b(8)<=.5&&previous[8]&&this.viewSince!=null){const tap=now-this.viewSince<350;this.viewSince=null;if(tap)this.action('map');}
    if(this.inMenu){this.downSince=null;if(down&&!previous[13])this.action('timeDown');}
    else{
-    if(down&&!previous[13])this.downSince=now;
+    if(down&&!previous[13]){if(this.fieldRecoveryEnabled&&b(1)>.5){this.downSince=null;this.action('recoverWorld');}else this.downSince=now;}
     if(this.downSince!=null&&(now-this.downSince>=550||!down)){
      const command=now-this.downSince>=550?'maneuver':'track';this.downSince=null;this.action(command);
     }
@@ -198,7 +198,7 @@ export class FlightInput {
   }
   this.awaitNeutral=this.blockedSticks.size+this.blockedButtons.size>0;
   const mouseOnly=(mouseX!==0||mouseY!==0)&&yaw===-mouseX*this.sensitivity&&pitch===-mouseY*this.sensitivity&&!roll;
-  yaw*=this.aimScale;pitch*=this.aimScale;
+  yaw*=this.aimScale*.64;pitch*=this.aimScale*.64;roll*=.7;
   return {lateral,vertical,thrust,yaw,pitch,roll,padTurn,padSteer,menuScroll,menuOrbit,brake,observe,boost,mouseOnly,mouseX,mouseY,coastTime,coastPress:this.coastPress};
  }
 }

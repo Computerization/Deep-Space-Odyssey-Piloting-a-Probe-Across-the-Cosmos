@@ -1,6 +1,6 @@
 ## Controller flight and projection
 
-`node tests/live-flight.mjs --pad-only` is the English exhibition check: it uses only simulated Xbox axes and buttons from title to arrival. It exercises the opening exhibit, right-stick rotation, all five action-gated steps, reading time, drift rejection, spare versus active controller disconnection, resuming a partially completed lesson, the press-and-hold reference without pausing, and manual flight through a transfer, reload and arrival. Omit `--pad-only` to also exercise the keyboard, pointer lock and clickable controls. `--zh` is an optional translation check. Set `COSMOS_REVIEW_DIR` for ordinary-lens captures at 1280 × 800 and 1024 × 640. `node tests/studio-loading.mjs` holds the ephemeris request to test early inspection; `node tests/spacecraft-plate.mjs` checks all five frames, held-frame reuse and geometry disposal. The latter also accepts `COSMOS_REVIEW_DIR` for images and its report.
+`node tests/live-flight.mjs --pad-only` is the English exhibition check: it uses only simulated Xbox axes and buttons from title to arrival. It exercises the opening exhibit, right-stick rotation, all five action-gated steps, reading time, drift rejection, spare versus active controller disconnection, resuming a partially completed lesson, the press-and-hold reference without pausing, and manual flight through a transfer, reload and arrival. Omit `--pad-only` to also exercise the keyboard, pointer lock and clickable controls. `--zh` is an optional translation check. Set `COSMOS_REVIEW_DIR` for ordinary-lens captures at 1280 × 800 and 1024 × 640. `node tests/mission-briefing.mjs` checks three manual pages, real local image decoding, keyboard rotation, Earth locator, reduced motion, language, compact layout and launch. Set `COSMOS_REVIEW_DIR` for its projector captures. `node tests/studio-loading.mjs` holds the ephemeris request to test early inspection; `node tests/spacecraft-plate.mjs` checks all five frames, held-frame reuse and geometry disposal. The latter also accepts `COSMOS_REVIEW_DIR` for images and its report.
 
 `node --test tests/flight-handover.test.mjs tests/input-rearm.test.mjs tests/assisted-flight.test.mjs` covers minimum teaching/acknowledgement time, layout-specific input, hold versus tap, angular momentum, soft boundaries, passage pace and drift at different frame rates, and restoring/recentring a held transfer.
 
@@ -89,7 +89,7 @@ For an individual change, choose the checks that exercise its effects. For relea
 
 # Development and verification
 
-Cosmos runs directly from its editable source. Start it with `npm start` or `python3 server.py`; open `http://127.0.0.1:4173`. `npm test` runs the dependency-free unit suite. The game needs no package installation or external assets.
+Cosmos runs directly from its editable source. Start it with `npm start` or `python3 launcher/server.py`; open `http://127.0.0.1:4173`. `npm test` runs the dependency-free unit suite. The game needs no package installation or external assets.
 
 The [architecture](ARCHITECTURE.md) identifies each system's owner. The [repair list](REPAIR-STATUS.md) records current findings. Full revision measurements remain in `docs/revisions/experience-audit-v13.md` in the development workspace. Historical evidence describes its recorded source, not every later release.
 
@@ -202,6 +202,8 @@ Photography has one capture/save pipeline and one archive owner. `photograph-flo
 Audio automation and real output checks remain under `tests/audio-clock-v21.mjs` and `tests/audio-output-v21.mjs`. Signal continuity is distinct from subjective listening. The four local scores use Ogg/Opus; both launchers support media seeking.
 
 ## Delivery
+
+For a quick local check after moving files, run `python3 docs/package-demo.py --check-only`. It verifies package inputs and local documentation links without writing to `dist`; build the ZIP only for delivery.
 
 1. Run checks for the changed systems and record their source/version.
 2. Build with `python3 docs/package-demo.py --baseline docs/size-baseline-v78.json`. The service worker is the single runtime file list; the packer verifies every archive hash and local documentation link.

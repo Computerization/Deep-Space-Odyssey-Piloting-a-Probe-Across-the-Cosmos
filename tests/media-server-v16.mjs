@@ -1,6 +1,6 @@
 import {spawn} from 'node:child_process';import fs from 'node:fs/promises';import assert from 'node:assert/strict';
 const source=await fs.readFile('assets/audio/rings.webm'),reports=[];
-for(const [name,command,args,port] of [['Node','node',['server.mjs'],4191],['Python','python3',['-u','server.py','--port','4192'],4192]]){
+for(const [name,command,args,port] of [['Node','node',['launcher/server.mjs'],4191],['Python','python3',['-u','launcher/server.py','--port','4192'],4192]]){
  const child=spawn(command,args,{env:{...process.env,PORT:String(port)},stdio:['ignore','pipe','pipe']});let output='';child.stdout.on('data',v=>output+=v);child.stderr.on('data',v=>output+=v);
  try{
   const timeout=Date.now()+10000;while(!output.includes('Cosmos is ready')){assert.ok(Date.now()<timeout,output);assert.equal(child.exitCode,null);await new Promise(r=>setTimeout(r,100));}

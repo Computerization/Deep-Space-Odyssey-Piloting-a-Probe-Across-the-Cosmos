@@ -1,11 +1,11 @@
 {
   "name": "cosmos-voyager",
-  "version": "0.128.0",
+  "version": "0.130.0",
   "private": true,
   "type": "module",
   "description": "An offline, freely piloted journey with Voyager 1",
   "scripts": {
-    "start": "node server.mjs",
+    "start": "node launcher/server.mjs",
     "test": "node --test tests/*.test.mjs"
   }
 }

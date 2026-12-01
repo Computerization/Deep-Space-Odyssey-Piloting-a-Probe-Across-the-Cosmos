@@ -70,7 +70,7 @@ export function seedEncounterCoast(game,world){
 export function initialiseEncounter(game,world){
  game.player.velocity.set(0,0,0);game.referenceVelocity=new THREE.Vector3();
  game.fuel=104;game.localSeconds=0;game.spinTime=0;game.moonTime=0;game.thrustAcceleration=0;game.thrustFeedback=null;
- game.coastTimeBlocked=false;game.coastPress=undefined;game.drive=new THREE.Vector3();game.cruise=1;game.brakeBlend=0;
+ game.recoveryBrake=false;game.coastTimeBlocked=false;game.coastPress=undefined;game.drive=new THREE.Vector3();game.cruise=1;game.brakeBlend=0;
  game.boundaryPaused=false;game.proximityLimited=false;game.assisted=true;
 }
 export function stepManualFlight(game,world,sample,dt,spinMode='exploration'){
@@ -112,14 +112,14 @@ function advanceManualFlight(game,world,sample,frameDt,region,spinMode){
  // Sublinear scaling makes a giant take longer to traverse than a moon.
  // Shift remains a deliberate faster cruise; local flight is still assisted.
  const scale=.72*Math.min(1.35,Math.sqrt(BODY_DATA.earth.radius/radius));
- const speed=scale*Math.min(80000,Math.max(radius*.025,clearance*.32))*(game.precision?.25:1)*game.cruise;
+ const speed=(worlds.length?.60:1)*scale*Math.min(80000,Math.max(radius*.025,clearance*.32))*(game.precision?.25:1)*game.cruise;
  game.boosting=!!sample.boost&&game.thrust>0;
  const camera=rotation.copy(p.quaternion).multiply(game.look);
  const demand=inputVector.set(sample.lateral,sample.vertical,-sample.thrust);
  if(demand.lengthSq()>1)demand.normalize();
  // Ease thrust changes in the control frame. Release stops propulsion at once;
  // the existing velocity remains, with no invisible damping of a coast.
- if(game.thrust&&!sample.brake)game.drive.lerp(demand,1-Math.exp(-dt*22));else game.drive.set(0,0,0);
+ if(game.thrust&&!sample.brake)game.drive.lerp(demand,1-Math.exp(-dt*7));else game.drive.set(0,0,0);
  const anchor=game.tracking&&world.bodyPositions[game.tracking];
  if(anchor){
   // Orbit assist owns a radial W/S axis. A/D and R/F must remain tangent
@@ -133,13 +133,13 @@ function advanceManualFlight(game,world,sample,frameDt,region,spinMode){
  }else demand.copy(game.drive).applyQuaternion(camera);
  // Thrust changes momentum; letting go leaves a coast. The local exploration
  // speed envelope is assisted, while Space supplies an explicit braking force.
- const acceleration=speed*.64;game.braking=!!sample.brake;
+ const acceleration=speed*(worlds.length?.34:.64);game.braking=!!sample.brake;
  // Real gravitational acceleration per simulation second, independent of
  // the deliberately assisted engine. Braking actively counters the drift.
  p.velocity.addScaledVector(localGravity(p.position,world.bodyPositions,region,gravityVector),dt*.5);
  game.brakeBlend=sample.brake?1-(1-game.brakeBlend)*Math.exp(-dt*18):0;
  if(sample.brake){
-  const current=p.velocity.length(),deceleration=Math.min(Math.max(acceleration,current*1.6),current*8)*game.brakeBlend;
+  const current=p.velocity.length(),deceleration=Math.min(Math.max(speed*.9,current*2.4),current*8)*game.brakeBlend;
   const remaining=current<.05?0:Math.max(0,current-deceleration*dt);
   if(current)p.velocity.multiplyScalar(remaining/current);
  }else if(game.thrust){

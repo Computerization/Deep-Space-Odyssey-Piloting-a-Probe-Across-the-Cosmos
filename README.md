@@ -7,29 +7,29 @@ An English and Simplified Chinese exploration experience following Voyager 1 fro
 
 The sky is mostly dark. Individual catalogue stars stand out; the Milky Way is a faint band of unresolved starlight in its actual sky direction, not a nearby cloud to fly towards. It stays fixed when the probe translates, and loses contrast near bright bodies. This is a display approximation, not Voyager camera footage.
 
+**For the exhibition:** Open **Start Cosmos.command** and keep [notes.md](notes.md) beside the projector.
+
 **Continuing development:** The [architecture map](docs/ARCHITECTURE.md) identifies the module responsible for each part of the voyage. Use the [development guide](docs/DEVELOPMENT.md) to choose checks for your change, and the [project rules](AGENTS.md) for decisions about flight, scientific accuracy and existing saves.
 
 ## Play
 
 On macOS, double-click **Start Cosmos.command**. On Windows with Python installed, double-click **Start Cosmos.bat**. The launcher opens Google Chrome if installed, otherwise your default browser. It does not change your system browser. Saves and photographs stay in the browser profile that created them; to use a different profile or browser, open the printed address there. Keep the launcher window open. Opening the launcher again reuses the running copy so the same browser save remains available. If another application occupies the port, Cosmos uses a free one.
 
-From a terminal, `python3 server.py --open` does the same. For a server without opening a browser, run `npm start`, then open **http://127.0.0.1:4173**. WebGL 2 and hardware acceleration are required. All game assets are local, so the launcher works without internet access. Opening `index.html` directly is unsupported by browser module security.
+From a terminal, `python3 launcher/server.py --open` does the same. For a server without opening a browser, run `npm start`, then open **http://127.0.0.1:4173**. WebGL 2 and hardware acceleration are required. All game assets are local, so the launcher works without internet access. Opening `index.html` directly is unsupported by browser module security.
 
 Use **Options → 简体中文 / English** on the title screen or **Pause → Settings → Language** during flight. The first visit follows the browser language; later visits use your choice. Switching does not restart the voyage. Archive recordings retain their original audio and labels.
 
-### A five-minute introduction on the projector
+### A two- to three-minute introduction on the projector
 
-The opening exhibit stays on each part until you advance. Turn the NASA model with the **right stick** (or drag); use **D-pad ← / →** or the two arrows beside the text to change parts. Each page gives the audience one thing to find. A simple pacing guide:
+The title opens on **three manually paced pages**. Begin or continue the voyage at any time; the introduction never advances or launches by itself. See the [Chinese speaker cues](notes.md) for a 2:20 opening and a 30-minute, stop-by-stop projector guide.
 
-| Minute | What to show | Ask the audience |
-|---|---|---|
-| 0–1 | The whole spacecraft and its journey from Earth past Jupiter and Saturn | Which part has to face Earth? |
-| 1–2 | The high-gain antenna; turn the dish edge-on | How shallow is the bowl? |
-| 2–3 | The two cameras on the movable platform | Can you find both openings? |
-| 3–4 | The three generators that turn heat into electricity | Where does the excess heat go? |
-| 4–5 | The long boom carrying two magnetic sensors | Why keep them so far from the electronics? |
+| Time | What to show |
+|---|---|
+| 0:00–0:55 | Rotate the NASA spacecraft model with the **right stick** or drag. Beside it is the 1977 launch photograph. Introduce the one-light-day distance. |
+| 0:55–1:35 | Point to the plume on Io’s left limb, then Saturn’s rings. Both photographs are Voyager 1 observations. |
+| 1:35–2:20 | Let the audience look at the full **Pale Blue Dot** photograph before choosing **Mark Earth** (controller **Y**, keyboard **C**). Choose **New voyage** to start the archival launch. |
 
-Press **Menu** (keyboard **?**) for the controller reference; **B / Esc** returns to the same model view. **A** on **Begin voyage** starts the launch when you are ready. With a checkpoint, the main action is **Continue voyage**; **Options → New voyage** asks before replacing it. Options also holds music, language, encounters and credits.
+Use **D-pad ← / →** or the two navigation arrows. Keyboard left/right changes pages outside the model; focus the model to turn it with the arrow keys. **Options → Spacecraft study** still opens the five close-up views; choose **Options → Mission briefing** to resume the same opening page. **Menu / ?** opens the controls. **New voyage** is always first. With a checkpoint, **Continue voyage** sits beside it. Starting again asks for confirmation.
 
 ### Flying together on a projector
 
@@ -41,7 +41,7 @@ At Jupiter, Titan or Saturn, **hold D-pad down** for a guided flyby. Fly sideway
 
 The opening spacecraft exhibit is interactive while the flight data loads. For keyboard inspection, focus the model and use the arrow keys to rotate, + / − to zoom and Home to restore the selected view. A mouse wheel also adjusts the lens.
 
-**Begin voyage** opens with NASA’s archival launch film, followed by a short reconstructed departure from Earth. Flight starts in third person; C switches to first person and back without changing the probe’s motion. The film fills the window; press **C / Y** during playback for the original 4:3 frame, or **N / D-pad ↑** to take control. Historical captions follow the archive instead of covering it. The controls then pass to you. On the first approach to Earth, build momentum, release thrust to coast, and brake while you frame the thin blue rim. You can leave Earth at any point, including during the first-flight lessons.
+**New voyage** opens with NASA’s archival launch film, followed by a short reconstructed departure from Earth. Flight starts in third person; C switches to first person and back without changing the probe’s motion. The film fills the window; press **C / Y** during playback for the original 4:3 frame, or **N / D-pad ↑** to take control. Historical captions follow the archive instead of covering it. The controls then pass to you. On the first approach to Earth, build momentum, release thrust to coast, and brake while you frame the thin blue rim. You can leave Earth at any point, including during the first-flight lessons.
 
 The main route is **Earth → Jupiter → Titan → Saturn → Pale Blue Dot → interstellar space → one light-day → future outlook**. Each stop opens with a nearby horizon and a concrete phenomenon to explore. Discoveries respond to what you see, in any order: hold a revealing view briefly to receive its explanation and a journal note. After reading time, the next suggestion prioritizes something you have not yet seen; X can advance sooner. P photographs any view. The bearing points towards a suggested viewpoint or selected world, including when it is outside the view. These are optional directions; departure is always available.
 
@@ -63,7 +63,7 @@ Beyond Saturn the instrument beside the sky changes at each stop. Find Earth in 
 
 ### Exhibition music
 
-From the title choose **Options → Music selection → Preview score**. The default is a real, uninterrupted 8:21 performance of Holst’s *Venus, the Bringer of Peace*. It continues across chapters and gives way to the Golden Record greetings during the closing film. The four original suites remain available. For an exhibition, choose **Choose a local MP3**, then **Done → Begin voyage**. The file plays from this device; nothing is uploaded, and reloading closes the local selection. Select a file cleared for your venue and use. **Pause → Settings → Sound** changes music during flight.
+From the title choose **Options → Music selection → Preview score**. The default is a real, uninterrupted 8:21 performance of Holst’s *Venus, the Bringer of Peace*. It continues across chapters and gives way to the Golden Record greetings during the closing film. The four original suites remain available. For an exhibition, choose **Choose a local MP3**, then **Done → New voyage**. The file plays from this device; nothing is uploaded, and reloading closes the local selection. Select a file cleared for your venue and use. **Pause → Settings → Sound** changes music during flight.
 
 ### Learn by flying
 
@@ -120,7 +120,7 @@ Photographs are stored in this browser’s Journal, where you can view, export o
 - Release thrust and the probe coasts under gravity, not an orbit animation. Each fresh close encounter starts with a tangential, approximately circular exploration velocity; **Continue** preserves a saved flight’s velocity. Hold **Y** (controller: **hold View**) with thrust released near a planet or moon to watch free flight at 120× local time. Release Y, steer, thrust or brake to return to normal time; near a play-area limit the clock automatically returns to normal. This accelerates encounter time, not gravity or the historical mission date. Brake to rest and release to fall; changing tangential speed can produce an ellipse or an escape. **I** shows the local acceleration and a release-from-rest calculation; **M** shows an unpowered forecast on the encounter chart.
 - **Settings → Picture → Planet rotation:** ordinary flight presents surfaces at **24×** their reference rotation rates (including the Moon and Io). Choose **Reference periods · 1×** for the natural pace. Holding Y changes both the flight and rotation clocks to 120×, not 24 × 120. Rotation does not change gravity, pilot speed, weather drift, or milestone dates. This display rate is a design choice, not a reconstruction of Voyager’s velocity or historical longitude.
 - The local gravity field sums Newtonian attraction from the Sun, all eight planets and the three represented moons at the encounter’s fixed date, subtracting the acceleration of the local frame. Earth, Jupiter and Saturn also have an axial flattening term (J₂). Powered manoeuvres, active braking and play-area limits remain **exploration aids**. This is not a precision reconstruction of Voyager’s historical orbit: positions of perturbing bodies are held fixed locally; higher gravity harmonics, drag and relativity are not modelled.
-- Historical encounter positions use bundled JPL ephemerides. Long passages compress time; they are not high-speed engine boosts. The light-day endpoint is NASA’s published prediction for 18 November 2026, identified as predicted.
+- Historical encounter positions use bundled JPL ephemerides. Long passages compress time; they are not high-speed engine boosts. NASA confirmed the one-light-day crossing on 18 November 2026 at 10:16 UTC. The endpoint uses the bundled trajectory; the radio experiment holds the separation fixed.
 - Earth uses a 16K GPU-compressed overview on supported hardware (8K compressed mip or smaller-device image fallback) and camera-local patches from a 64K atlas built from NASA’s 500 m Blue Marble sources. Only four detailed tiles form the active patch; decoded tiles have a bounded cache. Moon imagery uses up to a 16K source; Io retains an 11,444 × 5,722 georeferenced mosaic. Other worlds retain their credited spacecraft mosaics. High picture quality draws clouds at the same resolution as the worlds during both still viewing and movement. Real image resolution sets the detail limit; arbitrary magnification cannot reveal unrecorded detail.
 - The diffuse Milky Way remains distant. Catalogue stars with reliable parallaxes shift slightly with the probe’s position; eyes take time to adapt when you turn from a sunlit limb into darkness.
 - Clouds and atmospheres are reconstructions. Close to the night side, lights resolve from a 57,600-pixel-wide layer built from the 2016 VIIRS composite; it can show settlement patterns, not individual buildings. Earth’s clouds drift relative to its cities; cloud cover dims the city lights and can scatter some light upward. Wind and airglow are illustrative, not weather at launch. Titan has a solid surface hidden by its haze in visible light. At the Titan encounter, **K → Titan camera band** switches to a 938 nm near-infrared surface reconstruction from later Cassini observations, not an instrument Voyager carried. Its pole follows the JPL/IAU orientation; a roughly 350 km detached haze layer and darker northern hemisphere approximate Voyager-era observations. Maps combine observations from several missions and dates. Earth clouds include a bounded approximation to successive scattering orders. Jupiter and Saturn have reconstructed upper cloud depth, self-shadow and multiple-scattering reflectance; cloud structure follows the source imagery; unresolved detail is not filled with random grain. The launch film is archival footage; the orbital departure and later external cameras are simulated.

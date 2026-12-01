@@ -28,7 +28,7 @@ function inspectionReflector(source){
 }
 
 // Targets are in the unscaled NASA GLB's local coordinates, not flight space.
-const plates=[
+export const plates=[
  {name:'Voyager 1',text:'In 1977, Voyager 1 left Earth for Jupiter and Saturn. It flew past both planets and kept going. In 2012 it crossed the boundary of the solar wind and entered interstellar space.',question:'Turn the spacecraft. Which part do you think still points towards Earth?',at:[0,0,0],angle:-.40,tilt:.50,span:10},
  {name:'High-gain antenna',text:'The white dish is 3.7 metres across. It concentrates a faint radio signal into a narrow beam aimed at Earth. Pictures, measurements and commands all travel by radio, at the speed of light.',question:'Turn the dish edge-on. Notice how shallow the bowl is.',at:[0,1.28,0],angle:-.92,tilt:.88,span:4.9},
  {name:'Imaging platform',text:'Two cameras shared this movable platform. The wide-angle camera could frame a planet; the narrow-angle camera picked out a storm inside its clouds. The platform could turn while the dish stayed aimed at Earth.',question:'Can you find the two camera openings?',at:[0,.45,-3.55],angle:-2.22,tilt:.27,span:2.9},
@@ -42,10 +42,7 @@ export function createSpacecraftPlate(world,ui){
  function select(i){
   pan=scene&&Number.isFinite(displayYaw)&&!matchMedia('(prefers-reduced-motion:reduce)').matches?{at:performance.now(),yaw:displayYaw,pitch:displayPitch,target:target.clone(),half:camera.top}:null;
   selection=i;const p=plates[i];yaw=p.angle;pitch=p.tilt;zoom=1;dirty=true;rateX=rateY=0;
-  ui('craft-number').textContent=`FIG. 0${i+1} / 0${plates.length}`;ui('craft-title').textContent=p.name;ui('craft-caption').textContent=p.text;ui('craft-question').textContent=p.question;
  }
- const advance=n=>select((selection+n+plates.length)%plates.length);
- ui('craft-prev').onclick=()=>advance(-1);ui('craft-next').onclick=()=>advance(1);select(0);
  const turn=(dx,dy)=>{yaw+=dx;pitch=THREE.MathUtils.clamp(pitch+dy,-1.45,1.45);dirty=true;};
  const magnify=f=>{zoom=THREE.MathUtils.clamp(zoom*f,.65,3);dirty=true;};
  stage.addEventListener('pointerdown',e=>{if(e.button!==0||drag)return;stage.focus();stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY};});
@@ -102,5 +99,5 @@ export function createSpacecraftPlate(world,ui){
   const exposure=r.toneMappingExposure;r.toneMappingExposure=1;r.clear();r.render(world.resolveScene,world.resolveCamera);r.toneMappingExposure=exposure;
   dirty=false;world.needsRender=false;
  }
- return {render,release,advance,pilot};
+ return {render,release,select,pilot};
 }

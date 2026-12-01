@@ -1,0 +1,22 @@
+/* All prints retain their native aspect ratio. Only the locating ring overlays the archive. */
+#landing.showing-figure{background:#06090b}
+#briefing-stage{grid-area:1/2;display:grid;place-items:center;min-height:0;min-width:0;container-type:size;position:relative}
+#briefing-stage img{display:block;max-width:100%;object-fit:contain}
+#launch-print{margin:18px 0 0;display:flex;align-items:center;gap:12px}#launch-print img{height:86px;width:auto;display:block}#launch-print figcaption,#briefing-credit{font:15px/1.4 var(--sans);color:#b2c1c1}
+.encounter-prints{width:100%;height:100%;display:grid;grid-template-columns:1.17fr 1fr;align-content:center;align-items:end;gap:clamp(12px,1.9vw,28px)}
+.encounter-prints figure{margin:0;min-width:0}.encounter-prints img{width:100%;height:auto;max-height:66cqh;object-position:bottom}.encounter-prints figcaption{margin-top:11px;font:clamp(16px,1.65vw,26px)/1.16 var(--serif);color:#eee8d9}.encounter-prints figcaption span{display:block;margin-bottom:5px;color:#d5b486;font:14px var(--mono)}
+.saturn-print{padding-bottom:8cqh;animation:plate-arrives .85s .25s both}
+#briefing-stage .portrait-mount{position:relative;width:min(100cqw,101.05cqh);aspect-ratio:1440/1425}#briefing-stage .portrait-mount img{width:100%;height:100%}
+.portrait-mark{position:absolute;top:51.96%;left:59.46%;transform:translate(-50%,-50%);width:6.5%;aspect-ratio:1;border:1.5px solid #eddcb7;border-radius:50%;animation:plate-arrives .3s both}
+#briefing-credit{grid-area:2/2;text-align:center;margin:5px 0 0}#landing #briefing-locator{color:#d7c5a3}
+@keyframes plate-arrives{from{opacity:0}to{opacity:1}}
+@media(max-height:670px){#launch-print img{height:58px}#launch-print{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){#briefing-stage *{animation:none!important}}
+@media(max-width:650px){#briefing-stage{grid-area:1/1}#briefing-credit{grid-area:2/1}.encounter-prints{max-width:420px;gap:16px}.encounter-prints figcaption span{font-size:12px;margin:0}.encounter-prints figcaption{margin-top:3px}#launch-print img{height:54px}}
+/* The two launch choices share the same line; never hide the new-flight action. */
+#landing .landing-copy{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 16px}
+#pilot-premise{grid-column:1/-1;margin:0 0 2px;color:#d3dfdc;font:clamp(16px,1.35vw,20px)/1.35 var(--sans)}
+#landing .launch-actions{display:flex;flex-flow:row wrap;align-items:center;gap:0 24px}#landing .launch-actions .text-button{font:18px var(--sans)}
+#field-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;max-width:min(48vw,550px);pointer-events:auto}#field-tools[hidden],#field-tools [hidden]{display:none}#field-tools button{min-height:30px;padding:2px 0;font:15px/1.3 var(--sans);color:#d9e1dd}#return-cue{flex-basis:100%;font:15px var(--sans);color:#e5cf98}
+#lesson-control{float:right;margin:0 0 4px 12px;color:#f6d78e;font:600 20px/1.2 var(--mono)}#lesson-control .pad-diagram{border:0;padding:0;margin:0;width:clamp(108px,10vw,155px)}#lesson-control .active-control{fill:#ffd587;stroke:#ffdf98;stroke-width:3.5}#lesson-control :is([data-pad=LB],[data-pad=RB]).active-control{stroke-width:7}#lesson-control svg{display:block;width:100%}
+@media(max-width:650px){#landing .landing-copy{display:block}#field-tools{max-width:75vw}}

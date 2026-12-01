@@ -1,6 +1,26 @@
 // UI copy only: localize presentation, never mission IDs, coordinates, save keys or photo records.
 import {scienceChinese} from './zh-science.js';
 export const chinese=new Map([...scienceChinese,...`
+Voyager exhibit|旅行者 1 号展览
+Exhibit pages|展览翻页
+Mission briefing|航程导览
+Spacecraft study|探测器模型展
+B / Esc · Back to exhibit|B / Esc · 返回展览
+One light-day from Earth. A radio command sent across that distance today arrives tomorrow.|距地球一光日。今天发出的一条无线电指令，明天这个时候才能抵达。
+18 November 2026 · 25.9 billion km|2026 年 11 月 18 日 · 约 259 亿千米
+Launch, 1977 · NASA|1977 年发射实拍 · NASA
+Voyager 1 lifts off in 1977.|旅行者 1 号于 1977 年升空。
+Two encounters|两次行星飞掠
+Voyager 1 flew past Jupiter in 1979 and Saturn in 1980. The route chosen to study Titan carried it out of the planetary plane.|1979 年飞掠木星，1980 年飞掠土星。为近距离探测土卫六而选择的航线，让旅行者 1 号飞出了行星轨道面。
+A blue volcanic plume rises above Io’s bright left limb.|一道蓝色火山喷流从木卫一左侧的明亮边缘升起。
+Voyager’s departing view of Saturn: the crescent and its rings.|旅行者 1 号飞离土星时拍下的土星环和新月状的土星。
+Io’s volcanic plume|木卫一的火山喷流
+Saturn’s rings|土星环
+Voyager 1 photographs · NASA / JPL|旅行者 1 号实拍 · NASA / JPL
+From six billion kilometres away, Earth takes up less than a pixel in Voyager’s family portrait.|从约 60 亿千米外回望，地球在旅行者 1 号拍摄的太阳系全家福里还不到一个像素。
+NASA / JPL-Caltech · 1990 photograph, reprocessed 2020|NASA / JPL-Caltech · 摄于 1990 年，2020 年重新处理
+Radio light time|无线电光行时
+NASA · confirmed milestone|NASA · 已确认的里程碑
 NASA / VTAD · Spacecraft model|NASA / VTAD · 探测器模型
 Title tools|首页工具
 Options|选项
@@ -519,7 +539,7 @@ Instruments|仪器
 Release thrust to coast. Space opposes your drift. Tab to move · Enter to select · Esc to go back.|松开推进键即可滑行，按空格制动。Tab 移动焦点，Enter 选择，Esc 返回。
 Encounter|当前航站
 Solar system|太阳系
-1977–2026 · Historical encounters and the projected light-day milestone.|1977–2026 · 历史飞掠与预计的一光日里程碑。
+1977–2026 · From launch to one light-day from Earth.|1977–2026 · 从发射到距地球一光日。
 Where to look|观测方向
 Choose a world to mark its bearing.|选择天体以标出方位。
 Hide bearings|隐藏方位
@@ -550,7 +570,7 @@ The pitch of space|星际空间的音高
 Plasma-wave archive · 2012–13|等离子体波档案 · 2012–13
 Plasma frequencies recorded in 2012 and 2013|2012 与 2013 年记录的等离子体振荡频率
 A day each way|去程一天，回程一天
-Radio link · projected milestone|无线电链路 · 预计里程碑
+Radio link · one light-day|无线电链路 · 一光日
 Signal clock · fixed-distance model|信号时钟 · 固定距离模型
 One-way light time to Earth|到地球的单程光时
 Look back at Earth|回望地球
@@ -612,7 +632,7 @@ The route|航线
 The view from the probe|从探测器看宇宙
 Sources and credits|资料来源与致谢
 All game assets are local. Source links are optional online reading.|全部游戏素材保存在本地，来源链接仅供选择性在线阅读。
-The film shows the launch on 5 September 1977. The orbital departure is a reconstruction. Between encounters, the chart follows Voyager’s path in compressed time. The one-light-day endpoint uses NASA’s prediction for 18 November 2026.|影片记录的是 1977 年 9 月 5 日的发射，离开地球的轨道镜头为重建。航站之间的星图以压缩时间展示航迹，一光日终点沿用 NASA 对 2026 年 11 月 18 日的预测。
+The film shows the launch on 5 September 1977. The orbital departure is a reconstruction. Between encounters, the chart follows Voyager’s path in compressed time. NASA confirmed that Voyager 1 reached one light-day from Earth on 18 November 2026.|影片记录的是 1977 年 9 月 5 日的发射，离开地球的轨道镜头为重建。航站之间的星图以压缩时间展示航迹，NASA 已确认旅行者 1 号于 2026 年 11 月 18 日抵达距地球一光日处。
 Planet sizes, separations and sunlight keep their physical scale. Local thrust and braking are exploration aids. You can leave any encounter when you choose.|天体大小、距离和日照遵循物理尺度。局部推进和制动是探索辅助，你可以随时离开任何一站。
 Surface maps combine imagery from several missions; clouds and haze are reconstructed. External views and camera views after 1990 are simulated. The lightning and plasma recordings come from Voyager’s instruments.|表面贴图结合多项任务的影像，云层与雾霭经过重建。外部视角及 1990 年之后的相机视野均为模拟。闪电与等离子体录音来自旅行者号的仪器。
 Replace the current flight?|替换当前航程？
